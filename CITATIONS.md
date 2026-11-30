@@ -63,6 +63,34 @@ IPAC IRSA's TAP service by `fetch_neowise`.
 - TAP endpoint: `https://irsa.ipac.caltech.edu/TAP` (table `neowisesbpropv2`)
 - Dataset landing page: `https://sbn.psi.edu/pds/resource/doi/neowise_2.0.html`
 
+### AKARI AcuA (Asteroid catalog using AKARI) V1.0
+
+Mid-infrared (9 and 18 µm) diameters and geometric albedos for 5,120
+asteroids from the AKARI/IRC all-sky survey, May 2006 to August 2007. Fetched
+from JAXA's DARTS archive by `fetch_akari`. It is the one source here that is
+not, in part, NEOWISE quoted again: a different spacecraft, epoch and thermal
+model (the STM, where NEOWISE fits NEATM).
+
+> Usui, F., Kuroda, D., Müller, T. G., Hasegawa, S., Ishiguro, M., Ootsubo, T.,
+> Ishihara, D., Kataza, H., Takita, S., Oyabu, S., Ueno, M., Matsuhara, H., and
+> Onaka, T. (2011). Asteroid Catalog Using Akari: AKARI/IRC Mid-Infrared
+> Asteroid Survey. *Publications of the Astronomical Society of Japan*, 63,
+> 1117–1138. 2011PASJ...63.1117U
+
+- Data: `https://data.darts.isas.jaxa.jp/pub/akari/AKARI-IRC_Catalogue_AllSky_AcuA_1.0/`
+  (`AcuA_V1.txt.gz`, layout in `ReadMe.AcuA.txt`)
+- Dataset page: `https://darts.isas.jaxa.jp/astro/akari/data/AKARI-IRC_Catalogue_AllSky_AcuA_1.0.html`
+
+**Terms**: the ISAS Data Policy (2018-03-14, section 6,
+`https://www.isas.jaxa.jp/en/researchers/data-policy/`) allows commercial and
+non-commercial use, copying and modification, and calls itself compatible with
+CC BY 4.0. It asks that the origin be given as "ISAS/JAXA" and that a
+modification be described. Two are made here: the file's `HMAG` and `GPAR`,
+which its ReadMe says are Lowell Observatory's of 2011 rather than AKARI's,
+are not imported; and each value enters the merge under the screens and
+precedence the README describes. A release to which AKARI contributed bodies
+says both in its notes.
+
 ### NASA JPL Small-Body Database (SBDB)
 
 The orbital and physical backbone: designations, elements, absolute magnitude,

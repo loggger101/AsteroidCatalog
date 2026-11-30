@@ -667,7 +667,7 @@ def merge_sources(
 
         # Pass every column through, INCLUDING `source_*` flags.  Every
         # fetcher tags itself with a uniquely-named flag (source_jpl,
-        # source_ssodnet, source_neowise, source_mp3c)
+        # source_ssodnet, source_neowise, source_akari, source_mp3c)
         # so there's no collision risk; preserving them gives each row a
         # full provenance footprint after the merge.
         fill_cols = [c for c in supp.columns if c != "designation"]

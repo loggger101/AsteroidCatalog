@@ -45,7 +45,7 @@ ac.lookup_asteroid(df, "Bennu")
 
 | stage | what happens |
 |---|---|
-| **fetch** | JPL SBDB, SsODNet ssoBFT, NEOWISE V2.0 and MP3C, in that order |
+| **fetch** | JPL SBDB, SsODNet ssoBFT, NEOWISE V2.0, AKARI AcuA and MP3C, in that order |
 | **merge** | every row re-keyed onto JPL's designation for that body, duplicates combined; JPL is the backbone and wins on conflicts (SsODNet first for masses), the rest fill gaps, and every measured value records who supplied it and whether the sources agree. A source value that is physically impossible or a suspect fit is refused before precedence applies. An orbit is one record: a row takes a source's elements and epoch whole or not at all (`orbit_provider` says whose) |
 | **derive** | a diameter for the ~90% of bodies nobody measured one for, from absolute magnitude and an estimated albedo |
 | **validate** | quality gates, with every rejection logged and counted |
@@ -58,6 +58,7 @@ ac.lookup_asteroid(df, "Bennu")
 | [NASA JPL SBDB](https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html) | orbital elements, H, designations, orbit quality, measured masses (GM); the authority on which body is which | ~1.57 M bodies |
 | [IMCCE SsODNet ssoBFT](https://ssp.imcce.fr/) 🔔 | best-of-literature diameter, albedo, mass, density, rotation, taxonomy | ~1.56 M rows, ~850 MB parquet, cached |
 | [NEOWISE V2.0](https://sbn.psi.edu/pds/resource/doi/neowise_2.0.html) 🔔 | thermal-IR diameters and albedos; repeat fits of a body averaged | 183 k fits of 143 k bodies |
+| [AKARI AcuA V1.0](https://darts.isas.jaxa.jp/astro/akari/data/AKARI-IRC_Catalogue_AllSky_AcuA_1.0.html) | mid-IR diameters and albedos from a second spacecraft, the one comparison here that is not NEOWISE quoted again; credit ISAS/JAXA | 5,120 bodies |
 | [MP3C](https://mp3c.oca.eu/) | best diameter, albedo, mass and H; collisional family; proper elements | ~1.34 M bodies |
 
 🔔 **These two ask to be cited as a condition of use.** See
@@ -99,13 +100,13 @@ df = pd.read_csv("asteroid_catalog.csv.gz", low_memory=False,
 ### How a release is made
 
 The **publish catalog** workflow (Actions > publish catalog > Run workflow)
-builds from the four live sources on a GitHub runner, then runs
+builds from the five live sources on a GitHub runner, then runs
 `asteroid-catalog package`, which **refuses to publish** a build that:
 
 - has fewer than 1.5 M bodies, or under 135 k measured diameters;
 - has any source known to fewer bodies than its floor (JPL 1.5 M, SsODNet
-  1.4 M, MP3C 1.2 M, NEOWISE 130 k): the signature of a fetch that failed
-  quietly;
+  1.4 M, MP3C 1.2 M, NEOWISE 130 k, AKARI 4,800): the signature of a fetch
+  that failed quietly;
 - has a null or duplicated designation, or more than one `catalog_date` or
   `pipeline_version`, or a `pipeline_version` other than this package's;
 - is smaller than the previous release by more than 0.5% of rows, or 2% of any
@@ -230,7 +231,7 @@ Every quantity more than one source measures (`diameter_km`, `albedo`,
 
 | column | meaning |
 |---|---|
-| `<stem>_provider` | the source the value came from (JPL, then SsODNet, NEOWISE, MP3C; for mass, SsODNet first) |
+| `<stem>_provider` | the source the value came from (JPL, then SsODNet, NEOWISE, AKARI, MP3C; for mass, SsODNet first) |
 | `<stem>_n_sources` | how many sources report a value |
 | `<stem>_spread` | max/min − 1 across them (max − min in magnitudes for H) |
 | `<stem>_screened_out` | albedo, mass, rotation period (and diameter, see [5](#5-nothing-physically-impossible-is-published)): the sources whose value was refused by the screens or was not finite; empty when none was. A refused value still counts in `n_sources` and `spread`, which describe what the sources say |
@@ -265,6 +266,15 @@ So the `albedo` column, JPL's by precedence, is the
 NEOWISE-era value and is not consistent with the H beside it. The catalog does
 not re-derive it; `albedo_spread` and `albedo_provider` are there to find the
 rows where it matters.
+
+AKARI AcuA, added in 0.14.0, is the one source here that is not NEOWISE quoted
+again: a different spacecraft, epoch and thermal model (the STM). On its
+5,119 bodies (measured 2026-11-30) its diameters run 7% above NEOWISE's
+(median ratio 1.068), and only 49% of the pairs agree within 10%. Adding it
+halves the AKARI bodies whose diameters agree (4,035 to 2,063). That is
+what an independent measurement says about the agreement above. AKARI
+supplies almost no values itself, because it ranks after NEOWISE. Its work
+is the `n_sources`, `spread` and `sources_agree` it adds.
 
 ### 5. Nothing physically impossible is published
 
