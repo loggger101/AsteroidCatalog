@@ -420,7 +420,7 @@ def test_the_gate_is_part_of_check_release():
                        "estimated_mass_kg": [6.76e18]})
     assert any("bulk density" in p for p in check_release(df, floors={
         "rows": 0, "measured_diameters": 0, "JPL SBDB": 0, "SsODNet": 0,
-        "NEOWISE": 0, "MP3C": 0}))
+        "NEOWISE": 0, "AKARI": 0, "MP3C": 0}))
 
 
 def test_pairing_and_dropping_need_no_diameter_sigma():

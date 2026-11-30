@@ -16,15 +16,15 @@ import pytest
 from asteroid_catalog import CONFIG
 from asteroid_catalog.cli import main
 from asteroid_catalog.release import (
-    BUILD_INFO, CATALOG_GZ, CATALOG_PARQUET, MANIFEST, MP3C_ACKNOWLEDGEMENT, MPC_ACKNOWLEDGEMENT, NOTES,
+    AKARI_ACKNOWLEDGEMENT, BUILD_INFO, CATALOG_GZ, CATALOG_PARQUET, MANIFEST, MP3C_ACKNOWLEDGEMENT, MPC_ACKNOWLEDGEMENT, NOTES,
     SSODNET_REFS_CSV,
     REJECTED_CSV, TAXONOMY_JSON,
     check_release, gzip_deterministic, package_release, source_counts,
 )
 
-ALL4 = "JPL SBDB;SsODNet;NEOWISE;MP3C"
+ALL5 = "JPL SBDB;SsODNet;NEOWISE;AKARI;MP3C"
 FLOORS = {"rows": 4, "measured_diameters": 1, "JPL SBDB": 4, "SsODNet": 2,
-          "NEOWISE": 1, "MP3C": 2}
+          "NEOWISE": 1, "AKARI": 1, "MP3C": 2}
 
 
 def _catalog(n=6, sources=None):
@@ -35,7 +35,7 @@ def _catalog(n=6, sources=None):
         "diameter_source": ["measured"] * 2 + ["derived: H + class albedo"] * (n - 2),
         "derived_diameter_is_estimate": [False] * 2 + [True] * (n - 2),
         "diameter_sources_agree": [True, False] + [None] * (n - 2),
-        "sources": sources or [ALL4] * 2 + ["JPL SBDB;SsODNet;MP3C"] * (n - 2),
+        "sources": sources or [ALL5] * 2 + ["JPL SBDB;SsODNet;MP3C"] * (n - 2),
         "catalog_date": ["2026-09-23"] * n,
         "pipeline_version": [CONFIG.pipeline_version] * n,
     })
@@ -62,11 +62,11 @@ def test_a_good_build_passes():
 
 def test_source_counts_read_the_sources_column():
     assert source_counts(_catalog()) == {
-        "JPL SBDB": 6, "SsODNet": 6, "NEOWISE": 2, "MP3C": 6}
+        "JPL SBDB": 6, "SsODNet": 6, "NEOWISE": 2, "AKARI": 2, "MP3C": 6}
 
 
 def test_a_source_that_contributed_nothing_is_refused():
-    df = _catalog(sources=["JPL SBDB;SsODNet;NEOWISE"] * 6)
+    df = _catalog(sources=["JPL SBDB;SsODNet;NEOWISE;AKARI"] * 6)
     problems = check_release(df, floors=FLOORS)
     assert len(problems) == 1 and problems[0].startswith("MP3C: 0 bodies")
 
@@ -203,6 +203,7 @@ def test_the_manifest_carries_what_the_build_read(tmp_path):
     assert "MP3C database version `3.2.0-beta.1`" in notes
     assert "1,234 links" in notes and MPC_ACKNOWLEDGEMENT in notes
     assert MP3C_ACKNOWLEDGEMENT in notes, "MP3C contributed, so it is named"
+    assert AKARI_ACKNOWLEDGEMENT in notes, "AKARI contributed, so ISAS/JAXA is credited"
 
 
 def test_a_build_without_build_info_says_so(tmp_path):
@@ -215,13 +216,15 @@ def test_a_build_without_build_info_says_so(tmp_path):
     assert MPC_ACKNOWLEDGEMENT not in notes
 
 
-def test_mp3c_is_not_credited_when_it_contributed_nothing(tmp_path):
+def test_mp3c_and_akari_are_not_credited_when_they_contributed_nothing(tmp_path):
     df = _catalog(sources=["JPL SBDB;SsODNet;NEOWISE"] * 6)
     build = _write_build(tmp_path, df)
     out = tmp_path / "dist"
-    floors = dict(FLOORS, MP3C=0)
+    floors = dict(FLOORS, MP3C=0, AKARI=0)
     package_release(str(build), str(out), "t", floors=floors)
-    assert MP3C_ACKNOWLEDGEMENT not in (out / NOTES).read_text(encoding="utf-8")
+    notes = (out / NOTES).read_text(encoding="utf-8")
+    assert MP3C_ACKNOWLEDGEMENT not in notes
+    assert AKARI_ACKNOWLEDGEMENT not in notes
 
 
 def test_the_release_ships_the_map(tmp_path):
