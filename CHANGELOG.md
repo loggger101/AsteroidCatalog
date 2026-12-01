@@ -14,6 +14,66 @@ moving it is not evidence that a number changed.
 
 ---
 
+## 0.14.0 - 2026-11-30 — data contract **1.12.0**
+
+**AKARI AcuA, a fifth source: diameters and albedos from a second
+spacecraft.** `fetch_akari` reads AcuA V1.0 (Usui et al. 2011, PASJ 63, 1117;
+5,120 asteroids from the AKARI/IRC all-sky survey) from JAXA's DARTS archive:
+one 120 kB fixed-width file, parsed against ReadMe.AcuA.txt's byte layout. It
+takes diameter, albedo, their sigmas and the detection count
+(`akari_n_detections`); it does not take the file's H and G, which the ReadMe
+says are Lowell's of 2011, not AKARI's. Every other diameter here leans on
+NEOWISE, so this is the first comparison that is not one measurement quoted
+again. AKARI ranks after NEOWISE and before MP3C. Credit is ISAS/JAXA under
+the ISAS Data Policy (CC BY 4.0-compatible); release notes give it, with how
+the data were modified, when AKARI contributed. `use_akari`, `akari_limit`,
+`--no-akari` and `--akari-limit` switch it; the release gate wants at least
+4,800 AKARI bodies.
+
+What it moves, measured by building twice from one fetch of every source on
+2026-11-30, without and with AKARI:
+
+- **Rows: none added or lost** (1,589,972). Two columns are added,
+  `akari_n_detections` and `source_akari`.
+- **5,119 of the 5,120 join.** The 41 AcuA rows that had only a provisional
+  designation in 2011 re-key to their numbers since, all but one: P/2006 HR30
+  (Siding Spring), which JPL now lists as a Halley-type comet, so the asteroid
+  catalog has no row for it.
+- **One value moves.** AKARI supplies no diameter: every one of its bodies
+  already had a diameter from a source ranked above it. It supplies one
+  albedo: 360439 (2002 JP121) goes from MP3C's 0.025 to AKARI's 0.014 because
+  SsODNet's was screened out. AKARI's own diameter for that body (10.11 km) is
+  refused by the H screen: AcuA fitted it with Lowell's 2011 H of 15.26, and
+  today's is 16.36. The albedo from the same fit is not refused with it. That
+  is the existing screen policy (each field is screened on its own), and this
+  is the one row where AKARI meets it.
+- **`n_sources` +1 and `spread` recomputed** on the 5,119 bodies (diameter
+  spread changes on 4,276, albedo on 3,119).
+- **Agreement falls, and that is the finding.** On the AKARI bodies,
+  `diameter_sources_agree` goes from 4,035 true / 1,084 false to 2,063 / 3,056,
+  and `albedo_sources_agree` from 1,655 / 3,464 to 717 / 4,402. Catalog-wide,
+  diameter agreement goes from 143,194 / 4,832 to 141,222 / 6,804, and albedo
+  from 57,663 / 88,726 to 56,725 / 89,664.
+
+Pair by pair, on the raw source values (AKARI / other, bodies in both):
+
+| other | diameter: median ratio (IQR), within 10% | albedo: median ratio (IQR), within 25% | diameter and albedo both equal to 0.05% |
+|---|---|---|---|
+| NEOWISE | 1.068 (0.986–1.164), 48.9% | 0.942 (0.740–1.167), 49.2% | 1 of 4,902 |
+| JPL SBDB | 1.055 (0.968–1.158), 49.8% | 0.963 (0.762–1.210), 49.2% | 2 of 4,952 |
+| SsODNet | 1.040 (0.980–1.130), 58.5% | 1.130 (0.894–1.425), 45.2% | 1 of 5,086 |
+| MP3C | 1.027 (0.975–1.111), 63.2% | 1.036 (0.864–1.237), 58.6% | 0 of 5,087 |
+
+AKARI's diameters run about 7% above NEOWISE's, and half the pairs differ by
+more than the 10% tolerance. The four NEOWISE-derived sources agreed to
+within 0.4% with each other (README, measured 2026-09-22), so most of their
+agreement was one measurement quoted again. This build does not diagnose the
+cause. Candidates are the thermal model (AcuA used the STM, NEOWISE NEATM) and
+the H each fit used. The echo risk named when AKARI was proposed, ssoBFT
+compiling AcuA so that AKARI and SsODNet agree only because they are one
+number, barely occurs: one body of 5,086 (3476) has SsODNet's diameter and
+albedo both equal to AKARI's.
+
 ## 0.13.13 - 2026-11-19 — data contract unchanged (**1.11.0**)
 
 **The paper behind each SsODNet value, for the bodies it weighs.** IMCCE asks

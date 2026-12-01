@@ -28,6 +28,7 @@ from ._log import say, warn
 from .config import CONFIG, CatalogConfig
 from .derive import derive_missing_diameters
 from .enrich import enrich_composition
+from .akari import fetch_akari
 from .identity import fetch_mpc_identifications
 from .jpl import fetch_jpl_sbdb
 from .merge import deduplicate_catalog, merge_sources
@@ -112,6 +113,11 @@ def build_catalog(config: CatalogConfig = CONFIG) -> pd.DataFrame:
         "JPL SBDB": fetch_jpl_sbdb(config) if config.use_jpl      else pd.DataFrame(),
         "SsODNet":  fetch_ssodnet(config)  if config.use_ssodnet  else pd.DataFrame(),
         "NEOWISE":  fetch_neowise(config)  if config.use_neowise  else pd.DataFrame(),
+        # AKARI after NEOWISE: a single survey's fit, like NEOWISE, and the
+        # smaller and older of the two; before MP3C, a second compilation.
+        # Its worth is chiefly the comparison, a spacecraft that is not
+        # NEOWISE (akari.py); it supplies few values no one else has.
+        "AKARI":    fetch_akari(config)    if config.use_akari    else pd.DataFrame(),
         "MP3C":     fetch_mp3c(config)     if config.use_mp3c     else pd.DataFrame(),
     }
 

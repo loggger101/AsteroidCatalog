@@ -79,9 +79,14 @@ MP3C_ACKNOWLEDGEMENT = ("MP3C, the Minor Planet Physical Properties Catalogue of
                         "Observatoire de la Côte d'Azur, supplied bodies to this "
                         "release and asks to be acknowledged by name: see CITATIONS.md "
                         "and https://mp3c.oca.eu/citations/.")
+AKARI_ACKNOWLEDGEMENT = ("Diameters and albedos from the Asteroid catalog using AKARI "
+                         "(AcuA V1.0; Usui et al. 2011, PASJ 63, 1117), ISAS/JAXA, "
+                         "via DARTS. Modified: Lowell's H and G in the file are not "
+                         "imported, and each value is merged with the other sources' "
+                         "under the screens and precedence README.md describes.")
 
 # The names the merge writes into each row's `sources` column.
-SOURCE_NAMES = ["JPL SBDB", "SsODNet", "NEOWISE", "MP3C"]
+SOURCE_NAMES = ["JPL SBDB", "SsODNet", "NEOWISE", "AKARI", "MP3C"]
 
 # Absolute floors, at roughly 90-95% of the full 2026-09-22 build (1,566,616
 # bodies; SsODNet ~1.56 M, NEOWISE 143,015, MP3C 1,335,502; 149,740 measured
@@ -93,6 +98,9 @@ FLOORS: Dict[str, int] = {
     "JPL SBDB": 1_500_000,
     "SsODNet": 1_400_000,
     "NEOWISE": 130_000,
+    # AKARI AcuA is a closed 5,120-body release; nearly all are numbered and
+    # join JPL, so a count far under that is a fetch that failed.
+    "AKARI": 4_800,
     "MP3C": 1_200_000,
 }
 
@@ -347,6 +355,11 @@ def _notes(m: dict) -> str:
     # contributed a body, so a build without it does not credit it.
     if int((m.get("sources") or {}).get("MP3C", 0) or 0) > 0:
         lines += [MP3C_ACKNOWLEDGEMENT, ""]
+    # The ISAS Data Policy (section 6) asks that the origin be given as
+    # "ISAS/JAXA" and that a modification be described; likewise only when
+    # AKARI contributed a body.
+    if int((m.get("sources") or {}).get("AKARI", 0) or 0) > 0:
+        lines += [AKARI_ACKNOWLEDGEMENT, ""]
     lines += _build_info_lines(m.get("build_info"))
     return "\n".join(lines)
 
