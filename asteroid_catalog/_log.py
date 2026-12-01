@@ -72,3 +72,19 @@ def warn(*args, **kwargs) -> None:
     """
     kwargs.setdefault("file", sys.stdout)
     print(*args, **kwargs)
+
+
+# A 404 or 410 says the address no longer exists: the fetcher's URL, not the
+# host's bad hour.  MP3C's fetcher asked addresses that answered 404 for
+# several releases, and it read as an outage because outages are said quietly
+# (mp3c.py).  Every other status is an outage the design tolerates.
+GONE_STATUSES = (404, 410)
+
+
+def say_http_failure(status: int, message: str) -> None:
+    """An HTTP failure by `warn`'s rule: loud when the address is gone."""
+    if status in GONE_STATUSES:
+        warn(f"{message} - the address no longer exists; the fetcher's URL "
+             f"needs updating, not a retry")
+    else:
+        say(message)

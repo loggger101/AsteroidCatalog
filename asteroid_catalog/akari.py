@@ -48,7 +48,7 @@ import pandas as pd
 import requests
 
 from ._frame import coerce_numeric
-from ._log import say, warn
+from ._log import say, say_http_failure, warn
 
 from .config import CatalogConfig
 from .designations import _extract_canonical_designation
@@ -137,7 +137,8 @@ def fetch_akari(config: CatalogConfig) -> pd.DataFrame:
         say("     NOTE  AKARI not reachable - continuing without it")
         return pd.DataFrame()
     if r.status_code != 200:
-        say(f"     WARN  DARTS answered HTTP {r.status_code} for {_ACUA_URL}")
+        say_http_failure(r.status_code,
+                         f"     WARN  DARTS answered HTTP {r.status_code} for {_ACUA_URL}")
         say("     NOTE  AKARI not reachable - continuing without it")
         return pd.DataFrame()
     try:

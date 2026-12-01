@@ -138,3 +138,44 @@ def test_akari_outage_stays_quiet(monkeypatch):
     monkeypatch.setattr(akari.requests, "get", lambda url, timeout: Reply())
     df, out = _capture(akari.fetch_akari, CatalogConfig())
     assert df.empty and out.strip() == "", out
+
+
+# ── An address that no longer exists ───────────────────────────────────────
+# MP3C's fetcher asked addresses that answered 404 for several releases, and
+# it looked like an outage because an outage is documented as normal (mp3c.py).
+# A 404 or 410 is the fetcher's URL, not the host's bad hour: it is said in a
+# quiet run.  A 503 is the host's bad hour, and stays quiet.
+
+def _http_reply(status):
+    import requests
+    r = requests.Response()
+    r.status_code, r._content, r.url = status, b"", "https://example.invalid/x"
+    r.raw = io.BytesIO(b"")   # closed on leaving `with`, as a real one is
+    return r
+
+
+def _fetch_with_status(source, status, monkeypatch, tmp_path):
+    import requests
+    from asteroid_catalog import CatalogConfig, akari, mp3c, neowise, ssodnet
+    reply = lambda *a, **k: _http_reply(status)  # noqa: E731
+    monkeypatch.setattr(requests, "get", reply)
+    monkeypatch.setattr(requests, "post", reply)
+    run = {
+        "AKARI":   lambda: akari.fetch_akari(CatalogConfig()),
+        "MP3C":    lambda: mp3c.fetch_mp3c(CatalogConfig()),
+        "NEOWISE": lambda: neowise.fetch_neowise(CatalogConfig(neowise_use_async=False)),
+        "SsODNet": lambda: ssodnet._download_ssodnet_once(
+            str(tmp_path / "ssoBFT.parquet"), CatalogConfig()),
+    }[source]
+    return _capture(run)[1]
+
+
+@pytest.mark.parametrize("source", ["AKARI", "MP3C", "NEOWISE", "SsODNet"])
+def test_a_404_is_audible_when_quiet(source, monkeypatch, tmp_path):
+    out = _fetch_with_status(source, 404, monkeypatch, tmp_path)
+    assert "no longer exists" in out and "404" in out, out
+
+
+@pytest.mark.parametrize("source", ["AKARI", "MP3C", "NEOWISE", "SsODNet"])
+def test_a_503_stays_quiet(source, monkeypatch, tmp_path):
+    assert _fetch_with_status(source, 503, monkeypatch, tmp_path).strip() == ""

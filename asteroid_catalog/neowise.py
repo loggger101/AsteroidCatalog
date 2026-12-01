@@ -19,7 +19,7 @@ import requests
 
 from ._frame import coerce_numeric
 from ._http import read_body
-from ._log import say, warn
+from ._log import say, say_http_failure, warn
 
 from .config import CatalogConfig
 from .designations import _extract_canonical_designation
@@ -299,7 +299,8 @@ def fetch_neowise(config: CatalogConfig) -> pd.DataFrame:
             ) as resp:
                 if resp.status_code != 200:
                     snippet = resp.text[:300].replace("\n", " ")
-                    say(f"     FAIL  HTTP {resp.status_code} - {snippet}")
+                    say_http_failure(resp.status_code, f"     FAIL  NEOWISE TAP HTTP "
+                                                       f"{resp.status_code} - {snippet}")
                     return pd.DataFrame()
                 body = read_body(resp, "     NEOWISE")
 

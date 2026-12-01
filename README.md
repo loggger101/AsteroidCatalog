@@ -201,8 +201,10 @@ counts.**
 The same holds for a source whose format the fetcher no longer reads, which
 needs a code change rather than a retry: SsODNet's merge keys renamed,
 NEOWISE's CSV without its `asteroid_number` header, AKARI's records wider than
-its ReadMe's 77 bytes (since 0.14.2). Each prints in a quiet run too, and the
-build carries on without that source.
+its ReadMe's 77 bytes (since 0.14.2). So does an HTTP 404 or 410 from any
+source's address, the failure MP3C's once looked like an outage with
+(0.14.2). Each prints in a quiet run too, and the build carries on without
+that source.
 
 ### 4. One body is one row, and agreement is not independence
 
