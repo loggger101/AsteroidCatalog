@@ -98,3 +98,43 @@ def test_warn_goes_to_stdout_not_stderr(capsys):
     cap = capsys.readouterr()
     assert cap.out.strip() == "audible"
     assert cap.err == ""
+
+
+# ── An upstream format the fetcher no longer understands ────────────────────
+# The `warn` rule's "schema whose merge key has been renamed upstream":
+# SsODNet's missing merge keys already warn.  NEOWISE's CSV header and
+# AKARI's fixed-width layout are the same class, and both said so only to a
+# verbose run, so a quiet build lost the source with no word at all.  An
+# outage stays quiet (the next test), because the design tolerates one.
+
+def test_neowise_csv_without_its_merge_key_is_audible(monkeypatch):
+    from asteroid_catalog import CatalogConfig, neowise
+    monkeypatch.setattr(neowise, "_neowise_fetch_async",
+                        lambda params, config: b"number,prov,d\n1,,939.4\n")
+    df, out = _capture(neowise.fetch_neowise, CatalogConfig(neowise_use_async=True))
+    assert df.empty
+    assert "expected CSV" in out and "NEOWISE" in out, out
+
+
+def test_akari_layout_that_moved_is_audible(monkeypatch):
+    import gzip
+    from asteroid_catalog import CatalogConfig, akari
+
+    class Reply:
+        status_code = 200
+        content = gzip.compress(("1      Ceres" + " " * 80 + "wider").encode("ascii"))
+    monkeypatch.setattr(akari.requests, "get", lambda url, timeout: Reply())
+    df, out = _capture(akari.fetch_akari, CatalogConfig())
+    assert df.empty
+    assert "layout" in out and "AKARI" in out, out
+
+
+def test_akari_outage_stays_quiet(monkeypatch):
+    from asteroid_catalog import CatalogConfig, akari
+
+    class Reply:
+        status_code = 503
+        content = b""
+    monkeypatch.setattr(akari.requests, "get", lambda url, timeout: Reply())
+    df, out = _capture(akari.fetch_akari, CatalogConfig())
+    assert df.empty and out.strip() == "", out

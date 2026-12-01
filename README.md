@@ -198,6 +198,12 @@ joining nothing) once left a source contributing zero rows while its fetch
 summary read 183,408. **Read the per-source match counts, not the fetch
 counts.**
 
+The same holds for a source whose format the fetcher no longer reads, which
+needs a code change rather than a retry: SsODNet's merge keys renamed,
+NEOWISE's CSV without its `asteroid_number` header, AKARI's records wider than
+its ReadMe's 77 bytes (since 0.14.2). Each prints in a quiet run too, and the
+build carries on without that source.
+
 ### 4. One body is one row, and agreement is not independence
 
 The same asteroid has several designations: provisional ones from each time it
