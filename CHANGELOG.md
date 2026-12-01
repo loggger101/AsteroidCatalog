@@ -38,6 +38,16 @@ The release gate's "a source contributed nothing" test ran for MP3C alone;
 it now runs for each of the five sources, and a zero AKARI floor fails it.
 The publish workflow's header said four sources; it says five.
 
+Verified on `data-2026-12-01`, nothing to change: the CSV inside the gzip
+matches its manifest sha256, and read as README says it is the Parquet's
+1,589,984 rows and 106 columns, every value equal. AKARI's joins hold: each
+numbered body's AcuA name is JPL's (Hokule'a's apostrophe aside), the 40
+provisional rows land on bodies whose H is within -0.13..+1.10 mag of
+AKARI's 2011 one, and its ten 2x diameter outliers are AKARI fits at
+albedo 0.012-0.06 against four sources that agree, none published. README's
+download size now names the MPC's ~180 MB file; `.gitignore` gave ssoBFT as
+~500 MB, and it is 856 MB.
+
 ## 0.14.0 - 2026-11-30 — data contract **1.12.0**
 
 **AKARI AcuA, a fifth source: diameters and albedos from a second
