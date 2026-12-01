@@ -17,5 +17,5 @@ asteroid_catalog_data/
 asteroid_catalog.csv
 rejected_entries.csv
 
-# The cached SsODNet parquet, ~500 MB.
+# The cached SsODNet parquet, ~850 MB (856 MB on 2026-11-30).
 ssoBFT-latest_Asteroid.parquet
