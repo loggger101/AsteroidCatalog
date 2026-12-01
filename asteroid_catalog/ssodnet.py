@@ -20,7 +20,7 @@ import requests
 
 from ._frame import coerce_numeric
 from ._http import write_body
-from ._log import say, warn
+from ._log import say, say_http_failure, warn
 
 from .config import (CatalogConfig, _PY, _cache_age_days, _cache_is_fresh,
                      _resolve_cache_dir)
@@ -246,7 +246,7 @@ def _download_ssodnet_once(dest: str, config: CatalogConfig) -> Tuple[bool, bool
         retryable = True
     except requests.exceptions.HTTPError as exc:
         code = exc.response.status_code if exc.response is not None else 0
-        say(f"     FAIL  SsODNet HTTP {code}")
+        say_http_failure(code, f"     FAIL  SsODNet HTTP {code} for {_SSODNET_PARQUET_URL}")
         retryable = code >= 500 or code == 429
     except requests.exceptions.RequestException as exc:
         # A transfer cut off mid-stream (ChunkedEncodingError and kin).

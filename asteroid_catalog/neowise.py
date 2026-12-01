@@ -19,7 +19,7 @@ import requests
 
 from ._frame import coerce_numeric
 from ._http import read_body
-from ._log import say
+from ._log import say, say_http_failure, warn
 
 from .config import CatalogConfig
 from .designations import _extract_canonical_designation
@@ -299,7 +299,8 @@ def fetch_neowise(config: CatalogConfig) -> pd.DataFrame:
             ) as resp:
                 if resp.status_code != 200:
                     snippet = resp.text[:300].replace("\n", " ")
-                    say(f"     FAIL  HTTP {resp.status_code} - {snippet}")
+                    say_http_failure(resp.status_code, f"     FAIL  NEOWISE TAP HTTP "
+                                                       f"{resp.status_code} - {snippet}")
                     return pd.DataFrame()
                 body = read_body(resp, "     NEOWISE")
 
@@ -332,8 +333,12 @@ def fetch_neowise(config: CatalogConfig) -> pd.DataFrame:
         return pd.DataFrame()
     if not head.lower().startswith(b"asteroid_number"):
         # Expected CSV header from this query begins with `asteroid_number`.
-        # Anything else means the schema or query has drifted, fail loud.
-        say(f"     FAIL  TAP body doesn't look like expected CSV: {snippet}")
+        # Anything else means the schema or query has drifted, fail loud:
+        # `warn`, because that is a fetcher this code no longer matches, not
+        # an outage (_log.warn's rule), and a quiet build otherwise lost
+        # NEOWISE without a word.
+        warn(f"     FAIL  NEOWISE TAP body doesn't look like the expected CSV "
+             f"(no `asteroid_number` header): {snippet}")
         return pd.DataFrame()
 
     try:

@@ -98,3 +98,84 @@ def test_warn_goes_to_stdout_not_stderr(capsys):
     cap = capsys.readouterr()
     assert cap.out.strip() == "audible"
     assert cap.err == ""
+
+
+# ── An upstream format the fetcher no longer understands ────────────────────
+# The `warn` rule's "schema whose merge key has been renamed upstream":
+# SsODNet's missing merge keys already warn.  NEOWISE's CSV header and
+# AKARI's fixed-width layout are the same class, and both said so only to a
+# verbose run, so a quiet build lost the source with no word at all.  An
+# outage stays quiet (the next test), because the design tolerates one.
+
+def test_neowise_csv_without_its_merge_key_is_audible(monkeypatch):
+    from asteroid_catalog import CatalogConfig, neowise
+    monkeypatch.setattr(neowise, "_neowise_fetch_async",
+                        lambda params, config: b"number,prov,d\n1,,939.4\n")
+    df, out = _capture(neowise.fetch_neowise, CatalogConfig(neowise_use_async=True))
+    assert df.empty
+    assert "expected CSV" in out and "NEOWISE" in out, out
+
+
+def test_akari_layout_that_moved_is_audible(monkeypatch):
+    import gzip
+    from asteroid_catalog import CatalogConfig, akari
+
+    class Reply:
+        status_code = 200
+        content = gzip.compress(("1      Ceres" + " " * 80 + "wider").encode("ascii"))
+    monkeypatch.setattr(akari.requests, "get", lambda url, timeout: Reply())
+    df, out = _capture(akari.fetch_akari, CatalogConfig())
+    assert df.empty
+    assert "layout" in out and "AKARI" in out, out
+
+
+def test_akari_outage_stays_quiet(monkeypatch):
+    from asteroid_catalog import CatalogConfig, akari
+
+    class Reply:
+        status_code = 503
+        content = b""
+    monkeypatch.setattr(akari.requests, "get", lambda url, timeout: Reply())
+    df, out = _capture(akari.fetch_akari, CatalogConfig())
+    assert df.empty and out.strip() == "", out
+
+
+# ── An address that no longer exists ───────────────────────────────────────
+# MP3C's fetcher asked addresses that answered 404 for several releases, and
+# it looked like an outage because an outage is documented as normal (mp3c.py).
+# A 404 or 410 is the fetcher's URL, not the host's bad hour: it is said in a
+# quiet run.  A 503 is the host's bad hour, and stays quiet.
+
+def _http_reply(status):
+    import requests
+    r = requests.Response()
+    r.status_code, r._content, r.url = status, b"", "https://example.invalid/x"
+    r.raw = io.BytesIO(b"")   # closed on leaving `with`, as a real one is
+    return r
+
+
+def _fetch_with_status(source, status, monkeypatch, tmp_path):
+    import requests
+    from asteroid_catalog import CatalogConfig, akari, mp3c, neowise, ssodnet
+    reply = lambda *a, **k: _http_reply(status)  # noqa: E731
+    monkeypatch.setattr(requests, "get", reply)
+    monkeypatch.setattr(requests, "post", reply)
+    run = {
+        "AKARI":   lambda: akari.fetch_akari(CatalogConfig()),
+        "MP3C":    lambda: mp3c.fetch_mp3c(CatalogConfig()),
+        "NEOWISE": lambda: neowise.fetch_neowise(CatalogConfig(neowise_use_async=False)),
+        "SsODNet": lambda: ssodnet._download_ssodnet_once(
+            str(tmp_path / "ssoBFT.parquet"), CatalogConfig()),
+    }[source]
+    return _capture(run)[1]
+
+
+@pytest.mark.parametrize("source", ["AKARI", "MP3C", "NEOWISE", "SsODNet"])
+def test_a_404_is_audible_when_quiet(source, monkeypatch, tmp_path):
+    out = _fetch_with_status(source, 404, monkeypatch, tmp_path)
+    assert "no longer exists" in out and "404" in out, out
+
+
+@pytest.mark.parametrize("source", ["AKARI", "MP3C", "NEOWISE", "SsODNet"])
+def test_a_503_stays_quiet(source, monkeypatch, tmp_path):
+    assert _fetch_with_status(source, 503, monkeypatch, tmp_path).strip() == ""
