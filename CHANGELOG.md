@@ -34,6 +34,9 @@ to change: the audit's three ~1000x diameter disagreements (525484, 399308,
 6037) each have MP3C's value refused and SsODNet's published; the four
 diameters that imply an albedo above 1 have every source's albedo refused.
 README now gives a third route to the NEOWISE-era albedo offset (below).
+The release gate's "a source contributed nothing" test ran for MP3C alone;
+it now runs for each of the five sources, and a zero AKARI floor fails it.
+The publish workflow's header said four sources; it says five.
 
 ## 0.14.0 - 2026-11-30 — data contract **1.12.0**
 

@@ -1,6 +1,6 @@
 name: publish catalog
 
-# Builds the catalog from the four live sources on a GitHub runner, gates it,
+# Builds the catalog from the five live sources on a GitHub runner, gates it,
 # and publishes it as a data release tagged `data-<build date>`.  Consumers pin
 # one of those tags instead of building; see README > Published releases.
 #
