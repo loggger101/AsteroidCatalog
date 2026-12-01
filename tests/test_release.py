@@ -18,7 +18,8 @@ from asteroid_catalog.cli import main
 from asteroid_catalog.release import (
     AKARI_ACKNOWLEDGEMENT, BUILD_INFO, CATALOG_GZ, CATALOG_PARQUET, MANIFEST, MP3C_ACKNOWLEDGEMENT, MPC_ACKNOWLEDGEMENT, NOTES,
     SSODNET_REFS_CSV,
-    REJECTED_CSV, TAXONOMY_JSON,
+    REJECTED_CSV, SOURCE_NAMES, TAXONOMY_JSON,
+    FLOORS as RELEASE_FLOORS,
     check_release, gzip_deterministic, package_release, source_counts,
 )
 
@@ -65,10 +66,17 @@ def test_source_counts_read_the_sources_column():
         "JPL SBDB": 6, "SsODNet": 6, "NEOWISE": 2, "AKARI": 2, "MP3C": 6}
 
 
-def test_a_source_that_contributed_nothing_is_refused():
-    df = _catalog(sources=["JPL SBDB;SsODNet;NEOWISE;AKARI"] * 6)
+@pytest.mark.parametrize("gone", SOURCE_NAMES)
+def test_a_source_that_contributed_nothing_is_refused(gone):
+    """Every source has a floor, AKARI's 5,120-body release included."""
+    left = ";".join(s for s in SOURCE_NAMES if s != gone)
+    df = _catalog(sources=[left] * 6)
     problems = check_release(df, floors=FLOORS)
-    assert len(problems) == 1 and problems[0].startswith("MP3C: 0 bodies")
+    assert len(problems) == 1 and problems[0].startswith(f"{gone}: 0 bodies")
+
+
+def test_every_source_has_a_floor():
+    assert set(SOURCE_NAMES) <= set(FLOORS) and set(SOURCE_NAMES) <= set(RELEASE_FLOORS)
 
 
 def test_every_failed_gate_is_reported():
