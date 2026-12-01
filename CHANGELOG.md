@@ -14,6 +14,40 @@ moving it is not evidence that a number changed.
 
 ---
 
+## 0.14.1 - 2026-11-30 — data contract unchanged (**1.12.0**)
+
+**The SsODNet drift note speaks only when something drifted.** 0.13.0 asked
+ssoBFT for `orbital_elements.ref_epoch_timescale`, which the file has never
+carried (absent from the 266-column table of 2026-11-30), so every release
+build since logged "Schema drift: 27/28 columns matched" for it, the
+`data-2026-11-13` and `data-2026-12-01` runs included. A note that fires on
+every build is one nobody reads, and a real rename would have shown only as
+a second name on that line. The column is now optional: read when the file
+has it, as before, and not counted when it does not. Tests write a ssoBFT
+with only that column missing (no note), with a wanted column missing too
+(the note, naming that column alone), and with every column (the time scale
+is read); the first two fail with the change removed.
+`element_epoch_timescale` stays blank on SsODNet's orbits, as 0.13.0 said.
+
+Also checked against the published `data-2026-12-01` release, with nothing
+to change: the audit's three ~1000x diameter disagreements (525484, 399308,
+6037) each have MP3C's value refused and SsODNet's published; the four
+diameters that imply an albedo above 1 have every source's albedo refused.
+README now gives a third route to the NEOWISE-era albedo offset (below).
+The release gate's "a source contributed nothing" test ran for MP3C alone;
+it now runs for each of the five sources, and a zero AKARI floor fails it.
+The publish workflow's header said four sources; it says five.
+
+Verified on `data-2026-12-01`, nothing to change: the CSV inside the gzip
+matches its manifest sha256, and read as README says it is the Parquet's
+1,589,984 rows and 106 columns, every value equal. AKARI's joins hold: each
+numbered body's AcuA name is JPL's (Hokule'a's apostrophe aside), the 40
+provisional rows land on bodies whose H is within -0.13..+1.10 mag of
+AKARI's 2011 one, and its ten 2x diameter outliers are AKARI fits at
+albedo 0.012-0.06 against four sources that agree, none published. README's
+download size now names the MPC's ~180 MB file; `.gitignore` gave ssoBFT as
+~500 MB, and it is 856 MB.
+
 ## 0.14.0 - 2026-11-30 — data contract **1.12.0**
 
 **AKARI AcuA, a fifth source: diameters and albedos from a second

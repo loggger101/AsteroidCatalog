@@ -116,6 +116,23 @@ _SSODNET_WANTED = [
 # absence as fatal for this source rather than returning a useless frame.
 _SSODNET_REQUIRED = ["number", "name"]
 
+# Read when the file has them, and not drift when it does not.  ssoBFT has
+# never carried the epoch's time scale (absent from the 266-column file of
+# 2026-11-30, and named missing by every release build's drift note since
+# 0.13.0 asked for it), so `element_epoch_timescale` is blank for SsODNet's
+# orbits, as CHANGELOG 0.13.0 says.  Counted as drift, it put a missing column
+# in every build's log, and a real rename read as one more name on a line
+# nobody reads any more.
+_SSODNET_OPTIONAL = frozenset({"orbital_elements.ref_epoch_timescale"})
+
+
+def _ssodnet_schema_match(schema_names):
+    """(columns to read, wanted columns that are missing and not optional)."""
+    cols = [c for c in _SSODNET_WANTED if c in schema_names]
+    missing = [c for c in _SSODNET_WANTED
+               if c not in schema_names and c not in _SSODNET_OPTIONAL]
+    return cols, missing
+
 _SSODNET_RENAME = {
     # Identity:
     #   number  → numeric IAU number (e.g. 1 for Ceres).  Used as our merge
@@ -313,15 +330,15 @@ def fetch_ssodnet(config: CatalogConfig) -> pd.DataFrame:
         # read(columns=…) expects the arrow-level name.  Testing membership
         # against the physical schema silently drops every nested column.
         schema_names = set(pf.schema_arrow.names)
-        cols = [c for c in _SSODNET_WANTED if c in schema_names]
-        missing = [c for c in _SSODNET_WANTED if c not in schema_names]
+        cols, missing = _ssodnet_schema_match(schema_names)
         if missing:
             # SsODNet renames flattened columns between releases, so a few
             # misses are normal and tolerable.  Say which, at every scale:
             # the old code only spoke up when fewer than 5 columns matched,
             # which is exactly why a release that renamed the IDENTITY
             # columns (and 6 others) passed for healthy: 14 still matched.
-            say(f"     NOTE   Schema drift: {len(cols)}/{len(_SSODNET_WANTED)} "
+            expected = len(_SSODNET_WANTED) - len(_SSODNET_OPTIONAL)
+            say(f"     NOTE   Schema drift: {expected - len(missing)}/{expected} "
                 f"columns matched, missing {missing}")
         absent_required = [c for c in _SSODNET_REQUIRED if c not in schema_names]
         if absent_required:

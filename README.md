@@ -56,7 +56,7 @@ ac.lookup_asteroid(df, "Bennu")
 
 | source | contributes | size |
 |---|---|---|
-| [NASA JPL SBDB](https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html) | orbital elements, H, designations, orbit quality, measured masses (GM); the authority on which body is which | ~1.57 M bodies |
+| [NASA JPL SBDB](https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html) | orbital elements, H, designations, orbit quality, measured masses (GM); the authority on which body is which | ~1.59 M bodies |
 | [IMCCE SsODNet ssoBFT](https://ssp.imcce.fr/) 🔔 | best-of-literature diameter, albedo, mass, density, rotation, taxonomy | ~1.56 M rows, ~850 MB parquet, cached |
 | [NEOWISE V2.0](https://sbn.psi.edu/pds/resource/doi/neowise_2.0.html) 🔔 | thermal-IR diameters and albedos; repeat fits of a body averaged | 183 k fits of 143 k bodies |
 | [AKARI AcuA V1.0](https://darts.isas.jaxa.jp/astro/akari/data/AKARI-IRC_Catalogue_AllSky_AcuA_1.0.html) | mid-IR diameters and albedos from a second spacecraft, the one comparison here that is not NEOWISE quoted again; credit ISAS/JAXA | 5,120 bodies |
@@ -263,6 +263,11 @@ a 0.28 mag H offset predicts an albedo ratio of 1/1.29 = 0.77, and the
 observed one is 0.78. It is also the effect Pravec et al. (2012, Icarus 221,
 365) found from their own photometry, catalog H too bright by 0.4–0.5 mag on
 average near H ≈ 14, and the reason they revised the WISE albedos downward.
+A third route, row by row on the published `data-2026-12-01`: where one
+source supplied both a row's diameter and its albedo (148,105 rows), the
+albedo is a median 1.26x the one that diameter and the row's H imply,
+p = (1329 / D)² × 10^(−0.4 H), which is 0.25 mag of H; rows whose diameter
+and albedo come from different sources sit at 1.00.
 So the `albedo` column, JPL's by precedence, is the
 NEOWISE-era value and is not consistent with the H beside it. The catalog does
 not re-derive it; `albedo_spread` and `albedo_provider` are there to find the
@@ -559,7 +564,7 @@ answers in the repo.
 ## CLI
 
 ```bash
-asteroid-catalog build --out ./data          # everything, ~1.57 M bodies
+asteroid-catalog build --out ./data          # everything, ~1.59 M bodies
 asteroid-catalog build --jpl-limit 5000 --no-ssodnet   # a fast sample
 asteroid-catalog package ./data --out ./dist --tag data-2026-09-25   # gate + release assets
 asteroid-catalog lookup Bennu --catalog ./data/asteroid_catalog.csv
@@ -567,8 +572,9 @@ asteroid-catalog taxonomy M                  # one class
 asteroid-catalog taxonomy                    # all of them
 ```
 
-A full build downloads ~435 MB from JPL and a ~850 MB SsODNet parquet (cached
-for 7 days by default), and takes a few minutes on a warm connection.
+A full build downloads ~435 MB from JPL, a ~850 MB SsODNet parquet and the
+Minor Planet Center's ~180 MB designation links (both cached for 7 days by
+default), and takes a few minutes on a warm connection.
 
 ---
 
