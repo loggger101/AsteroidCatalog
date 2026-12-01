@@ -23,7 +23,7 @@ import pandas as pd
 import requests
 
 from ._frame import coerce_numeric
-from ._log import say
+from ._log import say, say_http_failure
 
 from .config import CatalogConfig
 from .designations import _extract_canonical_designation, _unpack_mpc_number
@@ -116,7 +116,8 @@ def _tap_csv(adql: str, maxrec: int, config: CatalogConfig,
         text = r.content[:4000].decode("utf-8", errors="replace")
         m = re.search(r'QUERY_STATUS"\s+value="ERROR">([^<]+)', text)
         reason = m.group(1) if m else text.replace("\n", " ")[:160]
-        say(f"     WARN  MP3C TAP query failed (HTTP {r.status_code}): {reason[:200]}")
+        say_http_failure(r.status_code, f"     WARN  MP3C TAP query failed "
+                                        f"(HTTP {r.status_code}): {reason[:200]}")
         return pd.DataFrame()
     return pd.read_csv(io.BytesIO(r.content),
                        dtype={"name": "string", "parent_name": "string"},

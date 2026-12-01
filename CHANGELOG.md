@@ -14,6 +14,32 @@ moving it is not evidence that a number changed.
 
 ---
 
+## 0.14.2 - 2026-12-01 — data contract unchanged (**1.12.0**)
+
+**A format the fetcher no longer reads is said in a quiet run.** `_log.warn`'s
+rule puts a schema renamed upstream with the defects, which always print, and
+an outage with the progress lines, which print only when asked. SsODNet's
+missing merge keys followed it; two fetchers did not. NEOWISE's check that the
+CSV starts with `asteroid_number` (commented "fail loud") went through `say`,
+and AKARI's "records wider than the ReadMe's 77 bytes" shared one quiet line
+with an HTML page served as 200 and a truncated gzip. A quiet
+`build_catalog()` lost either source with no word, and only a release build's
+per-source floors would have noticed. Both now `warn`; AKARI's outages stay
+quiet. Tests in `test_loud_diagnostics.py` run quiet: NEOWISE's keyless CSV
+and AKARI's moved layout print, AKARI's HTTP 503 does not; the first two
+failed before the change. README section 3 lists the three.
+
+**So is an address that no longer exists.** MP3C's fetcher asked addresses
+that answered 404 for several releases, and it read as an outage because an
+outage is said quietly (mp3c.py's docstring). Every fetcher still said a 404
+exactly as it said a 503. `_log.say_http_failure` now warns on 404 and 410,
+naming the address as gone and the URL as what needs changing, and says
+every other status as before; AKARI, MP3C, NEOWISE's synchronous TAP and
+SsODNet's download use it. JPL already warns once every attempt has failed,
+and the MPC links whenever they are unavailable. Each of the four is tested
+quiet with a 404 (prints) and a 503 (does not); with the 404s made quiet, the
+four 404 tests fail.
+
 ## 0.14.1 - 2026-11-30 — data contract unchanged (**1.12.0**)
 
 **The SsODNet drift note speaks only when something drifted.** 0.13.0 asked

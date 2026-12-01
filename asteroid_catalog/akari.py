@@ -48,7 +48,7 @@ import pandas as pd
 import requests
 
 from ._frame import coerce_numeric
-from ._log import say
+from ._log import say, say_http_failure, warn
 
 from .config import CatalogConfig
 from .designations import _extract_canonical_designation
@@ -137,17 +137,26 @@ def fetch_akari(config: CatalogConfig) -> pd.DataFrame:
         say("     NOTE  AKARI not reachable - continuing without it")
         return pd.DataFrame()
     if r.status_code != 200:
-        say(f"     WARN  DARTS answered HTTP {r.status_code} for {_ACUA_URL}")
+        say_http_failure(r.status_code,
+                         f"     WARN  DARTS answered HTTP {r.status_code} for {_ACUA_URL}")
         say("     NOTE  AKARI not reachable - continuing without it")
         return pd.DataFrame()
     try:
         text = gzip.decompress(r.content).decode("ascii")
-        df = parse_acua(text)
-    except (OSError, EOFError, UnicodeDecodeError, ValueError) as exc:
-        # An HTML error page served as 200, a truncated gzip, or a moved
-        # layout: none of them is the catalog.
+    except (OSError, EOFError, UnicodeDecodeError) as exc:
+        # An HTML error page served as 200, or a truncated gzip: an outage
+        # the design tolerates, said only to a verbose run.
         say(f"     WARN  AcuA file unreadable ({type(exc).__name__}: {str(exc)[:160]})")
         say("     NOTE  AKARI not usable - continuing without it")
+        return pd.DataFrame()
+    try:
+        df = parse_acua(text)
+    except ValueError as exc:
+        # The file arrived and its layout is not the ReadMe's: this parser no
+        # longer matches the catalog, so it is said in a quiet run too
+        # (_log.warn's rule).
+        warn(f"     FAIL  AKARI AcuA layout moved - {str(exc)[:200]}; "
+             f"continuing without AKARI ({_ACUA_README_URL})")
         return pd.DataFrame()
 
     if len(df) != ACUA_RECORDS:
