@@ -2,8 +2,8 @@
 
 One merged, provenance-tagged table of the known asteroids.
 
-Four public surveys, cross-matched body by body, validated, and enriched with a
-cited composition estimate per taxonomy class. About 1.57 million bodies, one
+Five public surveys, cross-matched body by body, validated, and enriched with a
+cited composition estimate per taxonomy class. About 1.59 million bodies, one
 row each, one CSV. A body several sources know carries all of their data, and
 says which source supplied each value and whether the sources agree.
 
@@ -14,10 +14,11 @@ that names its build date, data contract and checksums. Pin a tag and you have
 the same rows every time. See [Published releases](#published-releases).
 
 The current release is
-[`data-2026-10-21b`](https://github.com/loggger101/AsteroidCatalog/releases/tag/data-2026-10-21b):
-1,575,889 bodies, data contract 1.10.0, built by asteroid_catalog 0.12.0. Its
-newest column is `comp_phases_detailed` (see
-[Detailed phases](#detailed-phases-the-alloy-and-the-sulfides-resolved-since-180)).
+[`data-2026-12-01`](https://github.com/loggger101/AsteroidCatalog/releases/tag/data-2026-12-01):
+1,589,984 bodies, data contract 1.12.0, built by asteroid_catalog 0.14.0. It
+is the first with AKARI AcuA as a fifth source, and its newest columns are
+`akari_n_detections` and `source_akari` (see
+[section 4](#4-one-body-is-one-row-and-agreement-is-not-independence)).
 Every earlier release stays published, and [CHANGELOG.md](CHANGELOG.md) says
 what each one changed. `data-2026-09-23` (contract 1.3.0) is the last built
 before the physical limits in
@@ -176,7 +177,7 @@ population.
 ### 3. A failed source degrades the catalog silently — by design
 
 An unreachable survey is tolerated rather than fatal, because a build that
-dies whenever one of four hosts has a bad hour would be useless. But that means
+dies whenever one of five hosts has a bad hour would be useless. But that means
 **a source can fail and the run still looks fine**.
 
 A tolerated failure hides a wrong address exactly as well as it hides an
