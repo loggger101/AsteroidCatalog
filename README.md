@@ -571,8 +571,9 @@ asteroid-catalog taxonomy M                  # one class
 asteroid-catalog taxonomy                    # all of them
 ```
 
-A full build downloads ~435 MB from JPL and a ~850 MB SsODNet parquet (cached
-for 7 days by default), and takes a few minutes on a warm connection.
+A full build downloads ~435 MB from JPL, a ~850 MB SsODNet parquet and the
+Minor Planet Center's ~180 MB designation links (both cached for 7 days by
+default), and takes a few minutes on a warm connection.
 
 ---
 
