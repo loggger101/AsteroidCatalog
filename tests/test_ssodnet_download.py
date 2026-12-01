@@ -105,3 +105,58 @@ def test_no_cache_and_no_download_is_no_source(tmp_path, monkeypatch):
     get, _ = _fake_get([requests.exceptions.ConnectionError("down")] * 5)
     monkeypatch.setattr(ssodnet.requests, "get", get)
     assert ssodnet.fetch_ssodnet(CatalogConfig(cache_dir=str(tmp_path))).empty
+
+
+def _full_parquet(cache_dir, drop=()):
+    """A fresh ssoBFT with every wanted column but `drop`, one body."""
+    cols = {}
+    for c in ssodnet._SSODNET_WANTED:
+        if c in drop:
+            continue
+        if c == "number":
+            cols[c] = pd.array([1], dtype="Int64")
+        elif c in ("name", "id") or c.startswith("taxonomy.") or c.endswith("timescale"):
+            cols[c] = ["Ceres"] if c in ("name", "id") else ["TDB" if "timescale" in c else "C"]
+        elif c == "spins.period.value":
+            cols[c] = [[9.074]]
+        else:
+            cols[c] = [1.0]
+    pd.DataFrame(cols).to_parquet(cache_dir / ssodnet._SSODNET_CACHE_FILE)
+
+
+def _drift_lines(tmp_path, capsys):
+    from asteroid_catalog import _log
+    before = _log.is_verbose()
+    _log.set_verbose(True)
+    try:
+        df = ssodnet.fetch_ssodnet(CatalogConfig(cache_dir=str(tmp_path),
+                                                 cache_max_age_days=7))
+    finally:
+        _log.set_verbose(before)
+    return df, [ln for ln in capsys.readouterr().out.splitlines() if "Schema drift" in ln]
+
+
+def test_an_optional_column_absent_is_not_drift(tmp_path, capsys):
+    """ssoBFT has never had the epoch's time scale; every release build since
+    0.13.0 logged it as drift, so the note said nothing about real renames."""
+    _full_parquet(tmp_path, drop=ssodnet._SSODNET_OPTIONAL)
+    df, lines = _drift_lines(tmp_path, capsys)
+    assert lines == []
+    assert df["designation"].tolist() == ["1"]
+
+
+def test_a_wanted_column_absent_is_still_drift(tmp_path, capsys):
+    gone = "diameter.value"
+    _full_parquet(tmp_path, drop=ssodnet._SSODNET_OPTIONAL | {gone})
+    expected = len(ssodnet._SSODNET_WANTED) - len(ssodnet._SSODNET_OPTIONAL)
+    _, lines = _drift_lines(tmp_path, capsys)
+    assert len(lines) == 1
+    assert f"{expected - 1}/{expected} columns matched" in lines[0]
+    assert gone in lines[0] and "timescale" not in lines[0]
+
+
+def test_an_optional_column_present_is_read(tmp_path, capsys):
+    _full_parquet(tmp_path)
+    df, lines = _drift_lines(tmp_path, capsys)
+    assert lines == []
+    assert df["element_epoch_timescale"].tolist() == ["TDB"]
