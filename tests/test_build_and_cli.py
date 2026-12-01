@@ -22,7 +22,7 @@ def offline(monkeypatch):
                         "semi_major_axis_au": [2.77, 2.77, 2.36],
                         "source_jpl": True})
     monkeypatch.setattr(build, "fetch_jpl_sbdb", lambda config: jpl.copy())
-    for name in ("fetch_ssodnet", "fetch_neowise", "fetch_mp3c"):
+    for name in ("fetch_ssodnet", "fetch_neowise", "fetch_akari", "fetch_mp3c"):
         monkeypatch.setattr(build, name, lambda config: pd.DataFrame())
     monkeypatch.setattr(build, "fetch_mpc_identifications", lambda config: {})
 
@@ -58,7 +58,8 @@ def test_build_info_takes_the_version_mp3c_returned():
 
 
 def test_a_failed_build_creates_nothing(monkeypatch, tmp_path):
-    for name in ("fetch_jpl_sbdb", "fetch_ssodnet", "fetch_neowise", "fetch_mp3c"):
+    for name in ("fetch_jpl_sbdb", "fetch_ssodnet", "fetch_neowise", "fetch_akari",
+                 "fetch_mp3c"):
         monkeypatch.setattr(build, name, lambda config: pd.DataFrame())
     out = tmp_path / "never"
     assert main(["build", "--out", str(out), "--quiet"]) == 1

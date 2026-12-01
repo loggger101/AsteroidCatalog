@@ -88,6 +88,8 @@ class CatalogConfig:
     use_mp3c:     bool = True   # MP3C @ Observatoire Côte d'Azur   (diameters, masses, families)
     use_ssodnet:  bool = True   # SsODNet ssoBFT (IMCCE)            (mass, density, taxonomy, …)
     use_neowise:  bool = True   # NEOWISE V2.0 via IRSA TAP         (IR diameters + albedos)
+    use_akari:    bool = True   # AKARI AcuA V1.0 via JAXA DARTS    (IR diameters + albedos,
+                                #   a second spacecraft; see akari.py)
 
     # ─── FETCH LIMITS & NETWORK ──────────────────────────────────────────────
     # ONE CAP PER SOURCE, and 0 means "no cap, take the whole table".
@@ -108,6 +110,8 @@ class CatalogConfig:
     #     NEOWISE V2.0     183,412 rows       (143,318 unique bodies w/ diameter)
     #     MP3C           1,335,502 bodies     (measured 2026-09-22; TAP at
     #                                          dachs.oca.eu since it moved)
+    #     AKARI AcuA         5,120 bodies     (a closed 2011 release; one
+    #                                          120 kB file, checked 2026-11-30)
     #
     # 0 (unlimited) is the default because JPL is the only source of orbital
     # elements, so a body it does not return cannot be evaluated no matter what
@@ -134,6 +138,7 @@ class CatalogConfig:
     # service under load, not an expected wait.
     neowise_async_max_wait_s: int = 900
     mp3c_limit:      int = 0   # 0 = whatever MP3C will serve
+    akari_limit:     int = 0   # 0 = all 5,120 AcuA records (one ~120 kB file)
     request_timeout: int = 300  # seconds per HTTP request before giving up (5 min)
 
     # ─── CROSS-SOURCE IDENTITY  (v1.3.0) ─────────────────────────────────────
@@ -224,7 +229,7 @@ class CatalogConfig:
     # and a bump does NOT mean a number changed, which is why nothing may read
     # a version as evidence that a result moved.  What each bump did, and what
     # was measured to say so, goes in CHANGELOG.md, not here.
-    pipeline_version: str = "1.11.0"
+    pipeline_version: str = "1.12.0"
 
 
 # The defaults.  Configure a build by passing a CatalogConfig of your own;

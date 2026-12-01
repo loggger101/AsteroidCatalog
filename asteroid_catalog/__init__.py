@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """asteroid_catalog: one merged, provenance-tagged table of the known asteroids.
 
-Four public surveys, cross-matched on a canonical designation, validated, and
+Five public surveys, cross-matched on a canonical designation, validated, and
 enriched with a composition estimate per taxonomy class:
 
     NASA JPL SBDB        the orbital backbone and the authority on identity:
@@ -12,6 +12,9 @@ enriched with a composition estimate per taxonomy class:
                          published catalogs.  ~1.56 M rows
     NEOWISE V2.0         thermal-IR diameters and albedos.  183 k fits of
                          143 k bodies, repeat fits combined
+    AKARI AcuA V1.0      mid-IR diameters and albedos from a second
+                         spacecraft, the one check here that is not NEOWISE
+                         quoted again.  5,120 bodies
     MP3C                 best diameter, albedo, mass and H, plus collisional
                          family and proper elements.  ~1.34 M bodies
 
@@ -77,7 +80,7 @@ the mining-specific layer is one clearly-labelled column.
 
 # Set before the submodules load, so any of them can import it at the top.
 # The one place the package version is written; pyproject.toml reads it here.
-__version__ = "0.13.13"
+__version__ = "0.14.0"
 
 from ._log import say, warn, set_verbose, is_verbose
 
@@ -105,6 +108,7 @@ from .jpl import fetch_jpl_sbdb, JPL_SBDB_URL
 from .mp3c import fetch_mp3c
 from .ssodnet import fetch_ssodnet
 from .neowise import fetch_neowise
+from .akari import fetch_akari
 
 from .merge import merge_sources, deduplicate_catalog
 from .derive import (
@@ -138,7 +142,7 @@ __all__ = [
     "ALBEDO_FALLBACK", "ALBEDO_BY_SPECTRAL_TYPE", "ALBEDO_BY_SEMI_MAJOR_AXIS_AU",
     "ALBEDO_BY_SEMI_MAJOR_AXIS_AU_NEO", "ALBEDO_BEYOND_JUPITER_BY_H",
     # sources
-    "fetch_jpl_sbdb", "fetch_ssodnet", "fetch_neowise", "fetch_mp3c",
+    "fetch_jpl_sbdb", "fetch_ssodnet", "fetch_neowise", "fetch_akari", "fetch_mp3c",
     "JPL_SBDB_URL",
     # the chain
     "merge_sources", "deduplicate_catalog", "derive_missing_diameters",
