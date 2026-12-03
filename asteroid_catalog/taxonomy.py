@@ -178,7 +178,13 @@ TAXONOMY_COMPOSITION: Dict[str, dict] = {
         "notes": "Bluest C-complex; possible metamorphic overprint.  v1.5.0: "
                  "carbon 0.30 -> 0.04, as C.  Density 1.30 is the small-body "
                  "value (Bennu, B, 1.19); large B-types run higher (Pallas "
-                 "2.86, Interamnia 1.96).",
+                 "2.86, Interamnia 1.96).  v1.14.0: Bennu's returned samples "
+                 "also hold niningerite (Righter 2026) and evaporites, Mg-Na "
+                 "phosphate, Na carbonates, Na sulfate, halite, sylvite and "
+                 "Na fluoride (McCoy et al. 2025), named but not modelled: no "
+                 "modal abundance exists for them, so they carry no mass and "
+                 "no Na, P, S, Cl or F yield.  The detailed pyrrhotite and "
+                 "pentlandite are a mass allocation, not a Bennu mode.",
     },
     "C": {
         "group": "C-complex",
@@ -684,8 +690,16 @@ TAXONOMY_COMPOSITION: Dict[str, dict] = {
 # against.  Where Carry has no class average (P, a Tholen class), `measured`
 # is the same statistic, mean and sample standard deviation, over the
 # `bodies` listed, and a test recomputes it from them.  `bodies` are
-# individual densities, from Carry's Table 1 unless a later reference is
-# named.  `small` is what sub-km NEAs of the class measure, (median, min, max,
+# individual densities, (name, g/cm3, sigma, reference), and since 1.14.0
+# each says where it comes from, because a bare tuple shipped in
+# taxonomy.json read as current.  "Carry 2012 Table 1" values are HISTORICAL:
+# Carry's compilation, at the diameter it adopted.  For five bodies a later
+# shape-and-orbit solution sits beside the historical one, naming its basis
+# (General_Research rc-911, rc-912, rc-918, rc-919, rc-927); the catalog's own
+# row for each body takes SsODNet's current values, not these.  Sigmas are
+# one sigma unless the reference says otherwise.  Carry's class averages
+# (`carry2012`) stay what they are: his 2012 statistic, dated by its key.
+# `small` is what sub-km NEAs of the class measure, (median, min, max,
 # N): Yarkovsky densities from Gaia DR3 astrometry (Dziadura et al. 2023, A&A
 # 680, A77, Table A.1, as read in General_Research R73), a method independent
 # of every mass above and good to 30-60% per body, so it is for reading.
@@ -720,8 +734,10 @@ DENSITY_EVIDENCE: Dict[str, dict] = {
     # 2.34, on SsODNet's 17.6 km; since 1.9.0 the catalog takes NEAR's
     # volume (merge.SHAPE_MODEL_VOLUMES) and publishes 2.67.
     "S":  {"carry2012": (2.72, 0.54, 11),
-           "bodies": [("433 Eros", 3.00, 0.08), ("433 Eros", 2.67, 0.10),
-                      ("243 Ida", 2.35, 0.29), ("25143 Itokawa", 1.91, 0.21)],
+           "bodies": [("433 Eros", 3.00, 0.08, "Carry 2012 Table 1 (historical): NEAR mass over a 16.2 km sphere"),
+                      ("433 Eros", 2.67, 0.10, "NEAR shape volume (Veverka et al. 2000, via Hanus et al. 2017 Table 6)"),
+                      ("243 Ida", 2.35, 0.29, "Carry 2012 Table 1 (historical)"),
+                      ("25143 Itokawa", 1.91, 0.21, "Carry 2012 Table 1 (historical)")],
            "small": (1.37, 0.73, 3.70, 23)},
     # No class average at any precision (Carry 2012 Table 3 has no Q density).
     # Q is an unweathered S surface, so it takes S's value.  The densest of
@@ -731,30 +747,39 @@ DENSITY_EVIDENCE: Dict[str, dict] = {
     # diameter of 1.2 km.
     "Q":  {"small": (1.47, 0.61, 2.79, 9)},
     "Sq": {"carry2012": (3.43, 0.20, 2),
-           "bodies": [("3 Juno", 3.68, 0.62), ("11 Parthenope", 3.27, 0.41)],
+           "bodies": [("3 Juno", 3.68, 0.62, "Carry 2012 Table 1 (historical)"),
+                      ("11 Parthenope", 3.27, 0.41, "Carry 2012 Table 1 (historical)")],
            "below_because": "the two Sq-types known to 20% are large (Juno "
                             "242 km, Parthenope 151 km); small "
                             "S-types are rubble piles, Itokawa 1.9 +/- 0.13 "
                             "(Fujiwara et al. 2006)"},
     "B":  {"carry2012": (2.38, 0.45, 2),
-           "bodies": [("2 Pallas", 2.86, 0.32), ("704 Interamnia", 1.96, 0.28),
-                      ("101955 Bennu", 1.190, 0.013),    # Lauretta et al. 2019
+           "bodies": [("2 Pallas", 2.86, 0.32, "Carry 2012 Table 1 (historical)"),
+                      ("704 Interamnia", 1.96, 0.28, "Carry 2012 Table 1 (historical)"),
+                      ("101955 Bennu", 1.190, 0.013, "Lauretta et al. 2019"),
                       # the same body from its Yarkovsky drift, published
                       # before the spacecraft arrived (Chesley et al. 2014,
                       # Icarus 235, 5); the two agree to 1 sigma
-                      ("101955 Bennu", 1.26, 0.07)],
+                      ("101955 Bennu", 1.26, 0.07, "Chesley et al. 2014, Yarkovsky drift")],
            "below_because": "Carry's B-types known to 20% are large (Pallas "
                             "514 km, Interamnia 317 km); the small B measured "
                             "by spacecraft, Bennu, "
                             "is 1.190 +/- 0.013 (Lauretta et al. 2019)"},
     "C":  {"carry2012": (1.33, 0.58, 5),
-           "bodies": [("1 Ceres", 2.13, 0.15), ("45 Eugenia", 1.34, 0.29),
-                      ("90 Antiope", 0.86, 0.06)]},
+           "bodies": [("1 Ceres", 2.13, 0.15, "Carry 2012 Table 1 (historical)"),
+                      ("45 Eugenia", 1.34, 0.29, "Carry 2012 Table 1 (historical): 201.81 km, 5.79e18 kg"),
+                      ("45 Eugenia", 1.66, 0.07, "Vernazza et al. 2021 Table 1: 188 km, 5.8e18 kg"),
+                      ("45 Eugenia", 1.69, 0.11, "Hanus et al. 2017 (ADAM): 186 km, satellite-orbit mass 5.69e18 kg"),
+                      ("90 Antiope", 0.86, 0.06, "Carry 2012 Table 1 (historical)")]},
     "Cb": {"carry2012": (1.25, 0.21, 3),
-           "bodies": [("253 Mathilde", 1.32, 0.20), ("762 Pulcova", 1.00, 0.14)]},
+           "bodies": [("253 Mathilde", 1.32, 0.20, "Carry 2012 Table 1 (historical)"),
+                      ("762 Pulcova", 1.00, 0.14, "Carry 2012 Table 1 (historical)")]},
     "Ch": {"carry2012": (1.41, 0.29, 9),
-           "bodies": [("41 Daphne", 2.03, 0.32), ("121 Hermione", 1.27, 0.22),
-                      ("130 Elektra", 1.84, 0.22)]},
+           "bodies": [("41 Daphne", 2.03, 0.32, "Carry 2012 Table 1 (historical)"),
+                      ("121 Hermione", 1.27, 0.22, "Carry 2012 Table 1 (historical)"),
+                      ("130 Elektra", 1.84, 0.22, "Carry 2012 Table 1 (historical): 189.62 km, 6.60e18 kg"),
+                      ("130 Elektra", 1.536, 0.038, "Fuksa et al. 2023: 201 km shape, quadruple-system mass 6.606e18 kg"),
+                      ("130 Elektra", 1.55, 0.07, "Vernazza et al. 2021 Table 1: 199 km, 6.4e18 kg")]},
     # The X complex is two populations.  Berthier et al. (2023, A&A 671, A151,
     # Fig. 5) find its densities bimodal: the dark P sub-class (mean p_V
     # 0.044) below 2 g/cm3, the M sub-class (0.129) above.  Carry's X average
@@ -762,15 +787,19 @@ DENSITY_EVIDENCE: Dict[str, dict] = {
     # X-type with no albedo (X_SPLIT_BOUNDS).  The bodies below show the split:
     # Sylvia and Camilla dark and light, Kalliope moderate and dense.
     "X":  {"carry2012": (1.85, 0.81, 8),
-           "bodies": [("87 Sylvia", 1.31, 0.15), ("107 Camilla", 2.28, 0.29),
-                      ("22 Kalliope", 4.40, 0.46)]},   # Ferrais et al. 2022
+           "bodies": [("87 Sylvia", 1.31, 0.15, "Carry 2012 Table 1 (historical): 278.14 km"),
+                      ("107 Camilla", 2.28, 0.29, "Carry 2012 Table 1 (historical): 210.68 km"),
+                      ("22 Kalliope", 4.40, 0.46, "Ferrais et al. 2022"),
+                      ("87 Sylvia", 1.378, 0.045, "Carry et al. 2021: 271 km shape, two-moon mass 1.44e19 kg"),
+                      ("107 Camilla", 1.28, 0.13, "Pajuelo et al. 2018: 254 km volume-equivalent, satellite mass 1.12e19 kg; 3 sigma")]},
     # Carry's two Xc-types are Klotho (which newer sources class M) and Hestia
     # at his confidence rank E, the lowest.  SsODNet's current mass for
     # Hestia, 1.17e18 kg from nine ephemeris and deflection solutions
     # (2001-2026), gives 1.11 +/- 0.31, not 5.81; SsODNet now classes it P.
     "Xc": {"carry2012": (4.86, 0.81, 2),
-           "bodies": [("97 Klotho", 4.16, 0.62), ("46 Hestia", 5.81, 0.87),
-                      ("46 Hestia", 1.11, 0.31)],     # SsODNet, 2026-09-27
+           "bodies": [("97 Klotho", 4.16, 0.62, "Carry 2012 Table 1 (historical)"),
+                      ("46 Hestia", 5.81, 0.87, "Carry 2012 Table 1 (historical)"),
+                      ("46 Hestia", 1.11, 0.31, "SsODNet mass, read 2026-09-27")],
            "below_because": "Carry's average is two bodies, one of them "
                             "Hestia at his lowest confidence rank, which "
                             "SsODNet's newer mass puts at 1.11 +/- 0.31; the "
@@ -778,18 +807,22 @@ DENSITY_EVIDENCE: Dict[str, dict] = {
                             "20% run 1.02-2.08; and the row is the albedo "
                             "mixture of P, M and E, mostly P"},
     "Xe": {"carry2012": (2.60, 0.20, 1),
-           "bodies": [("3169 Ostro", 2.59, 0.20), ("216 Kleopatra", 4.27, 0.86)]},
+           "bodies": [("3169 Ostro", 2.59, 0.20, "Carry 2012 Table 1 (historical)"),
+                      ("216 Kleopatra", 4.27, 0.86, "Carry 2012 Table 1 (historical): 127.47 km"),
+                      ("216 Kleopatra", 3.38, 0.50, "Marchis et al. 2021: 118.75 km primary, with Broz et al. 2021's primary mass 2.97e18 kg")]},
     "Xk": {"carry2012": (4.22, 0.65, 3),
-           "bodies": [("16 Psyche", 3.38, 1.16), ("21 Lutetia", 3.44, 0.52),
+           "bodies": [("16 Psyche", 3.38, 1.16, "Carry 2012 Table 1 (historical)"),
+                      ("21 Lutetia", 3.44, 0.52, "Carry 2012 Table 1 (historical)"),
                       # Psyche since, by three routes that agree: 3.88 +/-
                       # 0.25 from ten close encounters (Siltala & Granvik
                       # 2021, ApJL 909, L14); 4.17 +/- 0.15 from Gaia-era
                       # astrometry, GM 1.601 km3/s2 over 5.75e6 km3
                       # (Farnocchia et al. 2024, AJ 168, 21); and SsODNet's
                       # best estimate in data-2026-09-26b, 4.14.
-                      ("16 Psyche", 3.88, 0.25), ("16 Psyche", 4.17, 0.15)]},
+                      ("16 Psyche", 3.88, 0.25, "Siltala & Granvik 2021, close encounters"),
+                      ("16 Psyche", 4.17, 0.15, "Farnocchia et al. 2024, GM over 5.75e6 km3")]},
     "K":  {"carry2012": (3.54, 0.21, 1),
-           "bodies": [("15 Eunomia", 3.54, 0.20)],
+           "bodies": [("15 Eunomia", 3.54, 0.20, "Carry 2012 Table 1 (historical)")],
            "below_because": "one body: 15 Eunomia, 256 km, which other "
                             "catalogs class S.  The estimate is the CV/CO "
                             "analogue (bulk 2.79/3.03, Carry 2012 Table 2) "
@@ -800,17 +833,21 @@ DENSITY_EVIDENCE: Dict[str, dict] = {
     # Tholen P, no Bus-DeMeo class, so no Carry average: `measured` is the
     # mean and standard deviation of these three, the P-types with a published
     # density (Patroclus's is the system's mass over its volume-equivalent
-    # 143 km).  Their precision-weighted mean is 1.30, and Kretlow (2022)
-    # calls ~1.3 typical of P.  SsODNet's current values for the five Mahlke
+    # 143 km).  Sylvia's newer solution, Carry et al. 2021's 1.378 +/- 0.045,
+    # is listed under X, where the catalog classes Sylvia; adding it here
+    # would count one body twice in this average.  The three's
+    # precision-weighted mean is 1.30, and Kretlow (2022) calls ~1.3 typical
+    # of P.  SsODNet's current values for the five Mahlke
     # P-types with a density known to 30% agree: Sylvia 1.37, Eurybates 0.86,
     # Aspasia 1.02, Cybele 1.51, Hestia 1.11 (ssoCards read 2026-09-27).
     "P":  {"measured": (1.16, 0.26, 3),
-           "bodies": [("87 Sylvia", 1.39, 0.08),        # Hanus et al. 2017
-                      ("617 Patroclus", 0.88, 0.17),     # Carry 2012
-                      ("223 Rosa", 1.2, 0.5)]},          # Kretlow 2022
+           "bodies": [("87 Sylvia", 1.39, 0.08, "Hanus et al. 2017 Table 4 (historical): 273 km, 1.48e19 kg"),
+                      ("617 Patroclus", 0.88, 0.17, "Carry 2012 Table 1 (historical)"),
+                      ("223 Rosa", 1.2, 0.5, "Kretlow 2022")]},
     "V":  {"carry2012": (1.93, 1.07, 3),
-           "bodies": [("4 Vesta", 3.58, 0.15), ("809 Lundia", 1.64, 0.10),
-                      ("854 Frostia", 0.88, 0.13)]},
+           "bodies": [("4 Vesta", 3.58, 0.15, "Carry 2012 Table 1 (historical)"),
+                      ("809 Lundia", 1.64, 0.10, "Carry 2012 Table 1 (historical)"),
+                      ("854 Frostia", 0.88, 0.13, "Carry 2012 Table 1 (historical)")]},
 }
 
 # ─────────────────────────────────────────────────────────────────────────────

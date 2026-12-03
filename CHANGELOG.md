@@ -14,6 +14,38 @@ moving it is not evidence that a number changed.
 
 ---
 
+## 0.16.0 - 2026-12-03 — data contract **1.14.0**
+
+**`taxonomy.json`'s density evidence says where each body comes from, and
+five bodies carry their newer solutions.** A `DENSITY_EVIDENCE` body was a
+bare (name, density, sigma); shipped in the release asset it read as a current
+measurement, though most were Carry (2012) Table 1's compilation at the
+diameter Carry adopted. Each is now (name, density, sigma, reference), Carry's
+marked "(historical)" with the diameter and mass he paired where
+General_Research read them. Beside the historical values: 107 Camilla 1.28 ±
+0.13 at 3 sigma (Pajuelo et al. 2018), 216 Kleopatra 3.38 ± 0.50 (Marchis et
+al. 2021 with Brož et al. 2021's primary mass), 45 Eugenia 1.66 ± 0.07
+(Vernazza et al. 2021) and 1.69 ± 0.11 (Hanuš et al. 2017), 130 Elektra 1.536
+± 0.038 (Fuksa et al. 2023) and 1.55 ± 0.07 (Vernazza et al. 2021), and 87
+Sylvia 1.378 ± 0.045 (Carry et al. 2021) under X; P's computed average keeps
+its three bodies, so Sylvia is not counted twice. Carry's class averages
+(`carry2012`) are unchanged, and every class estimate answers to the same
+rule (General_Research rc-911, rc-912, rc-918, rc-919, rc-927). A test holds
+every body to a reference and the five to both values; dropping Sylvia's new
+entry, or "(historical)" from one of Carry's, fails it.
+
+**B's notes name what Bennu holds that the model does not.** Niningerite
+(Righter 2026) and the evaporites, Mg-Na phosphate, Na carbonates, Na sulfate,
+halite, sylvite and Na fluoride (McCoy et al. 2025), are named in B's `notes`
+and carry no mass: there is no modal abundance for them, and so no Na, P, S,
+Cl or F yield. The notes also say the detailed pyrrhotite and pentlandite are
+a mass allocation, not a Bennu mode (General_Research rc-1095, rc-1105).
+
+**What moves.** `comp_notes` on every row whose composition is read from B,
+and `reference/taxonomy_composition.csv`'s B row with it; the `DENSITY_EVIDENCE`
+entries of `taxonomy.json`. No number in a catalog row moves. The B row count
+was not measured for this entry: no built catalog was on hand.
+
 ## 0.15.1 - 2026-12-03 — data contract unchanged (**1.13.0**)
 
 **Every composition number still called "under review" is now labelled a

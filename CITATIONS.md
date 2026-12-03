@@ -467,6 +467,27 @@ otherwise; volumes and pages are Crossref's.
   *The rubble-pile asteroid Itokawa as observed by Hayabusa*, Science 312,
   1330 — 1.9 ± 0.13: why the B and Sq estimates sit below Carry's large-body
   averages.
+- Newer solutions beside Carry (2012) Table 1's historical values in
+  `DENSITY_EVIDENCE` (1.14.0; General_Research rc-911, rc-912, rc-918,
+  rc-919, rc-927), read by General_Research and not re-read here:
+  Pajuelo, M., et al. (2018), *Physical, spectral, and dynamical properties of
+  asteroid (107) Camilla and its satellites*, Icarus 309, 134,
+  <https://doi.org/10.1016/j.icarus.2018.03.003> — 254 km volume-equivalent,
+  1.12 × 10¹⁹ kg, 1.28 ± 0.13 g/cm³ at 3 sigma; Marchis, F., et al. (2021),
+  *(216) Kleopatra, a low density critically rotating M-type asteroid*, A&A
+  653, A57, <https://doi.org/10.1051/0004-6361/202140874> — 118.75 km primary,
+  3.38 ± 0.50 g/cm³, with Brož, M., et al. (2021), *An advanced multipole
+  model for (216) Kleopatra triple system*, A&A 653, A56,
+  <https://doi.org/10.1051/0004-6361/202140901> — primary mass 2.97 × 10¹⁸
+  kg; Vernazza et al. (2021, above), Table 1 — 45 Eugenia 188 km, 5.8 × 10¹⁸
+  kg, 1.66 ± 0.07, and 130 Elektra 199 km, 6.4 × 10¹⁸ kg, 1.55 ± 0.07;
+  Hanuš et al. (2017, above), §4.1 — Eugenia 186 km, 1.69 ± 0.11; Fuksa et
+  al. (2023), *An advanced multipole model of the (130) Elektra quadruple
+  system*, A&A 677, A189, <https://doi.org/10.1051/0004-6361/202346386> —
+  201 km, 6.606 × 10¹⁸ kg, 1.536 ± 0.038; Carry, B., et al. (2021),
+  *Evidence for differentiation of the most primitive small bodies*, A&A 650,
+  A129, <https://doi.org/10.1051/0004-6361/202140342> — 87 Sylvia 271 ± 5
+  km, (1.44 ± 0.01) × 10¹⁹ kg, 1.378 ± 0.045.
 - Kretlow, M. (2024), *Size, Mass and Density of Asteroids (SiMDA)*,
   <https://astro.kretlow.de/simda/catalog/> (EPSC 2020, doi:10.5194/epsc2020-690)
   — Cb median 1.79 g/cm³ (N = 13, mean 1.72), above the Cb estimate's 1.40,
