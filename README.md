@@ -346,7 +346,10 @@ Since 1.4.0, source by source and before precedence picks a value:
   (Yeomans et al. 2000) gives 2.67, as JPL SBDB quotes. Since 1.10.0 Vesta
   (Dawn's 7.49 × 10⁷ km³, Park et al. 2025: 522.99 km, 3.458) and Bennu
   (OSIRIS-REx's 0.061354 km³, Daly et al. 2020: 0.48934 km, 1.195) are
-  listed too (`merge.SHAPE_MODEL_VOLUMES`, provider `shape model`).
+  listed too (`merge.SHAPE_MODEL_VOLUMES`, provider `shape model`). Since
+  1.16.0 so is a radar shape: the primary of the binary 185851 (2000 DP107),
+  0.337 km³ (Naidu et al. 2015), 0.863 km, which with the catalog's mass gives
+  1.37 g/cm³ where SsODNet's 0.960 km gave 1.00.
 - **When every mass contradicts the diameter,** the quantity fewer sources
   report goes: De Sitter's lone MP3C mass, or a TNO binary's lone MP3C
   diameter, which is then re-derived.
