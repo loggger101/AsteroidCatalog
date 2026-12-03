@@ -150,6 +150,29 @@ def test_a_measured_average_is_its_bodies_average():
         assert sigma == pytest.approx(rho.std(ddof=1), abs=0.005)
 
 
+def test_every_density_body_names_its_reference():
+    """Since 1.14.0 a body is (name, density, sigma, reference), because a bare
+    tuple shipped in taxonomy.json read as a current measurement.  Carry
+    (2012) Table 1's values say they are historical, and the five bodies with
+    a later shape-and-orbit solution carry both (General_Research rc-911,
+    rc-912, rc-918, rc-919, rc-927)."""
+    from asteroid_catalog.taxonomy import DENSITY_EVIDENCE
+    refs = {}
+    for cls, ev in DENSITY_EVIDENCE.items():
+        for body in ev.get("bodies", []):
+            assert len(body) == 4, (cls, body)
+            name, rho, sigma, ref = body
+            assert isinstance(ref, str) and ref.strip(), (cls, name)
+            assert rho > 0 and sigma > 0, (cls, name)
+            if ref.startswith("Carry 2012"):
+                assert "(historical)" in ref, (cls, name, ref)
+            refs.setdefault(name, []).append(ref)
+    for name in ("107 Camilla", "216 Kleopatra", "45 Eugenia", "130 Elektra",
+                 "87 Sylvia"):
+        kinds = ["(historical)" in r for r in refs[name]]
+        assert any(kinds) and not all(kinds), (name, refs[name])
+
+
 def test_no_class_is_denser_than_its_meteorite():
     """A meteorite's bulk density counts its microporosity; an asteroid made
     of it can only add macroporosity, so it can only be lighter (Carry 2012
