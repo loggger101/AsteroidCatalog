@@ -652,6 +652,43 @@ diameter unless a row says otherwise.
   <https://doi.org/10.1088/0004-6256/150/2/54>, Table 3 and §3.5 — primary
   extents 0.992, 0.938 and 0.964 km, primary mass (4.656 ± 0.43) × 10¹¹ kg,
   density 1.381 ± 0.244 g/cm³. Read by General_Research (R1028).
+- **Binaries whose row mixes scopes** (rc-895, rc-903, rc-904, open: changing
+  a published diameter to a system or component volume needs the consumers'
+  radius uses reviewed first). One row holds one diameter and one mass, and
+  for these three they describe different things; the density is computed
+  from them as for any row.
+  - *617 Patroclus*. Diameter 106 ± 11 km, SsODNet, whose card cites
+    MacLennan et al. (2022); it equals Patroclus's own thermal diameter in
+    Mueller et al. (2010), *Eclipsing binary Trojan asteroid Patroclus:
+    thermal inertia from Spitzer observations*, Icarus 205, 505,
+    <https://doi.org/10.1016/j.icarus.2009.07.043> (Menoetius 98 ± 10 km;
+    system area-equivalent 145 ± 15 km). Mass 1.418 × 10¹⁸ kg, SsODNet,
+    citing Marchis et al. (2006) and Brozović et al. (2024), the SYSTEM's, as
+    Grundy et al. (2018), *The upcoming mutual event season for the
+    Patroclus–Menoetius Trojan binary*, Icarus 305, 198, Table 2, gives it
+    (1.410 ± 0.029 × 10¹⁸ kg). System mass over one component's sphere gives
+    the row's 2.27 g/cm³; over both components' volumes (a 128.71 km
+    sphere) it is 1.27.
+  - *90 Antiope*. Diameter 97.64 ± 3.08 km, SsODNet, citing Bartczak et al.
+    (2014, MNRAS 443, 1802), whose two SAGE components (radii 40.4 and 40.2
+    km) make a 101.55 km equal-volume sphere; mass 8.31 × 10¹⁷ kg, SsODNet's
+    combination of Merline et al. (2002), Descamps et al. (2007) and
+    Bartczak et al. (2014), a system mass. Descamps et al. (2009), *A
+    giant crater on 90 Antiope?*, Icarus 203, 102, Tables 1 and 3: (8.3 ±
+    0.2) × 10¹⁷ kg and 1.28 ± 0.04 g/cm³ with the crater; the row gives 1.71.
+    Which published figure the 97.64 km reproduces is not established.
+  - *69230 Hermes*. Diameter 0.80 ± 0.037 km (SsODNet, citing Marchis et al.
+    2012 and Masiero et al. 2020): the SYSTEM's area-equivalent thermal size
+    in Marchis, F., et al. (2012), *Multiple asteroid systems: dimensions and
+    thermal properties from Spitzer Space Telescope and ground-based
+    observations*, Icarus 221, 1130, §6.4.10 (each component 566 ± 71 m;
+    two such spheres are a 0.713 km equal-volume sphere). Density 1.81
+    g/cm³, citing Descamps (2008), from mutual events (card method
+    `Bin-PheMu`); the MASS, 4.85 × 10¹¹ kg with no sigma, is SsODNet's
+    product of that density and the 0.80 km sphere (card method `Computed`,
+    Berthier et al. 2023), not an independent measurement, though the row
+    marks it measured. With the 0.713 km volume the same density gives 3.44 ×
+    10¹¹ kg.
 - **3548 Eurybates** (rc-928, open). Diameter 69.3 ± 1.4 km and mass (1.499 ±
   0.034) × 10¹⁷ kg, both SsODNet, whose card cites Mottola et al. (2023) for
   the diameter and Brown et al. (2021) with Varfolomeev & Emelyanov (2025)
@@ -970,7 +1007,12 @@ gives them, and the module lists what has no source at all.
   JPL SBDB's bulk `rot_per` drops the ">" and its per-object record keeps the
   Lightcurve Database's note, "lower-limit" (read 2026-12-03): why those
   three carry `rotation_period_relation` `>` (General_Research rc-1014).
-  Read by General_Research, not re-read here.
+  Read by General_Research, not re-read here. Two have independent point
+  solutions in SsODNet that the merge does not select, because JPL ranks
+  first for periods: 8812 at 8.046 ± 0.295 h (Sergeyev et al. 2025) and 38535
+  at 55.11 ± 0.01 h (Ďurech & Hanuš 2023), both above JPL's bounds (ssoCards
+  read 2026-12-03). Preferring a point over a bound is a precedence change
+  not yet made.
 - Alarcon, M. R., Licandro, J., and Serra-Ricart, M. (2026), *A dedicated
   survey of fast-rotating near-Earth asteroids with the Two-meter Twin
   Telescope. I*, A&A 707, A262, <https://doi.org/10.1051/0004-6361/202558528>,
