@@ -90,6 +90,8 @@ class CatalogConfig:
     use_neowise:  bool = True   # NEOWISE V2.0 via IRSA TAP         (IR diameters + albedos)
     use_akari:    bool = True   # AKARI AcuA V1.0 via JAXA DARTS    (IR diameters + albedos,
                                 #   a second spacecraft; see akari.py)
+    use_gaia:     bool = True   # Gaia DR4 via ESA's CDN            (spin periods, poles, shapes,
+                                #   placeholder spectral classes; CC BY-NC 3.0 IGO, see gaia.py)
 
     # ─── FETCH LIMITS & NETWORK ──────────────────────────────────────────────
     # ONE CAP PER SOURCE, and 0 means "no cap, take the whole table".
@@ -112,6 +114,9 @@ class CatalogConfig:
     #                                          dachs.oca.eu since it moved)
     #     AKARI AcuA         5,120 bodies     (a closed 2011 release; one
     #                                          120 kB file, checked 2026-11-30)
+    #     Gaia DR4         436,551 SSOs       (a frozen 2026-12-02 release;
+    #                                          ~159 MB of Parquet, cached
+    #                                          while each file's MD5 matches)
     #
     # 0 (unlimited) is the default because JPL is the only source of orbital
     # elements, so a body it does not return cannot be evaluated no matter what
@@ -139,6 +144,7 @@ class CatalogConfig:
     neowise_async_max_wait_s: int = 900
     mp3c_limit:      int = 0   # 0 = whatever MP3C will serve
     akari_limit:     int = 0   # 0 = all 5,120 AcuA records (one ~120 kB file)
+    gaia_limit:      int = 0   # 0 = every Gaia DR4 asteroid with a value (first N by number)
     request_timeout: int = 300  # seconds per HTTP request before giving up (5 min)
 
     # ─── CROSS-SOURCE IDENTITY  (v1.3.0) ─────────────────────────────────────
@@ -229,7 +235,7 @@ class CatalogConfig:
     # and a bump does NOT mean a number changed, which is why nothing may read
     # a version as evidence that a result moved.  What each bump did, and what
     # was measured to say so, goes in CHANGELOG.md, not here.
-    pipeline_version: str = "1.12.0"
+    pipeline_version: str = "1.13.0"
 
 
 # The defaults.  Configure a build by passing a CatalogConfig of your own;

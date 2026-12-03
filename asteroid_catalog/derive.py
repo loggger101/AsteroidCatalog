@@ -21,6 +21,7 @@ from ._frame import flag
 from ._log import say
 
 from .config import CatalogConfig
+from .gaia_taxonomy import in_domain as gaia_in_domain
 from .physics import H_DIAMETER_CONSTANT
 from .taxonomy import _BLANK_CLASSES, _bus_demeo_case
 
@@ -305,6 +306,23 @@ def _albedo_for_derivation(df: pd.DataFrame) -> Tuple[pd.Series, pd.Series]:
         albedo.loc[need] = derived_tax
         label[need & albedo.notna()] = "taxonomy_albedo"
 
+    # ── 2b. A class read from the body's Gaia DR4 spectrum (1.13.0) ──────────
+    # Where no source gave a class, the class gaia_taxonomy.py read off the
+    # body's own spectrum stands in, under its own label.  Not the loop the
+    # note above forbids: the class comes from a spectrum, not from an albedo.
+    # enrich_composition types these bodies by the same class (step 2a''), so
+    # size and composition rest on one belief.
+    # Only inside 4.6 AU, as enrich_composition uses it (gaia_taxonomy.
+    # in_domain); beyond, the orbit's albedo by H applies, as before.
+    if "gaia_spectral_class" in df.columns:
+        g = df["gaia_spectral_class"].astype("string").str.strip()
+        g = g.replace(dict.fromkeys(_BLANK_CLASSES, pd.NA))
+        a_au = df.get("semi_major_axis_au", pd.Series(np.nan, index=df.index))
+        need = albedo.isna() & tax.isna() & g.notna() & gaia_in_domain(a_au)
+        if need.any():
+            albedo.loc[need] = g[need].map(_albedo_from_taxonomy).astype("float64")
+            label[need & albedo.notna()] = "gaia_class_albedo"
+
     # ── 3. Orbital bin ────────────────────────────────────────────────────────
     if "semi_major_axis_au" in df.columns:
         a = pd.to_numeric(df["semi_major_axis_au"], errors="coerce")
@@ -349,6 +367,7 @@ def derive_missing_diameters(
         diameter_source                 "measured"
                                         "derived_h_measured_albedo"
                                         "derived_h_taxonomy_albedo"
+                                        "derived_h_gaia_class_albedo"
                                         "derived_h_orbit_albedo"
                                         "derived_h_fallback_albedo"
                                         "none"
