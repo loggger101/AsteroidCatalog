@@ -2,7 +2,7 @@
 
 One merged, provenance-tagged table of the known asteroids.
 
-Five public surveys, cross-matched body by body, validated, and enriched with a
+Six public sources, cross-matched body by body, validated, and enriched with a
 cited composition estimate per taxonomy class. About 1.59 million bodies, one
 row each, one CSV. A body several sources know carries all of their data, and
 says which source supplied each value and whether the sources agree.
@@ -46,7 +46,7 @@ ac.lookup_asteroid(df, "Bennu")
 
 | stage | what happens |
 |---|---|
-| **fetch** | JPL SBDB, SsODNet ssoBFT, NEOWISE V2.0, AKARI AcuA and MP3C, in that order |
+| **fetch** | JPL SBDB, SsODNet ssoBFT, NEOWISE V2.0, AKARI AcuA, MP3C and Gaia DR4, in that order |
 | **merge** | every row re-keyed onto JPL's designation for that body, duplicates combined; JPL is the backbone and wins on conflicts (SsODNet first for masses), the rest fill gaps, and every measured value records who supplied it and whether the sources agree. A source value that is physically impossible or a suspect fit is refused before precedence applies. An orbit is one record: a row takes a source's elements and epoch whole or not at all (`orbit_provider` says whose) |
 | **derive** | a diameter for the ~90% of bodies nobody measured one for, from absolute magnitude and an estimated albedo |
 | **validate** | quality gates, with every rejection logged and counted |
@@ -61,8 +61,14 @@ ac.lookup_asteroid(df, "Bennu")
 | [NEOWISE V2.0](https://sbn.psi.edu/pds/resource/doi/neowise_2.0.html) 🔔 | thermal-IR diameters and albedos; repeat fits of a body averaged | 183 k fits of 143 k bodies |
 | [AKARI AcuA V1.0](https://darts.isas.jaxa.jp/astro/akari/data/AKARI-IRC_Catalogue_AllSky_AcuA_1.0.html) | mid-IR diameters and albedos from a second spacecraft, the one comparison here that is not NEOWISE quoted again; credit ISAS/JAXA | 5,120 bodies |
 | [MP3C](https://mp3c.oca.eu/) | best diameter, albedo, mass and H; collisional family; proper elements | ~1.34 M bodies |
+| [ESA Gaia DR4](https://www.cosmos.esa.int/web/gaia/dr4) ⚠️ | spin periods, poles and shapes from Gaia's own photometry; reflectance spectra, classified here as a placeholder (see [section 6](#6-gaia-dr4-spins-and-placeholder-classes)) | 181 k bodies, ~159 MB Parquet, cached |
 
 🔔 **These two ask to be cited as a condition of use.** See
+[CITATIONS.md](CITATIONS.md).
+
+⚠️ **Gaia's data are CC BY-NC 3.0 IGO: non-commercial.** A release built with
+Gaia carries that condition for the values it supplies and what derives from
+them; `CatalogConfig(use_gaia=False)` (or `--no-gaia`) builds without it. See
 [CITATIONS.md](CITATIONS.md).
 
 ---
@@ -101,12 +107,12 @@ df = pd.read_csv("asteroid_catalog.csv.gz", low_memory=False,
 ### How a release is made
 
 The **publish catalog** workflow (Actions > publish catalog > Run workflow)
-builds from the five live sources on a GitHub runner, then runs
+builds from the six live sources on a GitHub runner, then runs
 `asteroid-catalog package`, which **refuses to publish** a build that:
 
 - has fewer than 1.5 M bodies, or under 135 k measured diameters;
 - has any source known to fewer bodies than its floor (JPL 1.5 M, SsODNet
-  1.4 M, MP3C 1.2 M, NEOWISE 130 k, AKARI 4,800): the signature of a fetch
+  1.4 M, MP3C 1.2 M, NEOWISE 130 k, Gaia DR4 165 k, AKARI 4,800): the signature of a fetch
   that failed quietly;
 - has a null or duplicated designation, or more than one `catalog_date` or
   `pipeline_version`, or a `pipeline_version` other than this package's;
@@ -130,7 +136,7 @@ asteroid-catalog package ./data --out ./dist --tag data-2026-09-25 --previous ma
 
 ---
 
-## Five things to understand before you use a built catalog
+## Six things to understand before you use a built catalog
 
 ### 1. It is not reproducible, and that is a property of the data
 
@@ -240,7 +246,7 @@ Every quantity more than one source measures (`diameter_km`, `albedo`,
 
 | column | meaning |
 |---|---|
-| `<stem>_provider` | the source the value came from (JPL, then SsODNet, NEOWISE, AKARI, MP3C; for mass, SsODNet first) |
+| `<stem>_provider` | the source the value came from (JPL, then SsODNet, NEOWISE, AKARI, MP3C, Gaia DR4; for mass, SsODNet first) |
 | `<stem>_n_sources` | how many sources report a value |
 | `<stem>_spread` | max/min − 1 across them (max − min in magnitudes for H) |
 | `<stem>_screened_out` | albedo, mass, rotation period (and diameter, see [5](#5-nothing-physically-impossible-is-published)): the sources whose value was refused by the screens or was not finite; empty when none was. A refused value still counts in `n_sources` and `spread`, which describe what the sources say |
@@ -356,7 +362,8 @@ re-derived from the mass at the class density (`diameter_source =
 "derived_mass"`). Beyond 5.5 AU, composition comes from `D` whatever class a source gave,
 because an asteroid class fitted to a TNO's colours says nothing about ice.
 Bodies from the Trojans out (a > 4.6 AU) with no measured class are typed `D`
-(`spectral_type_source = "orbit"`), not by albedo.
+(`spectral_type_source = "orbit"`), not by albedo, unless Gaia's spectrum
+of the body gave a class ([section 6](#6-gaia-dr4-spins-and-placeholder-classes)).
 
 The release gate refuses a build that breaks any of this, and
 `python tools/audit_catalog.py asteroid_catalog.parquet` runs the same checks,
@@ -375,6 +382,100 @@ fails there does not stop a release. Only the release gate does.
 - **Diameters beside a mass are the mass source's, and everywhere else
   JPL's.** For large bodies with no mass, JPL's radiometric diameter may be
   5–15% below the occultation value.
+
+### 6. Gaia DR4: spins, and placeholder classes
+
+ESA's Gaia DR4 (2 December 2026) is the sixth source, from 0.15.0 (data
+contract 1.13.0). It is **CC BY-NC 3.0 IGO**, the one non-commercial source
+here; see [CITATIONS.md](CITATIONS.md). It contributes to 180,513 bodies.
+
+**Spin periods.** Gaia fits a spin period, pole and triaxial shape to its own
+photometry. Only the solutions ESA flags reliable (`phot_inversion_flags` 0)
+are taken, and they rank **last** in precedence, so a catalog's period always
+wins and Gaia's fills the gaps. On `data-2026-09-29c` that adds **16,089
+periods no source had**; where another source has one too (14,580 bodies)
+they agree within 2% for 77.5%. So roughly one Gaia-only period in five may
+be wrong, and the row cannot say which. Gaia's misses include famous bodies:
+Hygiea at 27.66 h is double its 13.8 h, and Vesta comes out near double and
+retrograde. Every Gaia period is also kept as `gaia_spin_period_h`, with
+`gaia_spin_retrograde` (DR4 marks a retrograde spin by a negative period and
+gives every pole at latitude 0–90°; the pole is published as given),
+`gaia_pole_*`, `gaia_pole2_*` (the second solution) and the axis ratios
+`gaia_axis_ratio_ba` / `_ca`.
+
+**Spectral classes, a placeholder.** DR4 classifies 100,608 spectra into 33
+numbered classes (`gaia_dr4_class`, carried as is), and the paper naming them
+is expected in 2027. Until then this package classifies the spectra itself
+(`gaia_taxonomy.py`), trained on the catalog's measured classes, into the
+four groups Gaia's spectra can tell apart:
+
+| class | holds | precision |
+|---|---|---|
+| `S` | S, with A, K, L, Q | 90% |
+| `C` | C, with B and X | 84% |
+| `V` | V | 75% |
+| `D` | D, with T, Z | 76% |
+
+Cross-validated on 58,529 bodies, it commits to a class (probability 0.8 or
+more) for 66% and is right for 86% of those. Each spectrum's own noise is in
+the model, so a noisy one gets no class rather than a wrong one. It fills
+`spectral_type` only where no source gave a class (`spectral_type_source =
+"gaia_placeholder"`), ahead of the orbit and albedo inferences, and sizes an
+H-derived diameter by the class's albedo (`diameter_source =
+"derived_h_gaia_class_albedo"`), inside 4.6 AU only: beyond the Trojans the
+orbit rule stands, since an asteroid class fitted to a TNO says nothing (the
+first full run typed Haumea C). On `data-2026-09-29c` that types **23,904
+bodies** that were typed by albedo before, changes the class of 7,336
+(S to C 3,380, C to S 2,514, S to V 1,287), resizes 9,145 diameters (median
+0.90x), and about halves those bodies' summed mass.
+
+Two checks keep it honest. DR4's own classes, read by majority vote at the
+same four groups, are right for 75.6% (the placeholder: 76.5%), and on the
+bodies with no measured class the two agree for 93.5%. And where the albedo
+rule and the placeholder disagree, the placeholder is right far more often:
+on bright bodies it calls `C`, 74% against the albedo rule's 23%.
+
+⚠️ **It cannot find an M-type.** Visible spectra do not separate X from C;
+albedo does, and among bright bodies (albedo 0.15 or more) the placeholder
+calls `C`, 40% are measured X, 28% S and 23% C. They stay `C`, because typing
+them X would make most of them metal-rich M-types on the albedo split, on
+evidence that is less than even. A metal-rich body classed here is classed
+`C`.
+
+**A measured class, checked against its spectrum.** Where a source measured
+the class and Gaia committed one too, `spectral_type_gaia_agrees` says
+whether they fall in the same group. Nothing is overridden: a `False` is a
+row to read, and `tools/audit_catalog.py` lists them. On the full run 32,999
+agree and 5,406 disagree (86%, the placeholder's cross-validated rate); the
+commonest disagreement is a measured S that Gaia reads as C (1,849).
+
+**Proper elements and binary candidates**, from two tables ESA publishes
+beside the catalogue as performance verification:
+
+- `gaia_proper_semi_major_axis_au`, `gaia_proper_eccentricity`,
+  `gaia_proper_inclination_deg`: DPAC's own computation, kept beside MP3C's
+  rather than mixed into it. On the 96,552 bodies both have, e_p agrees to a
+  median 0.0003 and a_p to 3e-5 AU; 751 bodies MP3C lacks gain elements.
+  1,808 DR4 records with a proper eccentricity of 1.03–1.06 (beside an
+  osculating one near 0.1) are failed computations and are left out whole.
+- `gaia_family_id`: filled for four families only, 20, 158, 221 and 460
+  (Massalia, Koronis and Eos, the first three being the parents' numbers;
+  MP3C names most of 460's members Henan). Blank does **not** mean
+  background.
+- `gaia_binary_candidate`: True for 718 bodies whose astrometric wobble a
+  satellite could cause. **Candidates**, unconfirmed: 10 Hygiea is one. A
+  binary's H is two bodies' light and its mass often the system's, so the
+  audit lists every measured mass on a candidate. Blank is not "single".
+
+A spin obliquity is **not** derived: it would rest on DR4's sign convention,
+which the data could not confirm (only 16 near-Earth asteroids have a clean
+solution, too few to show their known retrograde excess, and DR4 calls
+Vesta, a prograde rotator, retrograde).
+
+When the DR4 taxonomy paper is out, filling `gaia_taxonomy.DR4_CLASS_MAP` from
+its table switches every build to DR4's own classes (`spectral_type_source =
+"gaia_dr4"`) with no other change. `tools/train_gaia_classifier.py`
+re-runs the placeholder's cross-validation and both checks.
 
 ---
 
@@ -639,6 +740,15 @@ uncertainties (the nine osculating-element sigmas, `sigma_q` and `sigma_ad`),
 `first_obs` and `last_obs`, and `t_jup`. Requesting any of them
 is a data-contract change.
 
+`tests/test_gaia.py` runs on real Gaia DR4 rows (`tests/gaia_dr4_sample.json`,
+copied programmatically from the MD5-checked files): Vesta, Hygiea, Thetis,
+Hektor and Eros must come out V, C, S, D and S, a flagged spin solution must be
+refused whole, and a cached file whose MD5 no longer matches must be fetched
+again. `python tools/train_gaia_classifier.py --catalog <catalog>` re-runs the
+placeholder classifier's cross-validation and its two cross-checks (DR4's own
+classes by majority vote, and the albedo rule) without writing anything;
+`--write` re-pins the model, which is a data-contract change.
+
 ---
 
 ## Provenance
@@ -659,4 +769,6 @@ stride sample of a real 1.55-million-row catalog. economicspace consumes its
 published releases as its Stage 1: it downloads a pinned `data-*` release and
 does not build.
 
-MIT licensed. See [CITATIONS.md](CITATIONS.md) for what you owe the surveys.
+The code is MIT licensed. The data are the sources': see
+[CITATIONS.md](CITATIONS.md) for what you owe them, and note that Gaia DR4's
+are non-commercial (CC BY-NC 3.0 IGO).

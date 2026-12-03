@@ -84,9 +84,26 @@ AKARI_ACKNOWLEDGEMENT = ("Diameters and albedos from the Asteroid catalog using 
                          "via DARTS. Modified: Lowell's H and G in the file are not "
                          "imported, and each value is merged with the other sources' "
                          "under the screens and precedence README.md describes.")
+# ESA's DR4 acknowledgement, verbatim from the DR4 documentation's "Credit and
+# citation instructions" (read 2026-12-02), and the licence it is under.
+GAIA_ACKNOWLEDGEMENT = ("This work has made use of data from the European Space Agency (ESA) "
+                        "mission Gaia (https://www.cosmos.esa.int/gaia), processed by the Gaia "
+                        "Data Processing and Analysis Consortium (DPAC, "
+                        "https://www.cosmos.esa.int/web/gaia/dpac/consortium). Funding for the "
+                        "DPAC has been provided by national institutions, in particular the "
+                        "institutions participating in the Gaia Multilateral Agreement.")
+GAIA_LICENCE_NOTE = ("**Gaia DR4 values in this release are CC BY-NC 3.0 IGO** "
+                     "(https://www.cosmos.esa.int/web/gaia-users/license): the `gaia_*` "
+                     "columns, `spectral_type_gaia_agrees`, the rotation periods whose "
+                     "`rotation_period_provider` is "
+                     "Gaia DR4, and the classes whose `spectral_type_source` is "
+                     "`gaia_placeholder`, with what derives from them. Their use is "
+                     "non-commercial unless ESA's terms for commercial use are met. The "
+                     "placeholder classes are this package's classification of Gaia's "
+                     "spectra, not ESA's.")
 
 # The names the merge writes into each row's `sources` column.
-SOURCE_NAMES = ["JPL SBDB", "SsODNet", "NEOWISE", "AKARI", "MP3C"]
+SOURCE_NAMES = ["JPL SBDB", "SsODNet", "NEOWISE", "AKARI", "MP3C", "Gaia DR4"]
 
 # Absolute floors, at roughly 90-95% of the full 2026-09-22 build (1,566,616
 # bodies; SsODNet ~1.56 M, NEOWISE 143,015, MP3C 1,335,502; 149,740 measured
@@ -102,6 +119,11 @@ FLOORS: Dict[str, int] = {
     # join JPL, so a count far under that is a fetch that failed.
     "AKARI": 4_800,
     "MP3C": 1_200_000,
+    # Gaia DR4 is frozen: 180,513 asteroids with a value (gaia.py), all
+    # placed on JPL's bodies on 2026-12-02.  104,081 of them come from the
+    # two main tables, so a build without either performance-verification
+    # table (whose columns are then empty) falls below this and is refused.
+    "Gaia DR4": 165_000,
 }
 
 # Relative to the previous release.  The catalog only grows between builds, so
@@ -360,6 +382,9 @@ def _notes(m: dict) -> str:
     # AKARI contributed a body.
     if int((m.get("sources") or {}).get("AKARI", 0) or 0) > 0:
         lines += [AKARI_ACKNOWLEDGEMENT, ""]
+    # ESA's acknowledgement and the CC BY-NC terms, when Gaia contributed.
+    if int((m.get("sources") or {}).get("Gaia DR4", 0) or 0) > 0:
+        lines += [GAIA_LICENCE_NOTE, "", GAIA_ACKNOWLEDGEMENT, ""]
     lines += _build_info_lines(m.get("build_info"))
     return "\n".join(lines)
 
@@ -401,6 +426,18 @@ def _build_info_lines(info: Optional[dict]) -> List[str]:
                 "reference is in the ssoCard of its `ssodnet_id`.".format(
                     SSODNET_REFS_CSV, int(refs.get("bodies") or 0), resolved,
                     int(refs["rows"]))]
+    clf = (info.get("gaia") or {}).get("spectral_classifier") or {}
+    if clf.get("kind") == "placeholder":
+        met = clf.get("metrics") or {}
+        out += ["", "Gaia spectral classes (`gaia_spectral_class`) are this package's "
+                "PLACEHOLDER classifier `{}` (S, C, V or D), pending the DR4 taxonomy "
+                "paper: cross-validated, {:.0%} of the classes it commits to agree with "
+                "a measured class (threshold {}).".format(
+                    clf.get("name"), float(met.get("accuracy_committed") or 0),
+                    clf.get("threshold"))]
+    elif clf.get("kind") == "dr4-paper":
+        out += ["", "Gaia spectral classes are DR4's own, named through {}.".format(
+            clf.get("source") or "the DR4 taxonomy paper")]
     return out + [""]
 
 

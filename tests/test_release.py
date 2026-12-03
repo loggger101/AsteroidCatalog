@@ -23,9 +23,9 @@ from asteroid_catalog.release import (
     check_release, gzip_deterministic, package_release, source_counts,
 )
 
-ALL5 = "JPL SBDB;SsODNet;NEOWISE;AKARI;MP3C"
+ALL6 = "JPL SBDB;SsODNet;NEOWISE;AKARI;MP3C;Gaia DR4"
 FLOORS = {"rows": 4, "measured_diameters": 1, "JPL SBDB": 4, "SsODNet": 2,
-          "NEOWISE": 1, "AKARI": 1, "MP3C": 2}
+          "NEOWISE": 1, "AKARI": 1, "MP3C": 2, "Gaia DR4": 1}
 
 
 def _catalog(n=6, sources=None):
@@ -36,7 +36,7 @@ def _catalog(n=6, sources=None):
         "diameter_source": ["measured"] * 2 + ["derived: H + class albedo"] * (n - 2),
         "derived_diameter_is_estimate": [False] * 2 + [True] * (n - 2),
         "diameter_sources_agree": [True, False] + [None] * (n - 2),
-        "sources": sources or [ALL5] * 2 + ["JPL SBDB;SsODNet;MP3C"] * (n - 2),
+        "sources": sources or [ALL6] * 2 + ["JPL SBDB;SsODNet;MP3C"] * (n - 2),
         "catalog_date": ["2026-09-23"] * n,
         "pipeline_version": [CONFIG.pipeline_version] * n,
     })
@@ -63,7 +63,8 @@ def test_a_good_build_passes():
 
 def test_source_counts_read_the_sources_column():
     assert source_counts(_catalog()) == {
-        "JPL SBDB": 6, "SsODNet": 6, "NEOWISE": 2, "AKARI": 2, "MP3C": 6}
+        "JPL SBDB": 6, "SsODNet": 6, "NEOWISE": 2, "AKARI": 2, "MP3C": 6,
+        "Gaia DR4": 2}
 
 
 @pytest.mark.parametrize("gone", SOURCE_NAMES)
@@ -228,7 +229,7 @@ def test_mp3c_and_akari_are_not_credited_when_they_contributed_nothing(tmp_path)
     df = _catalog(sources=["JPL SBDB;SsODNet;NEOWISE"] * 6)
     build = _write_build(tmp_path, df)
     out = tmp_path / "dist"
-    floors = dict(FLOORS, MP3C=0, AKARI=0)
+    floors = dict(FLOORS, MP3C=0, AKARI=0, **{"Gaia DR4": 0})
     package_release(str(build), str(out), "t", floors=floors)
     notes = (out / NOTES).read_text(encoding="utf-8")
     assert MP3C_ACKNOWLEDGEMENT not in notes

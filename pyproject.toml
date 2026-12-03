@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "asteroid-catalog"
 dynamic = ["version"]   # asteroid_catalog.__version__, the one place it is set
-description = "A merged, provenance-tagged catalog of the known asteroids: JPL SBDB, SsODNet, NEOWISE and MP3C cross-matched, validated, and enriched with a cited per-taxonomy composition estimate."
+description = "A merged, provenance-tagged catalog of the known asteroids: JPL SBDB, SsODNet, NEOWISE, AKARI, MP3C and Gaia DR4 cross-matched, validated, and enriched with a cited per-taxonomy composition estimate."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Logan M Edwards" }]
 keywords = [
     "asteroid", "astronomy", "planetary-science", "small-bodies",
-    "taxonomy", "bus-demeo", "neowise", "ssodnet", "jpl", "catalog",
+    "taxonomy", "bus-demeo", "neowise", "ssodnet", "jpl", "gaia", "catalog",
     "reference-data",
 ]
 classifiers = [

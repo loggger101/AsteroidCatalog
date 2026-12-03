@@ -14,6 +14,102 @@ moving it is not evidence that a number changed.
 
 ---
 
+## 0.15.0 - 2026-12-02 — data contract **1.13.0**
+
+**Gaia DR4 is the sixth source**, released by ESA today (`gaia.py`,
+`fetch_gaia`, `use_gaia`, `gaia_limit`, `--no-gaia`). Its two Solar System
+tables, `sso_source` and `sso_reflectance_spectrum`, come as 20 Parquet files
+each from ESA's CDN (~157 MB, no key), every file checked against ESA's MD5
+list and cached for as long as it matches; DR4 is frozen, so
+`cache_max_age_days` does not apply. 104,081 asteroids carry a value: 30,669
+reliable spin solutions and 100,608 spectra. DR4 lists 433 Eros twice under
+one `source_id`; the more complete row is kept.
+
+**Gaia data are CC BY-NC 3.0 IGO**, the first non-commercial source. A release
+Gaia contributed to says so in its notes, with ESA's DR4 acknowledgement
+verbatim (`release.GAIA_LICENCE_NOTE`, `GAIA_ACKNOWLEDGEMENT`); CITATIONS.md
+gives the citations ESA asks for and what the terms cover.
+`CatalogConfig(use_gaia=False)` builds the 1.12.0 way.
+
+**Spin periods.** Only solutions with `phot_inversion_flags` 0 are taken, and
+Gaia ranks last for `rotation_period_h`. Measured by merging the real Gaia
+frame onto `data-2026-09-29c`: 16,089 bodies gain a period no source had;
+14,580 are compared with another source and agree within 2% for 77.5%. New
+columns: `gaia_spin_period_h` (Gaia's own, whoever's is published) and its
+sigma, `gaia_spin_retrograde`, `gaia_pole_lon_deg`, `gaia_pole_lat_deg` and
+their sigmas, `gaia_pole2_lon_deg`, `gaia_pole2_lat_deg`,
+`gaia_axis_ratio_ba`, `gaia_axis_ratio_ca` and their sigmas and second
+solutions, `gaia_n_photometry_transits`, `source_gaia`.
+
+**A placeholder spectral classifier, pending the DR4 taxonomy paper.**
+DR4's own 33 class numbers are carried as `gaia_dr4_class` and
+`gaia_dr4_class_prob` and read as nothing until the paper names them.
+`gaia_taxonomy.py` classifies the spectra into S, C, V and D
+(`gaia_spectral_class`, `_prob`, `_classifier`) with a linear discriminant
+that adds each spectrum's own noise, pinned in `gaia_class_model.py` by
+`tools/train_gaia_classifier.py` (labels: the measured classes of
+`data-2026-09-29c`). Cross-validated (5-fold): right for 76.5% of 58,529
+bodies; committed at probability 0.8 or more for 66%, right for 86% of those
+(S 90%, C 84%, V 75%, D 76%). Ten classes instead of four scored 57%, no
+better than DR4's numbers by majority vote, which is why there are four. The
+cross-checks: DR4's numbers by majority vote at four groups, 75.6%; agreement
+with them on unlabelled bodies, 93.5%; the albedo rule, 74.5% against the
+placeholder's 80.6% on the bodies with an albedo. Filling
+`gaia_taxonomy.DR4_CLASS_MAP` switches to DR4's own classes.
+
+**What moves.** A placeholder class fills `spectral_type` only where no source
+gave one (`spectral_type_source = "gaia_placeholder"`), ahead of the orbit and
+albedo inferences, and sizes an H-derived diameter
+(`diameter_source = "derived_h_gaia_class_albedo"`), **inside 4.6 AU only**
+(`gaia_taxonomy.in_domain`): the first full run typed Haumea and Bienor C,
+and beyond the Trojans the orbit rule stands, as before. On
+`data-2026-09-29c`: 23,904 bodies typed from their spectrum (14,758 were typed
+by measured albedo, 9,146 by assumed albedo); 7,336 change class (S to C
+3,380, C to S 2,514, S to V 1,287); 9,145 diameters re-derived (median 0.90x,
+5th-95th percentile 0.61-2.58x); those bodies' summed mass about halves
+(0.53x before the 4.6 AU rule). No measured class, measured diameter or
+measured mass changes.
+
+**A measured class, checked against its spectrum**: `spectral_type_gaia_agrees`,
+by group, where a source measured the class and Gaia committed one (the
+check runs beyond 4.6 AU too; it changes no value). On the full run 32,999
+agree and 5,406 disagree, 86%, the agreement the placeholder was
+cross-validated at; S measured and C from Gaia is the commonest disagreement
+(1,849), then X/S (550) and S/V (581).
+
+**Proper elements and binary candidates** from two DR4 performance-
+verification tables (`parse_family`, `parse_binaries`; 1.8 MB):
+`gaia_proper_semi_major_axis_au`, `gaia_proper_eccentricity`,
+`gaia_proper_inclination_deg` and `gaia_family_id`, kept beside MP3C's
+(on 96,552 bodies both have, e_p agrees to a median 0.0003 and a_p to 3e-5
+AU; 751 bodies gain elements MP3C lacks; 1,808 records with e_p 1.03-1.06
+are failed computations and are left out whole; family ids are filled for
+four families only, so blank is not background); and `gaia_binary_candidate`
+for 718 bodies, candidates only (Hygiea is one). Either table missing leaves
+only its columns empty (`build_info.json` `gaia.tables_missing`), and the
+release floor for Gaia DR4, 165,000 of the 180,513 bodies Gaia now
+contributes to, refuses to publish such a build.
+
+**The audit** (`tools/audit_catalog.py`) lists the measured classes a Gaia
+spectrum contradicts and the measured masses on binary candidates (37).
+
+**Not taken**: Gaia's orbits (JPL's fit already uses Gaia astrometry);
+`extrapolated_mag`, a linear G-band extrapolation without the opposition
+surge, which is not an H; and a spin obliquity, which would rest on DR4's
+sign convention, which the data could not confirm (16 NEOs with a clean
+solution, too few to show their 2:1 retrograde excess; Vesta, prograde,
+called retrograde).
+
+**Verified on real data, short of a live build**: the real Gaia fetch (all
+four tables) merged onto `data-2026-09-29c`'s measured values, then derived,
+validated, enriched and final-gated (1,568,882 rows), packaged through
+`package_release`'s gate (passed, with the floors of the five sources that
+stand-in does not carry set to 0), read back from the Parquet (the flags
+nullable boolean), and audited. Not run: `asteroid-catalog build` from the
+live sources.
+
+---
+
 ## 0.14.2 - 2026-12-01 — data contract unchanged (**1.12.0**)
 
 **A format the fetcher no longer reads is said in a quiet run.** `_log.warn`'s

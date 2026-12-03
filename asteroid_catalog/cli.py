@@ -29,7 +29,7 @@ from .taxonomy import TAXONOMY_COMPOSITION, _bus_demeo_case, pgm_enrichment_for_
 
 # Each gets --no-<name> and --<name>-limit, mapped onto CatalogConfig's
 # `use_<name>` and `<name>_limit`.
-_SOURCES = ("jpl", "ssodnet", "neowise", "akari", "mp3c")
+_SOURCES = ("jpl", "ssodnet", "neowise", "akari", "mp3c", "gaia")
 
 
 def _overwrite_ok(paths, what: str, assume_yes: bool) -> bool:
