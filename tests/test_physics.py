@@ -618,3 +618,61 @@ def test_size_and_class_read_no_classification_the_same_way(blank):
     assert row["spectral_type"] == "S" and row["spectral_type_source"] == "tholen"
     assert row["diameter_source"] == "derived_h_taxonomy_albedo"
     assert row["albedo_assumed_for_diameter"] == ac.ALBEDO_BY_SPECTRAL_TYPE["S"]
+
+
+# ---------------------------------------------------------------------------
+# body records (1.17.0): a paper's word on one body, applied only while the
+# source still supplies the value it was written against
+# ---------------------------------------------------------------------------
+_DT = {"designation": ["2018 DT"], "semi_major_axis_au": [1.3],
+       "absolute_magnitude_h": [27.1]}
+
+
+def test_2018_dt_takes_the_class_of_its_own_spectrum():
+    """General_Research rc-878: SsODNet's M (Mahlke et al. 2022), with no
+    albedo behind it, against MANOS's Q.  The Q row is read, and the
+    reference names both."""
+    row = _build(_DT, {"designation": ["2018 DT"], "spectral_type": ["M"]}).loc["2018 DT"]
+    assert row["spectral_type"] == "Q"
+    assert row["comp_class"] == "Q"
+    assert row["density_gcm3"] == ac.TAXONOMY_COMPOSITION["Q"]["density_est_gcm3"]
+    assert "Devogele" in row["spectral_type_reference"]
+    assert "Mahlke" in row["spectral_type_reference"]
+
+
+def test_a_body_record_whose_input_moved_is_not_applied(monkeypatch, capsys):
+    from asteroid_catalog import merge
+    row = _merge(_DT, {"designation": ["2018 DT"], "spectral_type": ["C"]}).loc["2018 DT"]
+    assert row["spectral_type"] == "C"
+    assert pd.isna(row["spectral_type_reference"])
+    assert "2018 DT spectral_type 'C'" in capsys.readouterr().out, "warned, quiet or not"
+    monkeypatch.delitem(merge.SPECTRAL_TYPE_OBSERVATIONS, "2018 DT")
+    row = _build(_DT, {"designation": ["2018 DT"], "spectral_type": ["M"]}).loc["2018 DT"]
+    assert row["comp_class"] == "M", "the planted defect: no record, M comes back"
+
+
+def test_daphnes_mass_sigma_is_marked_three_sigma():
+    """rc-1023: Carry et al. 2019 Table 3 states 3 sigma; the bar is kept as
+    the source gave it and its level is published beside it."""
+    jpl = {"designation": ["41"], "semi_major_axis_au": [2.76], "diameter_km": [187.6],
+           "spectral_type": ["Ch"]}
+    ssod = {"designation": ["41"], "estimated_mass_kg": [6.10e18],
+            "estimated_mass_sigma_kg": [8.9e17]}
+    row = _merge(jpl, ssod).loc["41"]
+    assert row["estimated_mass_sigma_level"] == 3
+    assert row["estimated_mass_sigma_kg"] == 8.9e17, "the bar itself is not rescaled"
+    moved = dict(ssod, estimated_mass_kg=[6.5e18])
+    assert pd.isna(_merge(jpl, moved).loc["41", "estimated_mass_sigma_level"])
+
+
+def test_a_lower_limit_period_says_so():
+    """rc-1014: 8812 Kravtsov's 1.9 h is LCDB's lower limit, '>1.90'."""
+    jpl = {"designation": ["8812", "8813"], "semi_major_axis_au": [2.6, 2.6],
+           "diameter_km": [10.7, 10.0], "rotation_period_h": [1.9, 1.9]}
+    out = _merge(jpl)
+    assert out.loc["8812", "rotation_period_relation"] == ">"
+    assert "lower-limit" in out.loc["8812", "rotation_period_reference"]
+    assert out.loc["8812", "rotation_period_h"] == 1.9, "the value stays"
+    assert pd.isna(out.loc["8813", "rotation_period_relation"]), "not audited"
+    jpl["rotation_period_h"] = [2.4, 1.9]
+    assert pd.isna(_merge(jpl).loc["8812", "rotation_period_relation"]), "input moved"

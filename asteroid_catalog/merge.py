@@ -386,6 +386,131 @@ def _apply_shape_models(merged: pd.DataFrame) -> pd.DataFrame:
     return merged
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# BODY RECORDS  (data contract 1.17.0)
+# ─────────────────────────────────────────────────────────────────────────────
+# What a published paper says about ONE body that the bulk sources lose.  Each
+# record names the value it was written against, and is applied only while
+# the source still supplies that value: a source that has since moved is a
+# different input, so the record is skipped and the build warns rather than
+# carrying a qualifier onto a number it was never about.  Add a body only
+# with its citation.
+#
+# SPECTRAL_TYPE_OBSERVATIONS: the class a cited single-object spectrum gives,
+# where the bulk class has no observation of its own behind it.  The rule:
+# a classification published for that body from its own spectrum outranks a
+# bulk-table class; `spectral_type_reference` names both, so the conflict
+# stays visible.
+#   2018 DT   SsODNet's M is Mahlke et al. (2022)'s scheme, and an M needs an
+#             albedo this 14 m body has never had measured; its MANOS visible
+#             spectrum is Q (Devogele et al. 2019, AJ 158, 196, Table 6, DCT
+#             2018-02-25), which Virkki et al. (2022, PSJ 3, 222, Table 1)
+#             repeat.  As M it carried p_V 0.133, 13.9 m, 3.90 g/cm3 and 0.50
+#             metal; as Q it takes Q's row (General_Research rc-878).
+SPECTRAL_TYPE_OBSERVATIONS: Dict[str, dict] = {
+    "2018 DT": {"class": "Q", "replaces": "M",
+                "reference": "Q: Devogele et al. 2019, AJ 158, 196, Table 6 (MANOS "
+                             "spectrum, 2018-02-25), as Virkki et al. 2022 Table 1; "
+                             "replaces M from SsODNet (Mahlke et al. 2022)"},
+}
+
+# MASS_SIGMA_LEVELS: an input mass whose stated error bar is NOT one sigma.
+# Every other `estimated_mass_sigma_kg` is read as one sigma, and the mass
+# screen (sigma >= value refuses it) takes it so; for a 3-sigma bar that is
+# stricter than the source meant, so it can only refuse more, never admit a
+# mass it should not.  Audit, 2026-12-03: the one input known to be 3 sigma.
+#   41 Daphne  6.10e18 +/- 8.9e17 kg, carried by SsODNet without a confidence
+#              field; Carry et al. 2019 (A&A 623, A132), Table 3: "Uncertainties
+#              are given at 3 sigma" (General_Research rc-1023).
+MASS_SIGMA_LEVELS: Dict[str, dict] = {
+    "41": {"mass_kg": 6.10e18, "provider": "SsODNet", "level": 3,
+           "reference": "Carry et al. 2019, A&A 623, A132, Table 3"},
+}
+
+# ROTATION_PERIOD_BOUNDS: a selected period that is a LIMIT, not a value.
+# JPL SBDB's bulk query returns `rot_per` with no qualifier; its per-object
+# record (sbdb.api, phys-par) carries the Lightcurve Database's note, and
+# these three read "[lower-limit; Incomplete or inconclusive result.]" (read
+# 2026-12-03), as Warner, Harris & Pravec's EMP 2021 table prints them with
+# ">" (General_Research rc-1014).  The value stays; `rotation_period_relation`
+# says ">", so a consumer can treat it as a bound.  Other rows are not
+# audited, and an empty relation there means "not known", not "=".
+ROTATION_PERIOD_BOUNDS: Dict[str, dict] = {
+    "8812":  {"period_h": 1.90, "provider": "JPL SBDB", "relation": ">"},
+    "38535": {"period_h": 1.02, "provider": "JPL SBDB", "relation": ">"},
+    "66167": {"period_h": 1.73, "provider": "JPL SBDB", "relation": ">"},
+}
+_BOUNDS_REFERENCE = ("Warner, Harris & Pravec, EMP 2021; JPL SBDB phys-par note "
+                     "'lower-limit' (LCDB)")
+
+
+def _is(value, want) -> bool:
+    try:
+        return bool(np.isclose(float(value), float(want), rtol=1e-6, atol=0.0))
+    except (TypeError, ValueError):
+        return False
+
+
+def _provider_is(merged: pd.DataFrame, col: str, i, want: str) -> bool:
+    if col not in merged.columns:
+        return False
+    v = merged.at[i, col]
+    return bool(pd.notna(v)) and str(v) == want
+
+
+def _apply_body_records(merged: pd.DataFrame) -> pd.DataFrame:
+    """Apply SPECTRAL_TYPE_OBSERVATIONS, MASS_SIGMA_LEVELS, ROTATION_PERIOD_BOUNDS."""
+    ref = pd.Series(pd.NA, index=merged.index, dtype="string")
+    level = pd.Series(pd.NA, index=merged.index, dtype="Int64")
+    relation = pd.Series(pd.NA, index=merged.index, dtype="string")
+    bound_ref = pd.Series(pd.NA, index=merged.index, dtype="string")
+    des = merged["designation"].astype(str)
+    stale = []
+
+    for d, rec in SPECTRAL_TYPE_OBSERVATIONS.items():
+        for i in merged.index[des == d]:
+            label = merged.at[i, "spectral_type"] if "spectral_type" in merged.columns else None
+            if isinstance(label, str) and label.strip() == rec["replaces"]:
+                merged.at[i, "spectral_type"] = rec["class"]
+                ref.at[i] = rec["reference"]
+            elif not (isinstance(label, str) and label.strip() == rec["class"]):
+                stale.append(f"{d} spectral_type {label!r}")
+
+    for d, rec in MASS_SIGMA_LEVELS.items():
+        for i in merged.index[des == d]:
+            ok = (_is(merged.at[i, "estimated_mass_kg"], rec["mass_kg"])
+                  if "estimated_mass_kg" in merged.columns else False)
+            ok = ok and _provider_is(merged, "mass_provider", i, rec["provider"])
+            if ok:
+                level.at[i] = rec["level"]
+            else:
+                stale.append(f"{d} mass")
+
+    for d, rec in ROTATION_PERIOD_BOUNDS.items():
+        for i in merged.index[des == d]:
+            ok = (_is(merged.at[i, "rotation_period_h"], rec["period_h"])
+                  if "rotation_period_h" in merged.columns else False)
+            ok = ok and _provider_is(merged, "rotation_period_provider", i, rec["provider"])
+            if ok:
+                relation.at[i] = rec["relation"]
+                bound_ref.at[i] = _BOUNDS_REFERENCE
+            else:
+                stale.append(f"{d} rotation period")
+
+    merged["spectral_type_reference"] = ref
+    merged["estimated_mass_sigma_level"] = level
+    merged["rotation_period_relation"] = relation
+    merged["rotation_period_reference"] = bound_ref
+    if stale:
+        warn(f"     ALERT  body records not applied, their input has moved: {stale}. "
+             f"Re-read the source and update merge.py's tables.")
+    n = int(ref.notna().sum() + level.notna().sum() + relation.notna().sum())
+    if n:
+        say(f"        body records: {n} applied (spectral type, mass sigma level, "
+            f"rotation bound)")
+    return merged
+
+
 def _matrix(merged: pd.DataFrame, cols: List[str]) -> np.ndarray:
     """The named columns as one float matrix, NaN where a column is absent."""
     n = len(merged)
@@ -730,6 +855,7 @@ def merge_sources(
             merged.rename(columns={col: f"_{col}__{backbone_name}"}, inplace=True)
     merged = _resolve_measured(merged, order)
     merged = _apply_shape_models(merged)
+    merged = _apply_body_records(merged)
 
     present =[f"_present__{s}" for s in order]
     flags = merged[present].eq(True)
