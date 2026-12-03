@@ -93,3 +93,108 @@ def test_a_failed_request_marks_its_bodies_unavailable(monkeypatch):
 
 def test_the_two_filenames_agree():
     assert R.REFS_FILENAME == SSODNET_REFS_CSV
+
+
+# ── 0.17.0: spins, the card's method, and what the catalog published ──────────
+_RUSSELL = [{"shortbib": "Russell+2016", "bibcode": "2016Sci...353.1008R", "doi": ""}]
+_OTHER = [{"shortbib": "Other+2001", "bibcode": "2001X......1O", "doi": ""}]
+
+
+def _spin_card(*periods_and_refs):
+    card = _card("Ceres", 1)
+    card["parameters"]["physical"]["spins"] = [
+        {"period": {"value": p}, "technique": "LC", "bibref": refs,
+         "links": {"selection": "https://example.invalid/spins:id=%d" % i}}
+        for i, (p, refs) in enumerate(periods_and_refs)]
+    return card
+
+
+def test_a_spin_maps_to_the_solution_whose_period_it_imported():
+    """General_Research rc-871: Ceres's mass and spin, and only the mass was
+    cited.  The imported period finds its own solution, not the first."""
+    row = pd.Series({"designation": "1", "ssodnet_id": "Ceres",
+                     "rotation_period_h": 9.07417})
+    card = _spin_card((9.1, _OTHER), (9.07417, _RUSSELL))
+    spin = [e for e in R.property_rows(row, card)
+            if e["property"] == "rotation_period_h"]
+    assert len(spin) == 1
+    assert spin[0]["status"] == "resolved"
+    assert spin[0]["shortbib"] == "Russell+2016"
+    assert spin[0]["method"] == "LC"
+    assert spin[0]["selection"].endswith("id=1")
+
+
+def test_a_spin_no_solution_matches_reports_the_cards_first_as_differing():
+    row = pd.Series({"designation": "1", "ssodnet_id": "Ceres",
+                     "rotation_period_h": 7.0})
+    card = _spin_card((9.1, _OTHER), (9.07417, _RUSSELL))
+    spin = [e for e in R.property_rows(row, card)
+            if e["property"] == "rotation_period_h"][0]
+    assert spin["card_value"] == 9.1
+    assert spin["status"].startswith("card value differs")
+    assert spin["shortbib"] == "Other+2001"
+
+
+def test_a_computed_value_names_what_it_was_computed_from():
+    """rc-1002: Pallas's card albedo is Computed from the same card's diameter
+    and H; the map used to keep only Berthier+2023 and drop both."""
+    card = _card("Ceres", 1)
+    phys = card["parameters"]["physical"]
+    phys["albedo"] = {"value": 0.09, "bibref": [{"shortbib": "Berthier+2023"}],
+                      "method": [{"label": "Computed"}],
+                      "links": {"selection": "https://example.invalid/diamalbedo:id=7"}}
+    phys["diameter"]["method"] = [{"label": "ADAM"}, {"label": "KOALA"}]
+    row = pd.Series({"designation": "1", "ssodnet_id": "Ceres", "albedo": 0.09,
+                     "diameter_km": 939.4})
+    got = {e["property"]: e for e in R.property_rows(row, card)}
+    assert got["albedo"]["method"] == "Computed"
+    assert got["albedo"]["selection"].endswith("id=7")
+    assert got["albedo"]["computed_from"] == (
+        "diameter: Russell+2016 | absolute_magnitude: Russell+2016")
+    assert got["diameter_km"]["method"] == "ADAM;KOALA"
+    assert got["diameter_km"]["computed_from"] == "", "not Computed"
+
+
+def test_catalog_selected_says_whether_the_published_value_is_ssodnets(monkeypatch):
+    """rc-1002: 'resolved' is agreement with what SsODNet supplied, not proof
+    the catalog published it.  Pallas's albedo was JPL's."""
+    monkeypatch.setattr(R.requests, "get",
+                        lambda url, timeout: _Resp([_card("Ceres", 1),
+                                                    _card("Kagara", 469705, mass=1.0e18,
+                                                          diameter=170.0)]))
+    monkeypatch.setattr(R, "PAUSE_S", 0)
+    catalog = pd.DataFrame({"designation": ["1"],
+                            "diameter_provider": ["JPL SBDB"],
+                            "mass_provider": ["SsODNet"],
+                            "h_provider": [pd.NA]})
+    df = R.property_refs(_frame(), CatalogConfig(), catalog)
+    ceres = df[df["designation"] == "1"].set_index("property")["catalog_selected"]
+    assert not bool(ceres["diameter_km"]), "JPL won the merge"
+    assert bool(ceres["estimated_mass_kg"])
+    assert not bool(ceres["absolute_magnitude_h"]), "no provider: not SsODNet's"
+    assert pd.isna(ceres["density_gcm3"]), "no provider column for density"
+    kag = df[df["designation"] == "469705"]["catalog_selected"]
+    assert kag.isna().all(), "a body the catalog does not hold"
+    # Without the catalog the column is empty, never a guess.
+    assert R.property_refs(_frame(), CatalogConfig())["catalog_selected"].isna().all()
+
+
+def test_mass_method_reports_how_the_published_mass_was_reached(monkeypatch):
+    """1.18.0 (owner's decision on General_Research rc-904): the card's mass
+    method beside the mass, only where the published mass is SsODNet's and
+    the card agrees; a Computed mass is visible as such, mass_measured is not
+    touched here."""
+    ceres = _card("Ceres", 1)
+    ceres["parameters"]["physical"]["mass"]["method"] = [{"label": "Computed"}]
+    kag = _card("Kagara", 469705, mass=1.0e18, diameter=170.0)
+    kag["parameters"]["physical"]["mass"]["method"] = [{"label": "Bin-Genoid"}]
+    monkeypatch.setattr(R.requests, "get", lambda url, timeout: _Resp([ceres, kag]))
+    monkeypatch.setattr(R, "PAUSE_S", 0)
+    catalog = pd.DataFrame({"designation": ["1", "469705", "2"],
+                            "mass_provider": ["SsODNet", "MP3C", pd.NA]})
+    refs = R.property_refs(_frame(), CatalogConfig(), catalog)
+    got = R.mass_method(catalog, refs)
+    assert got.iloc[0] == "Computed"
+    assert pd.isna(got.iloc[1]), "another source's mass was published"
+    assert pd.isna(got.iloc[2]), "not mapped"
+    assert R.mass_method(catalog, None).isna().all()

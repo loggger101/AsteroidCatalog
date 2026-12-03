@@ -140,7 +140,12 @@ import pandas as pd
 #       S-types (McAdam et al. 2024, PSJ 5, 254), on over 35% of 27 M-types
 #       (Rivkin et al. 2000, Icarus 145, 351) and on E-type 44 Nysa (Rivkin
 #       et al. 1995, Icarus 117, 90): OH or H2O of uncertain origin, with no
-#       bulk fraction.
+#       bulk fraction.  Named bodies agree (General_Research rc-1084):
+#       molecular H2O at trace surface levels on S-types 7 Iris and 20
+#       Massalia (Arredondo et al. 2024, PSJ 5, 37), and mostly OH on 16
+#       Psyche, molecular water at most 39 ppm (Jarmak et al. 2024, PSJ).
+#       Surface OH and surface H2O are kept apart, and neither is a bulk
+#       credit, so the zeros stay.
 
 TAXONOMY_COMPOSITION: Dict[str, dict] = {
 
@@ -153,18 +158,33 @@ TAXONOMY_COMPOSITION: Dict[str, dict] = {
         "metal_fraction":    0.01,
         "silicate_fraction": 0.30,
         "carbon_fraction":   0.04,
-        # An estimate, read as bound water.  UNDER REVIEW (General_Research
-        # rc-334): Bennu, a B-type, returned 0.84-0.95 wt% H (Lauretta et al.
+        # A class SCENARIO, read as bound water (General_Research rc-334):
+        # Bennu, a B-type, returned 0.84-0.95 wt% H (Lauretta et al.
         # 2024, MAPS 59, 2453, p. 2481), at most 7.5-8.5 wt% H2O even if all
         # of it were water, 2.4-2.7x below 0.20; the sample's hydration is
         # mostly OH (Kaplan et al. 2026, MAPS) and its interlayer water up to
         # ~2 wt% (King et al. 2026, MAPS 61, 1077, p. 1088).  Returned
         # regolith is not the interior or the class, so the value stays.
+        # Body-specific surface evidence beside the B and C priors, none a
+        # whole-body or recoverable figure (rc-1078): JWST puts 2 Pallas and
+        # 10 Hygiea at a weighted 0.88 and 0.53 wt% H, ~7.9 and ~4.7 wt%
+        # H2O-equivalent if all of it were water (Rivkin et al. 2025, PSJ 6,
+        # 9, Table 3).  A miner's water needs a water state and an extraction
+        # yield on top.  One body can read B or C by wavelength: (142) Polana
+        # is blue in the visible and red in the near-IR, with a 2.71 um OH
+        # band (Milliken et al. 2026, MAPS, Fig. 14a), and B against C moves
+        # the modelled water by 50 kg/t (rc-1075).
         "ice_fraction":      0.20,
         "notes": "Bluest C-complex; possible metamorphic overprint.  v1.5.0: "
                  "carbon 0.30 -> 0.04, as C.  Density 1.30 is the small-body "
                  "value (Bennu, B, 1.19); large B-types run higher (Pallas "
-                 "2.86, Interamnia 1.96).",
+                 "2.86, Interamnia 1.96).  v1.14.0: Bennu's returned samples "
+                 "also hold niningerite (Righter 2026) and evaporites, Mg-Na "
+                 "phosphate, Na carbonates, Na sulfate, halite, sylvite and "
+                 "Na fluoride (McCoy et al. 2025), named but not modelled: no "
+                 "modal abundance exists for them, so they carry no mass and "
+                 "no Na, P, S, Cl or F yield.  The detailed pyrrhotite and "
+                 "pentlandite are a mass allocation, not a Bennu mode.",
     },
     "C": {
         "group": "C-complex",
@@ -191,6 +211,13 @@ TAXONOMY_COMPOSITION: Dict[str, dict] = {
         "group": "C-complex",
         "composition": "Transitional C/B: carbonaceous, moderate hydration",
         "minerals": ["phyllosilicates", "carbon"],
+        # Kept on Carry (2012) Table 3, p. 26: the Cb densities known to 50%
+        # average 1.43 +/- 0.74 (N=6), to 20% 1.25 +/- 0.21 (N=3).  SiMDA's
+        # larger, looser sample has a Cb median of 1.79 (N=13, mean 1.72;
+        # Kretlow, SiMDA 2024).  The precise subset is the anchor, and an
+        # estimate that sizes small bodies may sit below a large-body mean
+        # (DENSITY_EVIDENCE); the 0.39 g/cm3 gap is unreconciled
+        # (General_Research rc-562).
         "density_est_gcm3":  1.40,
         "metal_fraction":    0.01,
         "silicate_fraction": 0.32,
@@ -372,8 +399,9 @@ TAXONOMY_COMPOSITION: Dict[str, dict] = {
         "minerals": ["enstatite", "nickel-iron", "troilite"],
         "density_est_gcm3":  2.90,
         "metal_fraction":    0.25,
-        # Unsourced, as are Xk's 0.45 and so the X and Xc mixtures (0.44,
-        # 0.47).  The X complex is compositionally degenerate across albedos
+        # A SCENARIO with no source, as are Xk's 0.45 and so the X and Xc
+        # mixtures (0.44, 0.47), kept until a matched mineralogical basis
+        # exists.  The X complex is compositionally degenerate across albedos
         # of a few percent to 50% and a spectrum gives no bulk silicate mass
         # (DeMeo & Carry 2015, Asteroids IV, pp. 16-18; General_Research
         # rc-346).  No replacement is known.
@@ -456,10 +484,11 @@ TAXONOMY_COMPOSITION: Dict[str, dict] = {
         "density_est_gcm3":  2.50,
         "metal_fraction":    0.08,
         "silicate_fraction": 0.72,
-        # Unsourced, and UNDER REVIEW (General_Research rc-350): CV chondrites
+        # A SCENARIO with no source (General_Research rc-350): CV chondrites
         # carry 0.3-1.8 wt% C, mean 0.77 (Smith et al. 2004, MAPS 39, 2009,
         # p. 2028, after Kerridge 1985 and Pearson 2003), a tenth of this.
-        # No CO figure has been read, so the value stays.
+        # No CO figure has been read, and a CV meteorite's carbon is not a
+        # K-type asteroid's, so the value stays until a K-matched one exists.
         "carbon_fraction":   0.08,
         "ice_fraction":      0.00,
         "notes": "Intermediate C and S features; moderate albedo",
@@ -521,10 +550,11 @@ TAXONOMY_COMPOSITION: Dict[str, dict] = {
         "density_est_gcm3":  1.80,
         "metal_fraction":    0.05,
         "silicate_fraction": 0.40,
-        # Borrowed from the D-types' Tagish Lake.  Large T-types match CI
-        # better than Tagish Lake in brightness and slope (Kwon et al. 2022,
-        # A&A 666, A173, pp. 11-12), though a spectral match gives no carbon
-        # figure (General_Research rc-353).
+        # A SCENARIO borrowed from the D-types' Tagish Lake.  Large T-types
+        # match CI better than Tagish Lake in brightness and slope (Kwon et
+        # al. 2022, A&A 666, A173, pp. 11-12), though a spectral match gives
+        # no carbon figure, so the transfer stays a scenario
+        # (General_Research rc-353).
         "carbon_fraction":   0.04,
         "ice_fraction":      0.10,
         "notes": "Featureless red; possibly primitive body.  v1.10.0: carbon "
@@ -559,6 +589,13 @@ TAXONOMY_COMPOSITION: Dict[str, dict] = {
         # A&A 671, A77, Table 5), with no class distribution
         # (General_Research rc-496).
         "density_est_gcm3":  3.90,
+        # A CLASS INFERENCE, not a body's metal inventory.  An Xc with an
+        # albedo in [0.10, 0.30) is read as M, so 21 Lutetia (p_V 0.13 or
+        # 0.18) takes 500 kg/t metal here, where its surface reads otherwise:
+        # region-dependent 3 um band depths (Rivkin et al. 2011, Icarus 216)
+        # and chondritic material in the region Rosetta/VIRTIS saw (Coradini
+        # et al. 2011, Science 334, 492).  Neither quantifies bulk metal
+        # (General_Research rc-1083).
         "metal_fraction":    0.50,
         "silicate_fraction": 0.45,
         "carbon_fraction":   0.01,
@@ -653,8 +690,16 @@ TAXONOMY_COMPOSITION: Dict[str, dict] = {
 # against.  Where Carry has no class average (P, a Tholen class), `measured`
 # is the same statistic, mean and sample standard deviation, over the
 # `bodies` listed, and a test recomputes it from them.  `bodies` are
-# individual densities, from Carry's Table 1 unless a later reference is
-# named.  `small` is what sub-km NEAs of the class measure, (median, min, max,
+# individual densities, (name, g/cm3, sigma, reference), and since 1.14.0
+# each says where it comes from, because a bare tuple shipped in
+# taxonomy.json read as current.  "Carry 2012 Table 1" values are HISTORICAL:
+# Carry's compilation, at the diameter it adopted.  For five bodies a later
+# shape-and-orbit solution sits beside the historical one, naming its basis
+# (General_Research rc-911, rc-912, rc-918, rc-919, rc-927); the catalog's own
+# row for each body takes SsODNet's current values, not these.  Sigmas are
+# one sigma unless the reference says otherwise.  Carry's class averages
+# (`carry2012`) stay what they are: his 2012 statistic, dated by its key.
+# `small` is what sub-km NEAs of the class measure, (median, min, max,
 # N): Yarkovsky densities from Gaia DR3 astrometry (Dziadura et al. 2023, A&A
 # 680, A77, Table A.1, as read in General_Research R73), a method independent
 # of every mass above and good to 30-60% per body, so it is for reading.
@@ -689,8 +734,10 @@ DENSITY_EVIDENCE: Dict[str, dict] = {
     # 2.34, on SsODNet's 17.6 km; since 1.9.0 the catalog takes NEAR's
     # volume (merge.SHAPE_MODEL_VOLUMES) and publishes 2.67.
     "S":  {"carry2012": (2.72, 0.54, 11),
-           "bodies": [("433 Eros", 3.00, 0.08), ("433 Eros", 2.67, 0.10),
-                      ("243 Ida", 2.35, 0.29), ("25143 Itokawa", 1.91, 0.21)],
+           "bodies": [("433 Eros", 3.00, 0.08, "Carry 2012 Table 1 (historical): NEAR mass over a 16.2 km sphere"),
+                      ("433 Eros", 2.67, 0.10, "NEAR shape volume (Veverka et al. 2000, via Hanus et al. 2017 Table 6)"),
+                      ("243 Ida", 2.35, 0.29, "Carry 2012 Table 1 (historical)"),
+                      ("25143 Itokawa", 1.91, 0.21, "Carry 2012 Table 1 (historical)")],
            "small": (1.37, 0.73, 3.70, 23)},
     # No class average at any precision (Carry 2012 Table 3 has no Q density).
     # Q is an unweathered S surface, so it takes S's value.  The densest of
@@ -700,30 +747,39 @@ DENSITY_EVIDENCE: Dict[str, dict] = {
     # diameter of 1.2 km.
     "Q":  {"small": (1.47, 0.61, 2.79, 9)},
     "Sq": {"carry2012": (3.43, 0.20, 2),
-           "bodies": [("3 Juno", 3.68, 0.62), ("11 Parthenope", 3.27, 0.41)],
+           "bodies": [("3 Juno", 3.68, 0.62, "Carry 2012 Table 1 (historical)"),
+                      ("11 Parthenope", 3.27, 0.41, "Carry 2012 Table 1 (historical)")],
            "below_because": "the two Sq-types known to 20% are large (Juno "
                             "242 km, Parthenope 151 km); small "
                             "S-types are rubble piles, Itokawa 1.9 +/- 0.13 "
                             "(Fujiwara et al. 2006)"},
     "B":  {"carry2012": (2.38, 0.45, 2),
-           "bodies": [("2 Pallas", 2.86, 0.32), ("704 Interamnia", 1.96, 0.28),
-                      ("101955 Bennu", 1.190, 0.013),    # Lauretta et al. 2019
+           "bodies": [("2 Pallas", 2.86, 0.32, "Carry 2012 Table 1 (historical)"),
+                      ("704 Interamnia", 1.96, 0.28, "Carry 2012 Table 1 (historical)"),
+                      ("101955 Bennu", 1.190, 0.013, "Lauretta et al. 2019"),
                       # the same body from its Yarkovsky drift, published
                       # before the spacecraft arrived (Chesley et al. 2014,
                       # Icarus 235, 5); the two agree to 1 sigma
-                      ("101955 Bennu", 1.26, 0.07)],
+                      ("101955 Bennu", 1.26, 0.07, "Chesley et al. 2014, Yarkovsky drift")],
            "below_because": "Carry's B-types known to 20% are large (Pallas "
                             "514 km, Interamnia 317 km); the small B measured "
                             "by spacecraft, Bennu, "
                             "is 1.190 +/- 0.013 (Lauretta et al. 2019)"},
     "C":  {"carry2012": (1.33, 0.58, 5),
-           "bodies": [("1 Ceres", 2.13, 0.15), ("45 Eugenia", 1.34, 0.29),
-                      ("90 Antiope", 0.86, 0.06)]},
+           "bodies": [("1 Ceres", 2.13, 0.15, "Carry 2012 Table 1 (historical)"),
+                      ("45 Eugenia", 1.34, 0.29, "Carry 2012 Table 1 (historical): 201.81 km, 5.79e18 kg"),
+                      ("45 Eugenia", 1.66, 0.07, "Vernazza et al. 2021 Table 1: 188 km, 5.8e18 kg"),
+                      ("45 Eugenia", 1.69, 0.11, "Hanus et al. 2017 (ADAM): 186 km, satellite-orbit mass 5.69e18 kg"),
+                      ("90 Antiope", 0.86, 0.06, "Carry 2012 Table 1 (historical)")]},
     "Cb": {"carry2012": (1.25, 0.21, 3),
-           "bodies": [("253 Mathilde", 1.32, 0.20), ("762 Pulcova", 1.00, 0.14)]},
+           "bodies": [("253 Mathilde", 1.32, 0.20, "Carry 2012 Table 1 (historical)"),
+                      ("762 Pulcova", 1.00, 0.14, "Carry 2012 Table 1 (historical)")]},
     "Ch": {"carry2012": (1.41, 0.29, 9),
-           "bodies": [("41 Daphne", 2.03, 0.32), ("121 Hermione", 1.27, 0.22),
-                      ("130 Elektra", 1.84, 0.22)]},
+           "bodies": [("41 Daphne", 2.03, 0.32, "Carry 2012 Table 1 (historical)"),
+                      ("121 Hermione", 1.27, 0.22, "Carry 2012 Table 1 (historical)"),
+                      ("130 Elektra", 1.84, 0.22, "Carry 2012 Table 1 (historical): 189.62 km, 6.60e18 kg"),
+                      ("130 Elektra", 1.536, 0.038, "Fuksa et al. 2023: 201 km shape, quadruple-system mass 6.606e18 kg"),
+                      ("130 Elektra", 1.55, 0.07, "Vernazza et al. 2021 Table 1: 199 km, 6.4e18 kg")]},
     # The X complex is two populations.  Berthier et al. (2023, A&A 671, A151,
     # Fig. 5) find its densities bimodal: the dark P sub-class (mean p_V
     # 0.044) below 2 g/cm3, the M sub-class (0.129) above.  Carry's X average
@@ -731,15 +787,19 @@ DENSITY_EVIDENCE: Dict[str, dict] = {
     # X-type with no albedo (X_SPLIT_BOUNDS).  The bodies below show the split:
     # Sylvia and Camilla dark and light, Kalliope moderate and dense.
     "X":  {"carry2012": (1.85, 0.81, 8),
-           "bodies": [("87 Sylvia", 1.31, 0.15), ("107 Camilla", 2.28, 0.29),
-                      ("22 Kalliope", 4.40, 0.46)]},   # Ferrais et al. 2022
+           "bodies": [("87 Sylvia", 1.31, 0.15, "Carry 2012 Table 1 (historical): 278.14 km"),
+                      ("107 Camilla", 2.28, 0.29, "Carry 2012 Table 1 (historical): 210.68 km"),
+                      ("22 Kalliope", 4.40, 0.46, "Ferrais et al. 2022"),
+                      ("87 Sylvia", 1.378, 0.045, "Carry et al. 2021: 271 km shape, two-moon mass 1.44e19 kg"),
+                      ("107 Camilla", 1.28, 0.13, "Pajuelo et al. 2018: 254 km volume-equivalent, satellite mass 1.12e19 kg; 3 sigma")]},
     # Carry's two Xc-types are Klotho (which newer sources class M) and Hestia
     # at his confidence rank E, the lowest.  SsODNet's current mass for
     # Hestia, 1.17e18 kg from nine ephemeris and deflection solutions
     # (2001-2026), gives 1.11 +/- 0.31, not 5.81; SsODNet now classes it P.
     "Xc": {"carry2012": (4.86, 0.81, 2),
-           "bodies": [("97 Klotho", 4.16, 0.62), ("46 Hestia", 5.81, 0.87),
-                      ("46 Hestia", 1.11, 0.31)],     # SsODNet, 2026-09-27
+           "bodies": [("97 Klotho", 4.16, 0.62, "Carry 2012 Table 1 (historical)"),
+                      ("46 Hestia", 5.81, 0.87, "Carry 2012 Table 1 (historical)"),
+                      ("46 Hestia", 1.11, 0.31, "SsODNet mass, read 2026-09-27")],
            "below_because": "Carry's average is two bodies, one of them "
                             "Hestia at his lowest confidence rank, which "
                             "SsODNet's newer mass puts at 1.11 +/- 0.31; the "
@@ -747,18 +807,22 @@ DENSITY_EVIDENCE: Dict[str, dict] = {
                             "20% run 1.02-2.08; and the row is the albedo "
                             "mixture of P, M and E, mostly P"},
     "Xe": {"carry2012": (2.60, 0.20, 1),
-           "bodies": [("3169 Ostro", 2.59, 0.20), ("216 Kleopatra", 4.27, 0.86)]},
+           "bodies": [("3169 Ostro", 2.59, 0.20, "Carry 2012 Table 1 (historical)"),
+                      ("216 Kleopatra", 4.27, 0.86, "Carry 2012 Table 1 (historical): 127.47 km"),
+                      ("216 Kleopatra", 3.38, 0.50, "Marchis et al. 2021: 118.75 km primary, with Broz et al. 2021's primary mass 2.97e18 kg")]},
     "Xk": {"carry2012": (4.22, 0.65, 3),
-           "bodies": [("16 Psyche", 3.38, 1.16), ("21 Lutetia", 3.44, 0.52),
+           "bodies": [("16 Psyche", 3.38, 1.16, "Carry 2012 Table 1 (historical)"),
+                      ("21 Lutetia", 3.44, 0.52, "Carry 2012 Table 1 (historical)"),
                       # Psyche since, by three routes that agree: 3.88 +/-
                       # 0.25 from ten close encounters (Siltala & Granvik
                       # 2021, ApJL 909, L14); 4.17 +/- 0.15 from Gaia-era
                       # astrometry, GM 1.601 km3/s2 over 5.75e6 km3
                       # (Farnocchia et al. 2024, AJ 168, 21); and SsODNet's
                       # best estimate in data-2026-09-26b, 4.14.
-                      ("16 Psyche", 3.88, 0.25), ("16 Psyche", 4.17, 0.15)]},
+                      ("16 Psyche", 3.88, 0.25, "Siltala & Granvik 2021, close encounters"),
+                      ("16 Psyche", 4.17, 0.15, "Farnocchia et al. 2024, GM over 5.75e6 km3")]},
     "K":  {"carry2012": (3.54, 0.21, 1),
-           "bodies": [("15 Eunomia", 3.54, 0.20)],
+           "bodies": [("15 Eunomia", 3.54, 0.20, "Carry 2012 Table 1 (historical)")],
            "below_because": "one body: 15 Eunomia, 256 km, which other "
                             "catalogs class S.  The estimate is the CV/CO "
                             "analogue (bulk 2.79/3.03, Carry 2012 Table 2) "
@@ -769,17 +833,21 @@ DENSITY_EVIDENCE: Dict[str, dict] = {
     # Tholen P, no Bus-DeMeo class, so no Carry average: `measured` is the
     # mean and standard deviation of these three, the P-types with a published
     # density (Patroclus's is the system's mass over its volume-equivalent
-    # 143 km).  Their precision-weighted mean is 1.30, and Kretlow (2022)
-    # calls ~1.3 typical of P.  SsODNet's current values for the five Mahlke
+    # 143 km).  Sylvia's newer solution, Carry et al. 2021's 1.378 +/- 0.045,
+    # is listed under X, where the catalog classes Sylvia; adding it here
+    # would count one body twice in this average.  The three's
+    # precision-weighted mean is 1.30, and Kretlow (2022) calls ~1.3 typical
+    # of P.  SsODNet's current values for the five Mahlke
     # P-types with a density known to 30% agree: Sylvia 1.37, Eurybates 0.86,
     # Aspasia 1.02, Cybele 1.51, Hestia 1.11 (ssoCards read 2026-09-27).
     "P":  {"measured": (1.16, 0.26, 3),
-           "bodies": [("87 Sylvia", 1.39, 0.08),        # Hanus et al. 2017
-                      ("617 Patroclus", 0.88, 0.17),     # Carry 2012
-                      ("223 Rosa", 1.2, 0.5)]},          # Kretlow 2022
+           "bodies": [("87 Sylvia", 1.39, 0.08, "Hanus et al. 2017 Table 4 (historical): 273 km, 1.48e19 kg"),
+                      ("617 Patroclus", 0.88, 0.17, "Carry 2012 Table 1 (historical)"),
+                      ("223 Rosa", 1.2, 0.5, "Kretlow 2022")]},
     "V":  {"carry2012": (1.93, 1.07, 3),
-           "bodies": [("4 Vesta", 3.58, 0.15), ("809 Lundia", 1.64, 0.10),
-                      ("854 Frostia", 0.88, 0.13)]},
+           "bodies": [("4 Vesta", 3.58, 0.15, "Carry 2012 Table 1 (historical)"),
+                      ("809 Lundia", 1.64, 0.10, "Carry 2012 Table 1 (historical)"),
+                      ("854 Frostia", 0.88, 0.13, "Carry 2012 Table 1 (historical)")]},
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1094,6 +1162,35 @@ def split_x_by_albedo(keys: pd.Series, albedo: pd.Series) -> pd.Series:
                           index=keys.index)
     split = keys.isin(X_SPLIT_ROWS) & (p > 0) & (p < 1)
     return keys.where(~split, by_albedo)
+
+
+def x_split_albedo_range(keys: pd.Series, albedo: pd.Series,
+                         albedo_sigma: pd.Series) -> pd.Series:
+    """The class at albedo - sigma and at albedo + sigma, for a split X or Xc.
+
+    `split_x_by_albedo` reads the POINT estimate: any valid albedo picks P, M
+    or E at 0.10 and 0.30, whatever its error bar.  This says what one sigma
+    either way would pick: "M" when both ends agree, "P-M" (low end first)
+    when the interval crosses a cut, so the composition read off the point
+    could as well have been the other class's.  Empty where the split does
+    not apply or the albedo has no positive sigma.  Mainzer et al. (2011,
+    ApJ 741, 90) put 11785 (Xc) at 0.101 +/- 0.021 and 3367 (X) at 0.303 +/-
+    0.059, M and E at the point, P-M and M-E across the interval, where the
+    modelled metal fractions are P 0.02, M 0.50 and E 0.10 (General_Research
+    rc-995).  Nothing here changes which class is read; it reports how firmly.
+    """
+    p = pd.to_numeric(albedo, errors="coerce")
+    s = pd.to_numeric(albedo_sigma, errors="coerce")
+    lo, hi = X_SPLIT_BOUNDS
+
+    def cls(v):
+        return np.where(v < lo, "P", np.where(v < hi, "M", "E"))
+
+    low, high = cls(p - s), cls(p + s)
+    out = pd.Series(np.where(low == high, low, np.char.add(np.char.add(low, "-"), high)),
+                    index=keys.index, dtype=object)
+    applies = keys.isin(X_SPLIT_ROWS) & (p > 0) & (p < 1) & (s > 0)
+    return out.where(applies, None)
 
 
 def pgm_enrichment_for_type(spec_type) -> float:

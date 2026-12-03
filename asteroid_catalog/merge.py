@@ -338,6 +338,42 @@ def _adopt_whole_orbits(merged: pd.DataFrame, src_name: str) -> None:
 #              0.48444 km is twice Daly's AVERAGE radius (242.22 m), not the
 #              equal-volume sphere; the earlier SPC model, 0.0615 +/- 0.0001
 #              km3, agrees with the volume.
+#   185851     the PRIMARY of the binary, 0.337 km3 +/- 15% from Arecibo and
+#   2000 DP107 Goldstone radar (Naidu et al. 2015, AJ 150, 54, Table 3, as
+#              General_Research read it), so 0.863 +/- 5% km; the principal
+#              extents are 0.992, 0.938 and 0.964 km, and SsODNet's 0.960 km
+#              is no volume-equivalent sphere.  Second route: Naidu's primary
+#              mass, 4.656e11 kg, over this volume is their 1.381 +/- 0.244
+#              g/cm3; the catalog's mass, 4.62e11 kg, a primary's, gives 1.37
+#              where the 0.960 km sphere gave 1.00 (General_Research rc-894).
+#              JPL SBDB has no density for it.
+#
+# BINARIES ARE THE SYSTEM (1.18.0, the owner's decision on General_Research
+# rc-895, rc-903, rc-904).  A binary's published mass is the system's, from
+# the mutual orbit, so the row describes the system: its diameter is the
+# sphere holding BOTH components' volumes, and its density is the system
+# mass over that.  A consumer sizing the primary alone must look elsewhere.
+#   617        components 106 +/- 11 and 98 +/- 10 km (Mueller et al. 2010,
+#   Patroclus  Icarus 205, 505; SsODNet's 106 km is the first), 1.116e6
+#              km3 +/- 22%, a 128.71 km sphere.  Second route: Grundy et al.
+#              2018's system mass (Icarus 305, 198, Table 2), 1.410e18 kg,
+#              gives 1.26 g/cm3, inside Mueller's 1.08 +/- 0.33; the row's
+#              2.27 was the system mass over Patroclus alone.
+#   90 Antiope components of equivalent radius 40.4 and 40.2 +/- 0.9 km
+#              (Bartczak et al. 2014, MNRAS 443, 1802, Table 2, the SAGE
+#              model SsODNet cites), 5.483e5 km3 +/- 4.7%, 101.55 km.  Second
+#              route: Bartczak's own mass, 9.14e17 kg, over it is their 1.67
+#              +/- 0.23; the catalog's 8.31e17 gives 1.52.
+#   69230      two components of 566 +/- 71 m (Marchis et al. 2012, Icarus
+#   Hermes     221, 1130, sec. 6.4.10), 0.1899 km3 +/- 27%, 0.7131 km.
+#              Second route: the two spheres' AREA-equivalent diameter is
+#              0.8004 km, Marchis's 0.8 km system size, which SsODNet took
+#              as a volume.  Hermes's SsODNet mass is that site's PRODUCT of
+#              Descamps (2008)'s mutual-event density and the 0.80 km sphere
+#              (card method "Computed"), not a measurement, so it is set
+#              aside (`derived_mass_from`): the measured density, 1.81 g/cm3,
+#              gives the mass on the true volume, 3.44e11 kg, and the row says
+#              the mass is not measured and the density is.
 # Against JPL SBDB's densities, data-2026-09-29c had Eros at -12.3% (JPL
 # +/- 1%), Vesta -1.4% and Bennu +0.9% (both outside JPL's sigma), and
 # Ceres, Ryugu, Ida, Itokawa, Lutetia, Mathilde and Didymos within it.  Add a
@@ -349,6 +385,16 @@ SHAPE_MODEL_VOLUMES: Dict[str, dict] = {
           "source": "Park et al. 2025, Nat. Astron. 9, 824 (Dawn)"},
     "101955": {"volume_km3": 0.061354, "volume_sigma_km3": 0.00006,
                "source": "Daly et al. 2020, Sci. Adv. 6, eabd3649 (OSIRIS-REx)"},
+    "185851": {"volume_km3": 0.337, "volume_sigma_km3": 0.337 * 0.15,
+               "source": "Naidu et al. 2015, AJ 150, 54 (radar; the primary)"},
+    # Binaries: the system, both components summed (see above).
+    "617": {"volume_km3": 1116421.5, "volume_sigma_km3": 245866.8,
+            "source": "Mueller et al. 2010, Icarus 205, 505 (Patroclus + Menoetius)"},
+    "90": {"volume_km3": 548329.7, "volume_sigma_km3": 25976.8,
+           "source": "Bartczak et al. 2014, MNRAS 443, 1802 (both SAGE components)"},
+    "69230": {"volume_km3": 0.18988, "volume_sigma_km3": 0.05053,
+              "source": "Marchis et al. 2012, Icarus 221, 1130 (two 566 m components)",
+              "derived_mass_from": "SsODNet"},
 }
 SHAPE_MODEL_PROVIDER = "shape model"
 
@@ -369,9 +415,198 @@ def _apply_shape_models(merged: pd.DataFrame) -> pd.DataFrame:
             # dD/D = dV/(3V)
             merged.at[i, "diameter_sigma_km"] = d * entry["volume_sigma_km3"] / (3.0 * entry["volume_km3"])
         merged.at[i, "diameter_provider"] = SHAPE_MODEL_PROVIDER
+        # A mass the source computed from a density and the OLD diameter is
+        # not a measurement; with it gone the measured density sets the mass
+        # on this volume (enrich._reconcile_density_and_mass).
+        src = entry.get("derived_mass_from")
+        if src and _provider_is(merged, "mass_provider", i, src):
+            merged.at[i, "estimated_mass_kg"] = np.nan
+            if "estimated_mass_sigma_kg" in merged.columns:
+                merged.at[i, "estimated_mass_sigma_kg"] = np.nan
+            merged.at[i, "mass_provider"] = pd.NA
+            say(f"        mass: {merged.at[i, 'designation']}'s {src} mass was computed "
+                f"from a density and another diameter; set aside")
     if hit.any():
-        say(f"        diameter: {int(hit.sum()):,} taken from a spacecraft shape "
+        say(f"        diameter: {int(hit.sum()):,} taken from a published shape "
             f"model's volume ({merged.loc[hit, 'designation'].tolist()})")
+    return merged
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# BODY RECORDS  (data contract 1.17.0)
+# ─────────────────────────────────────────────────────────────────────────────
+# What a published paper says about ONE body that the bulk sources lose.  Each
+# record names the value it was written against, and is applied only while
+# the source still supplies that value: a source that has since moved is a
+# different input, so the record is skipped and the build warns rather than
+# carrying a qualifier onto a number it was never about.  Add a body only
+# with its citation.
+#
+# SPECTRAL_TYPE_OBSERVATIONS: the class a cited single-object spectrum gives,
+# where the bulk class has no observation of its own behind it.  The rule:
+# a classification published for that body from its own spectrum outranks a
+# bulk-table class; `spectral_type_reference` names both, so the conflict
+# stays visible.
+#   2018 DT   SsODNet's M is Mahlke et al. (2022)'s scheme, and an M needs an
+#             albedo this 14 m body has never had measured; its MANOS visible
+#             spectrum is Q (Devogele et al. 2019, AJ 158, 196, Table 6, DCT
+#             2018-02-25), which Virkki et al. (2022, PSJ 3, 222, Table 1)
+#             repeat.  As M it carried p_V 0.133, 13.9 m, 3.90 g/cm3 and 0.50
+#             metal; as Q it takes Q's row (General_Research rc-878).
+SPECTRAL_TYPE_OBSERVATIONS: Dict[str, dict] = {
+    "2018 DT": {"class": "Q", "replaces": "M",
+                "reference": "Q: Devogele et al. 2019, AJ 158, 196, Table 6 (MANOS "
+                             "spectrum, 2018-02-25), as Virkki et al. 2022 Table 1; "
+                             "replaces M from SsODNet (Mahlke et al. 2022)"},
+}
+
+# MASS_SIGMA_LEVELS: an input mass whose stated error bar is NOT one sigma.
+# Every other `estimated_mass_sigma_kg` is read as one sigma, and the mass
+# screen (sigma >= value refuses it) takes it so; for a 3-sigma bar that is
+# stricter than the source meant, so it can only refuse more, never admit a
+# mass it should not.  Audit, 2026-12-03: the one input known to be 3 sigma.
+#   41 Daphne  6.10e18 +/- 8.9e17 kg, carried by SsODNet without a confidence
+#              field; Carry et al. 2019 (A&A 623, A132), Table 3: "Uncertainties
+#              are given at 3 sigma" (General_Research rc-1023).
+MASS_SIGMA_LEVELS: Dict[str, dict] = {
+    "41": {"mass_kg": 6.10e18, "provider": "SsODNet", "level": 3,
+           "reference": "Carry et al. 2019, A&A 623, A132, Table 3"},
+}
+
+# ROTATION_PERIOD_BOUNDS: a selected period that is a LIMIT, not a value.
+# JPL SBDB's bulk query returns `rot_per` with no qualifier; its per-object
+# record (sbdb.api, phys-par) carries the Lightcurve Database's note, and
+# these three read "[lower-limit; Incomplete or inconclusive result.]" (read
+# 2026-12-03), as Warner, Harris & Pravec's EMP 2021 table prints them with
+# ">" (General_Research rc-1014).  Since 1.18.0 a measured point from
+# another source, consistent with the bound, is published instead
+# (`_set_aside_bounds`), with `rotation_period_relation` "=": SsODNet gives
+# 8812 8.046 h (Sergeyev et al. 2025) and 38535 55.11 h (Durech & Hanus
+# 2023).  With no such point the bound is published, marked ">", so a
+# consumer can treat it as one; 66167 has none.  Other rows are not
+# audited, and an empty relation there means "not known", not "=".
+ROTATION_PERIOD_BOUNDS: Dict[str, dict] = {
+    "8812":  {"period_h": 1.90, "provider": "JPL SBDB", "relation": ">"},
+    "38535": {"period_h": 1.02, "provider": "JPL SBDB", "relation": ">"},
+    "66167": {"period_h": 1.73, "provider": "JPL SBDB", "relation": ">"},
+}
+_BOUNDS_REFERENCE = ("Warner, Harris & Pravec, EMP 2021; JPL SBDB phys-par note "
+                     "'lower-limit' (LCDB)")
+
+
+def _is(value, want) -> bool:
+    try:
+        return bool(np.isclose(float(value), float(want), rtol=1e-6, atol=0.0))
+    except (TypeError, ValueError):
+        return False
+
+
+def _consistent_with_bound(values: np.ndarray, rec: dict) -> np.ndarray:
+    with np.errstate(invalid="ignore"):
+        if rec["relation"] == ">":
+            return values >= rec["period_h"]
+        return values <= rec["period_h"]
+
+
+def _set_aside_bounds(merged: pd.DataFrame, V: np.ndarray, usable: np.ndarray,
+                      order: List[str]) -> np.ndarray:
+    """A MEASURED PERIOD OUTRANKS A KNOWN BOUND (1.18.0; the owner's decision
+    on General_Research rc-1014).
+
+    Where ROTATION_PERIOD_BOUNDS says a source's period is a limit, and
+    another source gives a point consistent with it (at or above a lower
+    limit), the bound is set aside for that row and the point competes by
+    the usual precedence; a point that contradicts the bound is not taken.
+    Without a consistent point the bound stays, and the body record marks it.
+    The column `_rotation_bound_set_aside` tells the record which happened.
+    """
+    usable = usable.copy()
+    aside = np.zeros(len(merged), dtype=bool)
+    des = merged["designation"].astype(str).to_numpy()
+    for d, rec in ROTATION_PERIOD_BOUNDS.items():
+        if rec["provider"] not in order:
+            continue
+        j = order.index(rec["provider"])
+        for i in np.flatnonzero(des == d):
+            if not (usable[i, j] and _is(V[i, j], rec["period_h"])):
+                continue
+            others = usable[i].copy()
+            others[j] = False
+            points = others & _consistent_with_bound(V[i], rec)
+            if points.any():
+                usable[i] = points
+                aside[i] = True
+    merged["_rotation_bound_set_aside"] = aside
+    return usable
+
+
+def _provider_is(merged: pd.DataFrame, col: str, i, want: str) -> bool:
+    if col not in merged.columns:
+        return False
+    v = merged.at[i, col]
+    return bool(pd.notna(v)) and str(v) == want
+
+
+def _apply_body_records(merged: pd.DataFrame) -> pd.DataFrame:
+    """Apply SPECTRAL_TYPE_OBSERVATIONS, MASS_SIGMA_LEVELS, ROTATION_PERIOD_BOUNDS."""
+    ref = pd.Series(pd.NA, index=merged.index, dtype="string")
+    level = pd.Series(pd.NA, index=merged.index, dtype="Int64")
+    relation = pd.Series(pd.NA, index=merged.index, dtype="string")
+    bound_ref = pd.Series(pd.NA, index=merged.index, dtype="string")
+    des = merged["designation"].astype(str)
+    stale = []
+
+    for d, rec in SPECTRAL_TYPE_OBSERVATIONS.items():
+        for i in merged.index[des == d]:
+            label = merged.at[i, "spectral_type"] if "spectral_type" in merged.columns else None
+            if isinstance(label, str) and label.strip() == rec["replaces"]:
+                merged.at[i, "spectral_type"] = rec["class"]
+                ref.at[i] = rec["reference"]
+            elif not (isinstance(label, str) and label.strip() == rec["class"]):
+                stale.append(f"{d} spectral_type {label!r}")
+
+    for d, rec in MASS_SIGMA_LEVELS.items():
+        for i in merged.index[des == d]:
+            ok = (_is(merged.at[i, "estimated_mass_kg"], rec["mass_kg"])
+                  if "estimated_mass_kg" in merged.columns else False)
+            ok = ok and _provider_is(merged, "mass_provider", i, rec["provider"])
+            if ok:
+                level.at[i] = rec["level"]
+            else:
+                stale.append(f"{d} mass")
+
+    aside = merged.pop("_rotation_bound_set_aside") if (
+        "_rotation_bound_set_aside" in merged.columns) else pd.Series(False, index=merged.index)
+    for d, rec in ROTATION_PERIOD_BOUNDS.items():
+        for i in merged.index[des == d]:
+            if bool(aside.at[i]):
+                # A measured point won over the bound: "=" says the period
+                # was audited and is a value, and the reference keeps the bound.
+                relation.at[i] = "="
+                bound_ref.at[i] = (f"point from {merged.at[i, 'rotation_period_provider']}, "
+                                   f"over {rec['provider']}'s {rec['relation']}"
+                                   f"{rec['period_h']} h ({_BOUNDS_REFERENCE})")
+                continue
+            ok = (_is(merged.at[i, "rotation_period_h"], rec["period_h"])
+                  if "rotation_period_h" in merged.columns else False)
+            ok = ok and _provider_is(merged, "rotation_period_provider", i, rec["provider"])
+            if ok:
+                relation.at[i] = rec["relation"]
+                bound_ref.at[i] = _BOUNDS_REFERENCE
+            else:
+                stale.append(f"{d} rotation period")
+
+    merged["spectral_type_reference"] = ref
+    merged["estimated_mass_sigma_level"] = level
+    merged["rotation_period_relation"] = relation
+    merged["rotation_period_reference"] = bound_ref
+    if stale:
+        warn(f"     ALERT  body records not applied, their input has moved: {stale}. "
+             f"Re-read the source and update merge.py's tables.")
+    n = int(ref.notna().sum() + level.notna().sum() + relation.notna().sum())
+    if n:
+        say(f"        body records: {n} applied (spectral type, mass sigma level, "
+            f"rotation bound)")
     return merged
 
 
@@ -526,6 +761,8 @@ def _resolve_measured(merged: pd.DataFrame, order: List[str]) -> pd.DataFrame:
                     f"primary's size); e.g. "
                     f"{merged.loc[drop_d, 'designation'].head(5).tolist()}")
         usable = has & ~refused
+        if field == "rotation_period_h":
+            usable = _set_aside_bounds(merged, V, usable, order)
         pick = _first(usable, rank)
         at = np.maximum(pick, 0)
 
@@ -719,6 +956,7 @@ def merge_sources(
             merged.rename(columns={col: f"_{col}__{backbone_name}"}, inplace=True)
     merged = _resolve_measured(merged, order)
     merged = _apply_shape_models(merged)
+    merged = _apply_body_records(merged)
 
     present =[f"_present__{s}" for s in order]
     flags = merged[present].eq(True)

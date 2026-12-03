@@ -14,6 +14,219 @@ moving it is not evidence that a number changed.
 
 ---
 
+## 0.20.0 - 2026-12-03 — data contract **1.18.0**
+
+Three decisions the owner took on 2026-12-03, on General_Research rc-895,
+rc-903, rc-904 and rc-1014.
+
+**A binary's row is the system.** A binary's mass is the mutual orbit's,
+the system's, and its row now sizes the system too: the diameter is the
+sphere of both components' summed volume (`merge.SHAPE_MODEL_VOLUMES`, with
+each component's uncertainty propagated). 617 Patroclus: Mueller et al.
+(2010)'s 106 and 98 km components, 128.71 km, density 2.27 → 1.27 (Grundy et
+al. 2018's system mass over it gives 1.26, inside Mueller's 1.08 ± 0.33). 90
+Antiope: Bartczak et al. (2014)'s two SAGE components, 101.55 km (was 97.64),
+1.71 → 1.52 (Bartczak's own mass over it is their 1.67). 69230 Hermes:
+Marchis et al. (2012)'s two 566 m components, 0.7131 km (was 0.80, their
+area-equivalent system size). Hermes's SsODNet mass was that service's
+product of Descamps (2008)'s density and the 0.80 km sphere; it is set aside
+(`derived_mass_from`), and the measured 1.81 g/cm³ gives 3.44 × 10¹¹ kg on
+the system volume, `mass_measured` False and `density_measured` True. Tests
+pin all three, and keeping Hermes's computed mass puts its density at 2.56.
+
+**A measured period outranks a known lower limit.** Where a body record says
+the selected period is a bound and another source gives a point consistent
+with it, the point is published, `rotation_period_relation` `=`, the bound
+kept in `rotation_period_reference`. 8812 Kravtsov 1.9 → 8.046 h and 38535
+1.02 → 55.11 h, both SsODNet's; 66167 has no point and keeps 1.73 h, `>`. A
+point that contradicts the bound is not taken.
+
+**`mass_method`: how the published mass was reached.** The ssoCard's method
+label (`Bin-Genoid`, `EPHEM`, `DEFLECT`, … or `Computed`) for the rows the
+SsODNet reference map covers whose published mass is SsODNet's and whose card
+agrees; empty elsewhere. `mass_measured` keeps its meaning. The map now runs
+before the catalog is saved, since it feeds a column.
+
+**What moves.** Patroclus, Antiope and Hermes's `diameter_km`,
+`diameter_sigma_km`, `diameter_provider` and density, Hermes's mass and its
+two flags; 8812's and 38535's `rotation_period_h` and provider. New column
+`mass_method`. No other row moves.
+
+## 0.19.0 - 2026-12-03 — data contract **1.17.0**
+
+**Body records: a paper's word on one body, kept beside the bulk value.**
+`merge.py` gains three cited tables, applied after the measured values are
+resolved. Each record names the value it was written against and is applied
+only while the source still supplies that value; when a source has moved,
+the build warns (in a quiet run too) and skips it.
+
+- `SPECTRAL_TYPE_OBSERVATIONS`: **2018 DT reads Q, not M.** SsODNet's M
+  (Mahlke et al. 2022) needs an albedo this 14 m body has never had
+  measured; its MANOS spectrum is Q (Devogèle et al. 2019, Table 6; Virkki et
+  al. 2022, Table 1). It now takes the Q row: assumed albedo, derived diameter,
+  density 2.70 and metal 0.06 in place of M's 0.133, 13.9 m, 3.90 and 0.50.
+  New column `spectral_type_reference` names both classifications
+  (General_Research rc-878).
+- `MASS_SIGMA_LEVELS`: **41 Daphne's mass bar is 3 sigma** (Carry et al.
+  2019, Table 3). It is published unchanged, with the new column
+  `estimated_mass_sigma_level` = 3; empty elsewhere, where bars are read as
+  one sigma. The mass screen still reads it as one sigma, which is stricter,
+  so no mass is admitted that should not be; the 2026-12-03 audit found no
+  other input known to be at another level (rc-1023).
+- `ROTATION_PERIOD_BOUNDS`: **three periods are lower limits.** 8812, 38535
+  and 66167 keep JPL's 1.9, 1.02 and 1.73 h, and the new columns
+  `rotation_period_relation` (`>`) and `rotation_period_reference` say they
+  are the Lightcurve Database's lower limits, as JPL's per-object record and
+  Warner, Harris & Pravec (EMP 2021) give them. JPL's bulk query carries no
+  qualifier, so other periods are not audited and an empty relation means
+  "not known" (rc-1014).
+
+Tests apply each record, skip each when its input has moved, and show 2018
+DT reading M again without its record.
+
+**Sub-minute periods arrive rounded, and CITATIONS.md now says so.** SsODNet's
+cards give 2025 WR7, KS1 and MP1 as 0.002, 0.002 and 0.004 h with a zero
+error, citing Alarcon et al. (2026), whose Table 2 gives 5.44, 8.012 and
+13.370 s: the rounding to 0.001 h happens upstream. Not substituted (rc-885).
+
+**What moves.** 2018 DT's class and everything read off it. Four new
+columns: `spectral_type_reference`, `estimated_mass_sigma_level`,
+`rotation_period_relation`, `rotation_period_reference`. No other value
+moves.
+
+## 0.18.0 - 2026-12-03 — data contract **1.16.0**
+
+**185851 (2000 DP107) takes its primary's radar volume.** SsODNet's 0.960
+km for this binary's primary is no volume-equivalent sphere (the radar
+extents are 0.992, 0.938 and 0.964 km), and beside its mass, 4.62 × 10¹¹ kg,
+a primary's, it gave 1.00 g/cm³. Naidu et al. (2015, AJ 150, 54, Table 3)
+give the primary's volume, 0.337 km³ ± 15%, now in
+`merge.SHAPE_MODEL_VOLUMES`: 0.8634 ± 0.043 km, 1.372 g/cm³, against Naidu's
+own 1.381 ± 0.244 from their primary mass, the second route the table
+requires (General_Research rc-894). The first non-spacecraft entry: the
+table's message now says "a published shape model". A test pins the row,
+and the old 1.00 returns without the entry.
+
+3548 Eurybates is not added (rc-928 stays open): its 69.3 km is Mottola et
+al. (2023)'s surface-equivalent diameter, and their convex volume would give
+0.898 g/cm³ for 0.860, but the volume's uncertainty was not read, and the
+table takes no entry without one. CITATIONS.md records the trace.
+
+**What moves.** On 185851 only: `diameter_km` 0.960 → 0.8634,
+`diameter_sigma_km` 0.043 → 0.0432, `diameter_provider` SsODNet → `shape
+model`, `density_gcm3` 0.998 → 1.372, and whatever the published diameter
+feeds. Its mass and every other row are unchanged.
+
+## 0.17.0 - 2026-12-03 — data contract **1.15.0**
+
+**`comp_class_albedo_range`: how firmly an X-type's albedo picks its row.**
+An X or Xc with a measured albedo takes P, M or E by the point estimate at
+0.10 and 0.30, and the three rows' metal fractions run 0.02, 0.50, 0.10. The
+new column gives the class at albedo − σ and at albedo + σ: one class where
+they agree, `P-M` or `M-E` where the interval crosses a cut, empty where the
+split does not apply or the albedo has no sigma. Mainzer et al. (2011)'s
+11785 (Xc, 0.101 ± 0.021) reads M and `P-M`; 3367 (X, 0.303 ± 0.059) reads E
+and `M-E`. `comp_class` and every `comp_*` value are unchanged; a build says
+how many cross (General_Research rc-995).
+
+**The SsODNet reference map says more, and says what "resolved" means.**
+`ssodnet_property_refs.csv` gains four columns, appended after `status`:
+`method` (the card's method labels, a spin's technique), `selection` (the
+card's link to the DataCloud entries behind a combined value),
+`computed_from` (for a Computed value, the same card's references for its
+inputs: an albedo's diameter and H, a density's mass and diameter), and
+`catalog_selected` (whether the published row took SsODNet's value: False
+where another source won the merge, empty for density and taxonomy, which
+have no provider column). `resolved` still means the card agrees with what
+SsODNet supplied; on Pallas, whose card albedo is Computed and whose
+published albedo is JPL's, the row now says both (rc-1002). The rotation
+period joins the mapped properties, matched to the card's spin solution
+whose period equals the imported one and otherwise reported against the
+card's first, as differing (rc-871). Tests cover each; the spin test fails
+when matching is disabled.
+
+**JPL's per-field references are documented, not fetched.** CITATIONS.md
+gives the `sbdb.api?sstr=…&phys-par=1` lookup, with the value check a live
+record needs against a snapshot, and cites Vernazza et al. (2021) Table 1 for
+the catalog's Pallas albedo, 0.155, which JPL SBDB names as its source
+(rc-1003).
+
+**What moves.** One new catalog column, `comp_class_albedo_range`; four new
+columns in `ssodnet_property_refs.csv`, and rotation-period rows in it. No
+existing column's values move.
+
+## 0.16.0 - 2026-12-03 — data contract **1.14.0**
+
+**`taxonomy.json`'s density evidence says where each body comes from, and
+five bodies carry their newer solutions.** A `DENSITY_EVIDENCE` body was a
+bare (name, density, sigma); shipped in the release asset it read as a current
+measurement, though most were Carry (2012) Table 1's compilation at the
+diameter Carry adopted. Each is now (name, density, sigma, reference), Carry's
+marked "(historical)" with the diameter and mass he paired where
+General_Research read them. Beside the historical values: 107 Camilla 1.28 ±
+0.13 at 3 sigma (Pajuelo et al. 2018), 216 Kleopatra 3.38 ± 0.50 (Marchis et
+al. 2021 with Brož et al. 2021's primary mass), 45 Eugenia 1.66 ± 0.07
+(Vernazza et al. 2021) and 1.69 ± 0.11 (Hanuš et al. 2017), 130 Elektra 1.536
+± 0.038 (Fuksa et al. 2023) and 1.55 ± 0.07 (Vernazza et al. 2021), and 87
+Sylvia 1.378 ± 0.045 (Carry et al. 2021) under X; P's computed average keeps
+its three bodies, so Sylvia is not counted twice. Carry's class averages
+(`carry2012`) are unchanged, and every class estimate answers to the same
+rule (General_Research rc-911, rc-912, rc-918, rc-919, rc-927). A test holds
+every body to a reference and the five to both values; dropping Sylvia's new
+entry, or "(historical)" from one of Carry's, fails it.
+
+**B's notes name what Bennu holds that the model does not.** Niningerite
+(Righter 2026) and the evaporites, Mg-Na phosphate, Na carbonates, Na sulfate,
+halite, sylvite and Na fluoride (McCoy et al. 2025), are named in B's `notes`
+and carry no mass: there is no modal abundance for them, and so no Na, P, S,
+Cl or F yield. The notes also say the detailed pyrrhotite and pentlandite are
+a mass allocation, not a Bennu mode (General_Research rc-1095, rc-1105).
+
+**What moves.** `comp_notes` on every row whose composition is read from B,
+and `reference/taxonomy_composition.csv`'s B row with it; the `DENSITY_EVIDENCE`
+entries of `taxonomy.json`. No number in a catalog row moves. The B row count
+was not measured for this entry: no built catalog was on hand.
+
+## 0.15.1 - 2026-12-03 — data contract unchanged (**1.13.0**)
+
+**Every composition number still called "under review" is now labelled a
+scenario beside its comparator, and the measured bodies General_Research
+traced have their papers cited.** Comments, docstrings, CITATIONS.md and
+this file only: with docstrings set aside, `taxonomy.py` and `mineralogy.py`
+parse to the same syntax trees as 0.15.0, the reference CSVs re-export
+byte-identical, and no row moves.
+
+- Relabelled as scenarios, each kept until a matched basis exists: B's 0.20
+  ice (with the Pallas and Hygiea JWST surface hydrogen and Polana's B/C
+  wavelength dependence beside it), K's 0.08 carbon, T's borrowed carbon, the
+  X-complex silicate fractions, the A, R and O splits, the D, Z, P and T
+  carbon split, the CM sulfide split, and M's 0.50 metal as a class inference
+  (21 Lutetia's surface observations beside it). General_Research rc-334,
+  rc-346, rc-348, rc-350, rc-351, rc-352, rc-353, rc-380, rc-384, rc-419,
+  rc-1075, rc-1078, rc-1083.
+- New scenario labels with their comparators: the M, Xk and Xe silicate
+  shares (rc-594); the EH sulfide vector beside Lodders (1996) Table 1's EH3/4
+  ranges (rc-537); the aubrite vector beside Wilbur et al. (2022)'s sixteen
+  aubrites, alabandite included (rc-420); K's metal, magnetite and sulfide
+  as one joint scenario beside Allende, CV3 and CO modes (rc-1008); Cgh's
+  CH/CK analogue beside the CM spectral links (rc-1019); T's cometary ice
+  vector as a retained-species transfer (rc-973); Tagish Lake's accessories
+  as a D scenario and a Z and P assumption (rc-987).
+- Comparators named, nothing modelled: Bennu's and Ryugu's pentlandite
+  counts beside the CI sulfide split (rc-1094); Bennu's XRD sulfide and
+  magnetite beside B's CI accessories (rc-1073); EH3 kamacite, perryite and
+  schreibersite modes beside Xe's kamacite-only metal (rc-1046, rc-1047);
+  surface water and OH on Iris, Massalia and Psyche beside the zero ice
+  credits (rc-1084); SiMDA's Cb median beside the 1.40 estimate (rc-562).
+- CITATIONS.md gains "Measured bodies": the papers behind the selected sizes
+  and masses of Mathilde, Lutetia, Gaspra, Šteins, Ida, Pallas, Hygiea,
+  Interamnia, Geographos and Toutatis, with what the ssoCards and JPL SBDB
+  cite as read on 2026-12-03 (rc-937 to rc-940, rc-960 to rc-965). Among
+  them: Šteins's 5.160 km is the NEOWISE fit; Geographos's and Toutatis's
+  SsODNet masses are SsODNet's products of a Yarkovsky density and the
+  diameter; and SsODNet's Pallas, Hygiea and Interamnia masses combine 31
+  to 33 estimates, whose combined sigma is smaller than any one study's.
+
 ## 0.15.0 - 2026-12-02 — data contract **1.13.0**
 
 **Gaia DR4 is the sixth source**, released by ESA today (`gaia.py`,
