@@ -540,6 +540,15 @@ three as the bodies with an albedo divide (X: 2.29 g/cm³, 33% metal), and
 measured masses and densities are still judged against the label's group, so
 an inferred class never refuses a measurement.
 
+The split reads the albedo's **point estimate**: 0.101 is M and 0.099 is P,
+whatever the error bar, and the three rows' metal fractions run from 0.02 (P)
+to 0.50 (M). Since 1.15.0 `comp_class_albedo_range` says what one sigma
+either way would read: `M` when both ends agree, `P-M` (low end first) when
+the interval crosses a cut, empty where the split does not apply or the
+albedo has no sigma. The class read does not change; filter on a `-` in
+this column to find the bodies whose composition rests on which side of a
+cut a point fell (General_Research rc-995).
+
 The silicate fractions, carbon outside the hydrated C-complex, and every ice
 fraction have no source; no meteorite constrains ice at all.
 

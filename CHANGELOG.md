@@ -14,6 +14,44 @@ moving it is not evidence that a number changed.
 
 ---
 
+## 0.17.0 - 2026-12-03 — data contract **1.15.0**
+
+**`comp_class_albedo_range`: how firmly an X-type's albedo picks its row.**
+An X or Xc with a measured albedo takes P, M or E by the point estimate at
+0.10 and 0.30, and the three rows' metal fractions run 0.02, 0.50, 0.10. The
+new column gives the class at albedo − σ and at albedo + σ: one class where
+they agree, `P-M` or `M-E` where the interval crosses a cut, empty where the
+split does not apply or the albedo has no sigma. Mainzer et al. (2011)'s
+11785 (Xc, 0.101 ± 0.021) reads M and `P-M`; 3367 (X, 0.303 ± 0.059) reads E
+and `M-E`. `comp_class` and every `comp_*` value are unchanged; a build says
+how many cross (General_Research rc-995).
+
+**The SsODNet reference map says more, and says what "resolved" means.**
+`ssodnet_property_refs.csv` gains four columns, appended after `status`:
+`method` (the card's method labels, a spin's technique), `selection` (the
+card's link to the DataCloud entries behind a combined value),
+`computed_from` (for a Computed value, the same card's references for its
+inputs: an albedo's diameter and H, a density's mass and diameter), and
+`catalog_selected` (whether the published row took SsODNet's value: False
+where another source won the merge, empty for density and taxonomy, which
+have no provider column). `resolved` still means the card agrees with what
+SsODNet supplied; on Pallas, whose card albedo is Computed and whose
+published albedo is JPL's, the row now says both (rc-1002). The rotation
+period joins the mapped properties, matched to the card's spin solution
+whose period equals the imported one and otherwise reported against the
+card's first, as differing (rc-871). Tests cover each; the spin test fails
+when matching is disabled.
+
+**JPL's per-field references are documented, not fetched.** CITATIONS.md
+gives the `sbdb.api?sstr=…&phys-par=1` lookup, with the value check a live
+record needs against a snapshot, and cites Vernazza et al. (2021) Table 1 for
+the catalog's Pallas albedo, 0.155, which JPL SBDB names as its source
+(rc-1003).
+
+**What moves.** One new catalog column, `comp_class_albedo_range`; four new
+columns in `ssodnet_property_refs.csv`, and rotation-period rows in it. No
+existing column's values move.
+
 ## 0.16.0 - 2026-12-03 — data contract **1.14.0**
 
 **`taxonomy.json`'s density evidence says where each body comes from, and

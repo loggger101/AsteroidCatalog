@@ -1164,6 +1164,35 @@ def split_x_by_albedo(keys: pd.Series, albedo: pd.Series) -> pd.Series:
     return keys.where(~split, by_albedo)
 
 
+def x_split_albedo_range(keys: pd.Series, albedo: pd.Series,
+                         albedo_sigma: pd.Series) -> pd.Series:
+    """The class at albedo - sigma and at albedo + sigma, for a split X or Xc.
+
+    `split_x_by_albedo` reads the POINT estimate: any valid albedo picks P, M
+    or E at 0.10 and 0.30, whatever its error bar.  This says what one sigma
+    either way would pick: "M" when both ends agree, "P-M" (low end first)
+    when the interval crosses a cut, so the composition read off the point
+    could as well have been the other class's.  Empty where the split does
+    not apply or the albedo has no positive sigma.  Mainzer et al. (2011,
+    ApJ 741, 90) put 11785 (Xc) at 0.101 +/- 0.021 and 3367 (X) at 0.303 +/-
+    0.059, M and E at the point, P-M and M-E across the interval, where the
+    modelled metal fractions are P 0.02, M 0.50 and E 0.10 (General_Research
+    rc-995).  Nothing here changes which class is read; it reports how firmly.
+    """
+    p = pd.to_numeric(albedo, errors="coerce")
+    s = pd.to_numeric(albedo_sigma, errors="coerce")
+    lo, hi = X_SPLIT_BOUNDS
+
+    def cls(v):
+        return np.where(v < lo, "P", np.where(v < hi, "M", "E"))
+
+    low, high = cls(p - s), cls(p + s)
+    out = pd.Series(np.where(low == high, low, np.char.add(np.char.add(low, "-"), high)),
+                    index=keys.index, dtype=object)
+    applies = keys.isin(X_SPLIT_ROWS) & (p > 0) & (p < 1) & (s > 0)
+    return out.where(applies, None)
+
+
 def pgm_enrichment_for_type(spec_type) -> float:
     """Return the PGM enrichment multiplier for a Bus-DeMeo / Tholen type.
 
