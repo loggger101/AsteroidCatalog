@@ -87,7 +87,7 @@ build, frozen. Releases are never overwritten or rebuilt under the same tag.
 | `asteroid_catalog.parquet` | the same rows, typed: designations are strings, flag columns nullable booleans |
 | `rejected_entries.csv` | why validation dropped rows: one row per reason, with a count and examples |
 | `ssodnet_property_refs.csv` | the paper behind each SsODNet value, for the bodies whose mass or density SsODNet supplies (see CITATIONS.md) |
-| `taxonomy.json` | the tables this build read, so its `comp_*` columns can be re-derived without installing the package: `TAXONOMY_COMPOSITION`, `PGM_ENRICHMENT_BY_TYPE`, `DENSITY_LIMITS_GCM3` (which measured masses and densities it accepted), `DENSITY_EVIDENCE` (from 1.5.0), `METEORITE_ANALOGUE_GCM3` (1.6.0), `PHASE_GROUP`, `PHASE_SHARES` and `ACCESSORY_PHASES` (1.7.0), and `PHASE_DETAIL` and `DETAIL_ACCESSORIES` (1.8.0) |
+| `taxonomy.json` | the tables this build read, so its `comp_*` columns can be re-derived without installing the package: `TAXONOMY_COMPOSITION`, `PGM_ENRICHMENT_BY_TYPE`, `DENSITY_LIMITS_GCM3` (which measured masses and densities it accepted), `DENSITY_EVIDENCE` (from 1.5.0; each body names its reference from 1.14.0), `METEORITE_ANALOGUE_GCM3` (1.6.0), `PHASE_GROUP`, `PHASE_SHARES` and `ACCESSORY_PHASES` (1.7.0), and `PHASE_DETAIL` and `DETAIL_ACCESSORIES` (1.8.0) |
 | `manifest.json` | release tag, `catalog_date`, `pipeline_version`, package version and commit, row count, bodies per source, the MP3C database version and whether the MPC's designation links were used (`build_info`), and a sha256 for every asset and for the CSV inside the gzip |
 
 Download by tag, so you always get the same file:
@@ -346,7 +346,37 @@ Since 1.4.0, source by source and before precedence picks a value:
   (Yeomans et al. 2000) gives 2.67, as JPL SBDB quotes. Since 1.10.0 Vesta
   (Dawn's 7.49 × 10⁷ km³, Park et al. 2025: 522.99 km, 3.458) and Bennu
   (OSIRIS-REx's 0.061354 km³, Daly et al. 2020: 0.48934 km, 1.195) are
-  listed too (`merge.SHAPE_MODEL_VOLUMES`, provider `shape model`).
+  listed too (`merge.SHAPE_MODEL_VOLUMES`, provider `shape model`). Since
+  1.16.0 so is a radar shape: the primary of the binary 185851 (2000 DP107),
+  0.337 km³ (Naidu et al. 2015), 0.863 km, which with the catalog's mass gives
+  1.37 g/cm³ where SsODNet's 0.960 km gave 1.00.
+- **A paper's word on one body is kept beside the bulk value** (1.17.0,
+  `merge.py`'s body records). Each record is applied only while the source
+  still supplies the value it was written against; otherwise the build warns
+  and skips it. 2018 DT takes Q, its own MANOS spectrum's class, over
+  SsODNet's M, which no measured albedo supports (`spectral_type_reference`
+  names both). 41 Daphne's mass error bar is published as given, with
+  `estimated_mass_sigma_level` 3 beside it (Carry et al. 2019); every other
+  bar is read as one sigma, which for a 3-sigma bar makes the mass screen
+  stricter, never looser. For 8812, 38535 and 66167 JPL's bulk value is the
+  Lightcurve Database's lower limit. Since 1.18.0 another source's measured
+  point consistent with it is published instead (`rotation_period_relation`
+  `=`: 8812 8.046 h, 38535 55.11 h, from SsODNet); without one the bound
+  stays, marked `>` (66167). `rotation_period_reference` keeps the bound
+  either way. An empty relation means the period was not audited, not that
+  it is exact.
+- **A binary's row is the system** (1.18.0). Its mass is the mutual orbit's,
+  so its diameter is the sphere of both components' volumes: 617 Patroclus
+  128.71 km (was 106, density 2.27 → 1.27), 90 Antiope 101.55 km (97.64,
+  1.71 → 1.52) and 69230 Hermes 0.7131 km (0.80). Hermes's SsODNet mass was
+  that service's product of a density and the 0.80 km sphere, so it is set
+  aside, and the measured density, 1.81, sets the mass on the system volume.
+  Size the primary alone from the component papers in CITATIONS.md.
+- **`mass_method`** (1.18.0): how the provider reached the published mass,
+  from the ssoCard (`Bin-Genoid`, `EPHEM`, `DEFLECT`, … or `Computed`, a mass
+  derived from a density and a diameter rather than measured), for rows the
+  SsODNet reference map covers. Empty means not mapped; `mass_measured`
+  keeps its meaning.
 - **When every mass contradicts the diameter,** the quantity fewer sources
   report goes: De Sitter's lone MP3C mass, or a TNO binary's lone MP3C
   diameter, which is then re-derived.
@@ -539,6 +569,15 @@ JPL gives. An X or Xc with no albedo keeps its row, now the mixture of the
 three as the bodies with an albedo divide (X: 2.29 g/cm³, 33% metal), and
 measured masses and densities are still judged against the label's group, so
 an inferred class never refuses a measurement.
+
+The split reads the albedo's **point estimate**: 0.101 is M and 0.099 is P,
+whatever the error bar, and the three rows' metal fractions run from 0.02 (P)
+to 0.50 (M). Since 1.15.0 `comp_class_albedo_range` says what one sigma
+either way would read: `M` when both ends agree, `P-M` (low end first) when
+the interval crosses a cut, empty where the split does not apply or the
+albedo has no sigma. The class read does not change; filter on a `-` in
+this column to find the bodies whose composition rests on which side of a
+cut a point fell (General_Research rc-995).
 
 The silicate fractions, carbon outside the hydrated C-complex, and every ice
 fraction have no source; no meteorite constrains ice at all.

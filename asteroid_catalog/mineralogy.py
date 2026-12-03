@@ -95,8 +95,17 @@ accessory figures of the body, all rounded):
                          100 : 4.7 : 0.67 by number (Rubin et al. 2019, MNRAS
                          489, 594, 67P bulk from ROSINA), CO dropped as too
                          volatile to survive at asteroid distances.  By mass
+                         (molar masses, normalised over the three species)
                          that is water 0.892, carbon dioxide 0.102, ammonia
-                         0.006.
+                         0.006.  T takes the same vector as a retained-
+                         species SCENARIO (General_Research rc-973): on two
+                         large T-types Kwon et al. (2022, A&A 666, A173) see
+                         OH and no water-ice or other volatile band, and the
+                         JWST coma limits CO2/H2O < 0.7% on 238P (Kelley et
+                         al. 2023, Nature 619, 720) and < 0.2% on 358P
+                         (Hsieh et al. 2025, PSJ 6, 3) are gas-production
+                         ratios, not a body's phase fractions.  No T-type
+                         nucleus composition has been measured.
   D, Z, P accessories    Tagish Lake, the proposed D-type analogue (Hiroi et al.
                          2001, Science 293, 2234), whose accessories are
                          magnetite, sulfide and Ca-Fe-Mg carbonate.  The
@@ -112,6 +121,16 @@ accessory figures of the body, all rounded):
                          10-18; Schrader et al. (2024, GCA 380, 48, Table 2)
                          point-count one carbonate-rich sample at Ca-carbonate
                          3.20, magnetite 4.59 and Fe sulfide 1.86 VOL%.
+                         The assemblage is a meteorite-based SCENARIO for
+                         D, and carrying it to Z and P is a model
+                         assumption (General_Research rc-987): Tagish Lake
+                         specimens match D, X, C and C/Xc spectra, and the
+                         D and X matches, TL10a and TL4, differ in siderite,
+                         11.2 and 2.2 wt% (Gilmour, Herd & Beck 2019, MAPS
+                         54, 1951, Tables 1 and 4); Vernazza et al. (2013,
+                         Icarus 225, 517) find one main-belt match, 368
+                         Haidea, and put Tagish Lake-like bodies at < 0.02%
+                         of the Jupiter Trojans.
 
 WHAT HAS NO SOURCE: every split for A, R, O and T; the CI and CM silicate
 splits as numbers (above: the phases are sourced, the shares estimated); the silicate split of the
@@ -207,7 +226,9 @@ _SIL_CM  = {"phyllosilicates": 0.85, "olivine": 0.10, "pyroxene": 0.05}  # estim
 _SIL_CV  = {"olivine": 0.75, "pyroxene": 0.20, "plagioclase": 0.05}
 
 _CARBON_CC        = {"carbon": 0.70, "organics": 0.30}
-# _CARBON_PRIMITIVE is a SCENARIO, under review (General_Research rc-384): in
+# _CARBON_PRIMITIVE is a SCENARIO, kept as one until a like-for-like value
+# exists, with phase definitions and an analogue transfer that match
+# (General_Research rc-384).  Comparator: in
 # one pristine Tagish Lake chip "around 2% of the organic material is
 # thermally labile and solvent soluble" (Grady et al. 2002, MAPS 37, 713,
 # abstract), a thirtieth of the 0.60 here.  One carbonate-rich chip is not a
@@ -228,6 +249,14 @@ _ACC_OC = {"troilite": 0.055, "chromite": 0.005}
 # Fe-sulfide <5 and calcite <2 vol%, varying with petrologic subtype; one
 # vector is carried to Cg, Ch and G, and Fe-sulfide is read as troilite
 # (rc-570).  The vol% figures are comparators, not a mass replacement.
+#
+# B shares the CI vector.  Bennu's returned sample is a check on it, not a
+# replacement (General_Research rc-1073): three XRD subsamples hold 5-7.2
+# vol% combined Fe-sulfide (King et al. 2026, MAPS 61, 1077, Table 2), and
+# density-normalising their modes gives about 8.1-11.9 wt% Fe-sulfide and
+# 8.1-10.9 wt% magnetite on the XRD-phase basis, above the 5 and 7 here.
+# A Bennu-specific case would need modal representativeness and a sulfide
+# mass split; none is modelled.
 _ACC_CI = {"magnetite": 0.07, "troilite": 0.05, "carbonates": 0.03}
 _ACC_CM = {"troilite": 0.03, "magnetite": 0.02, "carbonates": 0.01}
 _ACC_TL = {"magnetite": 0.05, "troilite": 0.03, "carbonates": 0.03}   # Tagish Lake's phases; amounts unsourced (rc-343 comparators above)
@@ -254,6 +283,14 @@ PHASE_SHARES: Dict[str, Dict[str, Dict[str, float]]] = {
     # 50/40/10 is a scenario.  One mapped CK4, NWA 5798, is olivine 54%,
     # low- and high-Ca pyroxene 15% and 5%, and matrix 9%, recrystallised to
     # olivine (Martin et al. 2013, Table 2): a sample, not a class (rc-461).
+    # The CH/CK analogue is itself a scenario (General_Research rc-1019).
+    # The measured spectral links are to CM: Vernazza et al. (2016, AJ 152,
+    # 54) compare 70 Ch/Cgh asteroids with CM spectra, and Sanderson et al.
+    # (2026, J. Geol. Soc. 183, Tables 1-2) tie CM1s NWA 4765 and MIL 05137,
+    # 88 and 89 vol% phyllosilicate, to 13 Egeria and 19 Fortuna, which this
+    # catalog classes Ch.  A spectral link, a meteorite analogue and a mass
+    # split are three claims, and none here is a Cgh assay; moving Cgh to the
+    # CM split would move its density comparator (CK 2.85) with it.
     "Cgh": _row(_METAL_PLAIN,
                 {"phyllosilicates": 0.50, "olivine": 0.40, "pyroxene": 0.10},
                 _CARBON_CC, _ICE_BOUND),
@@ -263,7 +300,8 @@ PHASE_SHARES: Dict[str, Dict[str, Dict[str, float]]] = {
     "Q":   _row(_METAL_PLAIN, _SIL_OC, _CARBON_PLAIN),
     "Sk":  _row(_METAL_PLAIN, _SIL_OC, _CARBON_PLAIN),
     "Sl":  _row(_METAL_PLAIN, _SIL_OC, _CARBON_PLAIN),
-    # Sa, Sr, Sv: the leans are scenarios.  DeMeo & Carry (2015, Asteroids IV,
+    # Sa, Sr, Sv: the leans are scenarios, kept until a subtype-matched
+    # quantitative basis exists.  DeMeo & Carry (2015, Asteroids IV,
     # Table 1, p. 17) tie these labels to Gaffey's olivine-to-orthopyroxene
     # classes but give no mass shares (General_Research rc-419).
     "Sa":  _row(_METAL_PLAIN,
@@ -276,6 +314,10 @@ PHASE_SHARES: Dict[str, Dict[str, Dict[str, float]]] = {
                 {"olivine": 0.30, "orthopyroxene": 0.30, "pyroxene": 0.20,
                  "plagioclase": 0.20}, _CARBON_PLAIN),
     # ── X complex members (X and Xc are derived below) ──────────────────────
+    # M's and Xk's 70 / 20 / 10 and Xe's 90 / 10 are SCENARIOS
+    # (General_Research rc-594): "enstatite dominates" names the phase, not
+    # its share, and no modal measurement, volume-to-mass step or class scope
+    # stands behind these numbers; their uncertainty is not quantified.
     "M":   _row(_METAL_IRON, {"enstatite": 0.70, "plagioclase": 0.20,
                               "olivine": 0.10}, _CARBON_PLAIN),
     "Xk":  _row(_METAL_IRON, {"enstatite": 0.70, "plagioclase": 0.20,
@@ -298,8 +340,9 @@ PHASE_SHARES: Dict[str, Dict[str, Dict[str, float]]] = {
     # are a surface comparison, not a modal one (General_Research rc-650).
     "T":   _row(_METAL_PLAIN, {"silicates": 1.0}, _CARBON_PRIMITIVE, _ICE_COMET),
     # ── the rest ────────────────────────────────────────────────────────────
-    # A, R, O: unsourced splits, each under review with one spectral
-    # comparator, none a bulk mass split.
+    # A, R, O: SCENARIOS with no derivation, kept until a class-matched bulk
+    # mass basis exists.  Each sits beside one spectral comparator, and none
+    # of the three is a bulk mass split or a class value.
     #   A (rc-351): magnesian A-types ~70-90% olivine, ferroan ones consistent
     #     with olivine alone (Scott et al. 2015, Asteroids IV, p. 578).
     #   R (rc-348): 349 Dembowska's surface OPX:OL 45:55 +/- ~20% (Abell &
@@ -339,6 +382,18 @@ PHASE_SHARES: Dict[str, Dict[str, Dict[str, float]]] = {
 # CV3 while saying lab data cannot constrain CAI amounts, and CAIs are at
 # most a few percent of a chondrite, spinel tens of percent of a CAI
 # (rc-572).
+#
+# K's metal 0.08, magnetite 0.03 and sulfide 0.02 are one JOINT scenario
+# (General_Research rc-1008): the CV/CO analogue names the phases, and no
+# conversion from subtype modes to bulk mass is recorded.  Comparators, none
+# a class value: one Allende sample, 0.2 wt% Fe-Ni metal, 0.3 magnetite and
+# 11.1 pentlandite (Bland, Cressey & Menzies 2004, MAPS 39, 3, Table 1);
+# oxidised CV3s, 0.2-1.1 vol% metal, 0.3-6.1 magnetite and 2.9-8.1
+# sulfides (Howard et al. 2009, LPSC 40, 1235); low-type COs, 0.1-1.1 vol%
+# kamacite, ~3-9.3 magnetite and ~0.2-4.4 sulfides (Bonato 2020, Glasgow
+# thesis, Table 3.2).  Tanbakouei et al. (2021, MNRAS 507, 651, Figs. 8-9)
+# compare CV and CK spectra with 221 Eos, 661 Cloelia and 742 Edisona and
+# give no whole-body assay.
 ACCESSORY_PHASES: Dict[str, Dict[str, float]] = {
     "B": _ACC_CI, "C": _ACC_CI, "Cb": _ACC_CI, "F": _ACC_CI,
     "Cg": _ACC_CM, "Ch": _ACC_CM, "G": _ACC_CM,
@@ -568,8 +623,18 @@ _ALLOY_OCTAHEDRITE = {"kamacite": 0.89, "taenite": 0.11}     # ~9 wt% Ni: no cha
 _ALLOY_OC       = {"kamacite": 0.55, "taenite": 0.38, "tetrataenite": 0.07}
 _ALLOY_IRON     = {"kamacite": 0.88, "taenite": 0.11, "cohenite": 0.01}
 
+# _SULFIDE_CI's 0.30 pentlandite is the shared fallback for B, C, Cb and F.
+# Returned grains put Bennu's lower (General_Research rc-1094): one Bennu
+# aggregate shows ~0.3% pentlandite against 15.6% Fe,Ni-sulfide by SEM-EDS
+# count (Lauretta et al. 2024, MAPS 59, 2453), ten aggregates carry it in
+# trace amounts, at 30.9-35.4 wt% Ni against < 1.48 in pyrrhotite (Righter
+# 2026, MAPS 61, 1905), and in CI-like Ryugu pyrrhotite predominates, with
+# pentlandite inclusions in about a third of its grains (Harrison et al.
+# 2025, MAPS 60, 506).  Counts of occurrence, not a modal mass split; a
+# Bennu-specific lower-pentlandite case is not modelled.
 _SULFIDE_CI = {"pyrrhotite": 0.70, "pentlandite": 0.30}      # estimate: no source gives a ratio
-# _SULFIDE_CM is an assumption.  Comparator (General_Research rc-380): unheated
+# _SULFIDE_CM is kept as an explicit assumption until like-for-like mass-mode
+# evidence supports a change.  Comparator (General_Research rc-380): unheated
 # ALH 83100, a CM2.1, has pyrrhotite 0.9 and pentlandite 1.2 vol% (Lindgren et
 # al. 2020, GCA 289, 69, Table 2, p. 74), 43 / 57 by volume -- one highly
 # altered meteorite, by volume, so not a class mass split.
@@ -579,8 +644,22 @@ _SULFIDE_CM = {"pyrrhotite": 0.65, "pentlandite": 0.35}      # also Tagish Lake
 # subgroups (Howard et al. 2009, LPSC 40, 1235): no pyrrhotite-to-
 # pentlandite ratio (General_Research rc-460).
 _SULFIDE_NI = {"pentlandite": 0.50, "pyrrhotite": 0.50}      # CK, oxidised CV
+# _SULFIDE_EH is a SCENARIO: with Xe's 0.08 sulfide it puts troilite 5,
+# niningerite 2, oldhamite 0.7 and daubreelite 0.3 wt% in the body.  The
+# EH3/4 ranges Lodders compiles (1996, Proc. NIPR Symp. Antarct. Meteorites
+# 9, 127, Table 1, p. 128, after Keil 1968 and others) are troilite 5.8-13,
+# niningerite 0.2-11.2, oldhamite < 0.1-2 and daubreelite 0-0.2 wt%: troilite
+# sits below its range and daubreelite above.  Ranges, not a mean, so no
+# replacement vector (General_Research rc-537).
 _SULFIDE_EH = {"troilite": 0.625, "niningerite": 0.25, "oldhamite": 0.0875,
                "daubreelite": 0.0375}
+# _SULFIDE_AUBRITE is a SCENARIO, by analogy, with no alabandite.  Sixteen
+# aubrites' modal sulfides (Wilbur et al. 2022, MAPS 57, 1387, Table 2, vol%,
+# +/- 2.3-7.2) total 0.1 to 61 vol% and include alabandite beside troilite,
+# daubreelite and oldhamite: Bishopville A troilite 0.6 and oldhamite 1.9;
+# Norton County 983 troilite 3.7, alabandite 5.6, daubreelite 0.5 and
+# oldhamite 51.  Single-sample volume modes do not set a class mass split
+# (General_Research rc-420).
 _SULFIDE_AUBRITE = {"troilite": 0.60, "oldhamite": 0.30, "daubreelite": 0.10}
 
 # A SCENARIO vector: one LL-derived split carried to every S-complex subtype
@@ -617,6 +696,11 @@ PHASE_DETAIL: Dict[str, Dict[str, Dict[str, float]]] = {
     # ── X complex members (X and Xc are derived below) ──────────────────────
     "M":   _detail(_ALLOY_IRON),
     "Xk":  _detail(_ALLOY_IRON),
+    # Xe's metal is kamacite alone, the generic default.  An EH3 two- or
+    # three-phase option is not modelled (General_Research rc-1046, rc-1047):
+    # ten EH3s average kamacite 9.3, perryite 0.8 and schreibersite 0.6 vol%
+    # (Weisberg et al. 1995, LPSC XXVI, 1481, Table 1); neither perryite nor a
+    # matched phase grade is in the consumer's vocabulary yet.
     "Xe":  _detail(_ALLOY_KAMACITE, _SULFIDE_EH),
     "E":   _detail(_ALLOY_KAMACITE, _SULFIDE_AUBRITE),
     "P":   _detail(_ALLOY_OCTAHEDRITE, _SULFIDE_CM),

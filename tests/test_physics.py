@@ -202,10 +202,20 @@ def test_shape_model_diameters_are_volume_equivalent():
     give the density JPL SBDB quotes, within JPL's sigma.  (Not JPL's
     diameter: Bennu's 0.48444 km is twice an average radius.)"""
     from asteroid_catalog import merge
-    mass_kg = {"433": 6.687e15, "4": 2.59028e20, "101955": 7.3304e10}
-    jpl_rho = {"433": (2.67, 0.03), "4": (3.460, 0.005), "101955": (1.194, 0.003)}
-    assert set(merge.SHAPE_MODEL_VOLUMES) == set(jpl_rho)
+    # 185851 has no JPL density: its second route is Naidu et al. 2015's own
+    # primary mass and density (1.381 +/- 0.244).
+    # The binaries (1.18.0): Patroclus's route is Grundy et al. 2018's system
+    # mass against Mueller et al. 2010's 1.08 +/- 0.33; Antiope's, Bartczak et
+    # al. 2014's own mass against their 1.67 +/- 0.23.  Hermes's route is its
+    # size, not a density: test_hermes_components_make_its_system_size.
+    mass_kg = {"433": 6.687e15, "4": 2.59028e20, "101955": 7.3304e10,
+               "185851": 4.656e11, "617": 1.410e18, "90": 9.14e17}
+    jpl_rho = {"433": (2.67, 0.03), "4": (3.460, 0.005), "101955": (1.194, 0.003),
+               "185851": (1.381, 0.244), "617": (1.08, 0.33), "90": (1.67, 0.23)}
+    assert set(merge.SHAPE_MODEL_VOLUMES) == set(jpl_rho) | {"69230"}
     for des, entry in merge.SHAPE_MODEL_VOLUMES.items():
+        if des == "69230":
+            continue
         d = merge._volume_equivalent_km(entry["volume_km3"])
         rho = bulk_density_gcm3(mass_kg[des], d)
         want, sigma = jpl_rho[des]
@@ -228,6 +238,93 @@ def test_vesta_and_bennu_take_their_mission_volumes():
     assert out.loc["101955", "diameter_km"] == pytest.approx(0.48934, abs=1e-5)
     assert out.loc["101955", "density_gcm3"] == pytest.approx(1.195, abs=0.002)
     assert (out["diameter_provider"] == "shape model").all()
+
+
+def test_2000_dp107_takes_its_primarys_radar_volume():
+    """General_Research rc-894: SsODNet's 0.960 km beside the primary's mass
+    gave 1.00 g/cm3; Naidu et al. 2015's radar volume, 0.337 km3, gives
+    0.863 km and 1.37, against their own 1.381 +/- 0.244.  Without the entry
+    the 1.00 comes back."""
+    from asteroid_catalog import merge
+    jpl = {"designation": ["185851"], "semi_major_axis_au": [1.37],
+           "absolute_magnitude_h": [18.03], "spectral_type": ["C"]}
+    ssod = {"designation": ["185851"], "diameter_km": [0.960],
+            "diameter_sigma_km": [0.043],
+            "estimated_mass_kg": [4.62258793159e11],
+            "estimated_mass_sigma_kg": [4.7176508551e10]}
+    row = _build(jpl, ssod).loc["185851"]
+    assert row["diameter_km"] == pytest.approx(0.863, abs=0.001)
+    assert row["diameter_sigma_km"] == pytest.approx(0.863 * 0.05, abs=0.001)
+    assert row["diameter_provider"] == "shape model"
+    assert row["density_gcm3"] == pytest.approx(4.62258793159e11 / 0.337e12, abs=1e-6)
+    assert row["estimated_mass_kg"] == 4.62258793159e11, "the mass is untouched"
+    del merge.SHAPE_MODEL_VOLUMES["185851"]
+    try:
+        old = _build(jpl, ssod).loc["185851"]
+    finally:
+        merge.SHAPE_MODEL_VOLUMES["185851"] = {
+            "volume_km3": 0.337, "volume_sigma_km3": 0.337 * 0.15,
+            "source": "Naidu et al. 2015, AJ 150, 54 (radar; the primary)"}
+    assert old["diameter_km"] == 0.960
+    assert old["density_gcm3"] == pytest.approx(0.998, abs=0.001)
+
+
+def test_hermes_components_make_its_system_size():
+    """Hermes's second route is a size: two 566 m spheres have Marchis et al.
+    2012's 0.8 km system AREA-equivalent diameter, and the table's volume is
+    those two spheres."""
+    from asteroid_catalog import merge
+    assert (2 * 0.566 ** 2) ** 0.5 == pytest.approx(0.8, abs=0.001)
+    v = merge.SHAPE_MODEL_VOLUMES["69230"]["volume_km3"]
+    assert v == pytest.approx(2 * np.pi / 6 * 0.566 ** 3, rel=1e-4)
+
+
+_PATROCLUS_JPL = {"designation": ["617"], "semi_major_axis_au": [5.21],
+                  "absolute_magnitude_h": [8.19], "spectral_type": ["P"]}
+_PATROCLUS_SSOD = {"designation": ["617"], "diameter_km": [106.0],
+                   "diameter_sigma_km": [11.0],
+                   "estimated_mass_kg": [1.4184072101597706e18],
+                   "estimated_mass_sigma_kg": [2.04e16]}
+
+
+def test_a_binary_row_is_the_system():
+    """General_Research rc-895 (owner's decision): Patroclus's system mass
+    over Patroclus alone gave 2.27 g/cm3; over both components, 1.27."""
+    row = _build(_PATROCLUS_JPL, _PATROCLUS_SSOD).loc["617"]
+    assert row["diameter_km"] == pytest.approx(128.709, abs=0.001)
+    assert row["diameter_provider"] == "shape model"
+    assert row["density_gcm3"] == pytest.approx(1.2705, abs=0.0005)
+    assert row["estimated_mass_kg"] == 1.4184072101597706e18
+    assert row["mass_measured"]
+
+
+_HERMES_JPL = {"designation": ["69230"], "semi_major_axis_au": [1.65],
+               "absolute_magnitude_h": [17.68], "spectral_type": ["S"]}
+_HERMES_SSOD = {"designation": ["69230"], "diameter_km": [0.8],
+                "diameter_sigma_km": [0.037], "estimated_mass_kg": [4.852294573224555e11],
+                "density_gcm3": [1.81]}
+
+
+def test_hermes_mass_follows_its_measured_density():
+    """rc-904: SsODNet's Hermes mass is its density times the 0.80 km sphere,
+    a product, not a measurement.  It is set aside, and the measured density
+    sets the mass on the two components' volume."""
+    row = _build(_HERMES_JPL, _HERMES_SSOD).loc["69230"]
+    assert row["diameter_km"] == pytest.approx(0.7131, abs=0.0001)
+    assert row["density_gcm3"] == pytest.approx(1.81)
+    assert row["density_measured"] and not row["mass_measured"]
+    assert row["estimated_mass_kg"] == pytest.approx(3.437e11, rel=1e-3)
+
+
+def test_without_set_aside_hermes_computed_mass_breaks_its_density(monkeypatch):
+    """The planted defect: keep the computed mass on the new volume and the
+    density jumps to ~2.56, the 0.80 km sphere's mass in a smaller body."""
+    from asteroid_catalog import merge
+    entry = dict(merge.SHAPE_MODEL_VOLUMES["69230"])
+    entry.pop("derived_mass_from")
+    monkeypatch.setitem(merge.SHAPE_MODEL_VOLUMES, "69230", entry)
+    row = _build(_HERMES_JPL, _HERMES_SSOD).loc["69230"]
+    assert row["density_gcm3"] == pytest.approx(2.556, abs=0.005)
 
 
 def test_a_mass_without_a_determination_is_refused():
@@ -326,6 +423,29 @@ def test_an_x_type_takes_its_composition_from_its_albedo():
     assert out.loc[list(want), "spectral_type"].tolist() == labels
     for d, cls in want.items():
         assert out.loc[d, "density_gcm3"] == ac.TAXONOMY_COMPOSITION[cls]["density_est_gcm3"]
+
+
+def test_an_x_types_albedo_interval_says_when_it_crosses_a_cut():
+    """1.15.0 (General_Research rc-995): the class is read off the point
+    albedo; `comp_class_albedo_range` says what one sigma either way would
+    read.  Mainzer et al. 2011's 11785 (Xc, 0.101 +/- 0.021) and 3367 (X,
+    0.303 +/- 0.059) cross upward and downward; 87 and 44 stay put; no sigma,
+    no albedo, or a class the split does not touch leaves it empty."""
+    jpl = {"designation": ["11785", "3367", "87", "44", "16", "100", "21"],
+           "semi_major_axis_au": [2.6, 2.6, 3.49, 2.42, 2.92, 2.6, 2.43],
+           "diameter_km": [10.0, 10.0, 270.0, 70.0, 220.0, 20.0, 98.0],
+           "albedo": [0.101, 0.303, 0.046, 0.48, 0.12, np.nan, 0.05],
+           "albedo_sigma": [0.021, 0.059, 0.004, 0.05, np.nan, np.nan, 0.01],
+           "spectral_type": ["Xc", "X", "X", "X", "X", "X", "Xk"]}
+    out = _build(jpl)
+    assert out.loc["11785", "comp_class"] == "M"
+    assert out.loc["11785", "comp_class_albedo_range"] == "P-M"
+    assert out.loc["3367", "comp_class"] == "E"
+    assert out.loc["3367", "comp_class_albedo_range"] == "M-E"
+    assert out.loc["87", "comp_class_albedo_range"] == "P"
+    assert out.loc["44", "comp_class_albedo_range"] == "E"
+    for d in ("16", "100", "21"):
+        assert pd.isna(out.loc[d, "comp_class_albedo_range"]), d
 
 
 def test_an_x_types_measurement_is_judged_by_its_label_not_its_albedo():
@@ -562,3 +682,79 @@ def test_size_and_class_read_no_classification_the_same_way(blank):
     assert row["spectral_type"] == "S" and row["spectral_type_source"] == "tholen"
     assert row["diameter_source"] == "derived_h_taxonomy_albedo"
     assert row["albedo_assumed_for_diameter"] == ac.ALBEDO_BY_SPECTRAL_TYPE["S"]
+
+
+# ---------------------------------------------------------------------------
+# body records (1.17.0): a paper's word on one body, applied only while the
+# source still supplies the value it was written against
+# ---------------------------------------------------------------------------
+_DT = {"designation": ["2018 DT"], "semi_major_axis_au": [1.3],
+       "absolute_magnitude_h": [27.1]}
+
+
+def test_2018_dt_takes_the_class_of_its_own_spectrum():
+    """General_Research rc-878: SsODNet's M (Mahlke et al. 2022), with no
+    albedo behind it, against MANOS's Q.  The Q row is read, and the
+    reference names both."""
+    row = _build(_DT, {"designation": ["2018 DT"], "spectral_type": ["M"]}).loc["2018 DT"]
+    assert row["spectral_type"] == "Q"
+    assert row["comp_class"] == "Q"
+    assert row["density_gcm3"] == ac.TAXONOMY_COMPOSITION["Q"]["density_est_gcm3"]
+    assert "Devogele" in row["spectral_type_reference"]
+    assert "Mahlke" in row["spectral_type_reference"]
+
+
+def test_a_body_record_whose_input_moved_is_not_applied(monkeypatch, capsys):
+    from asteroid_catalog import merge
+    row = _merge(_DT, {"designation": ["2018 DT"], "spectral_type": ["C"]}).loc["2018 DT"]
+    assert row["spectral_type"] == "C"
+    assert pd.isna(row["spectral_type_reference"])
+    assert "2018 DT spectral_type 'C'" in capsys.readouterr().out, "warned, quiet or not"
+    monkeypatch.delitem(merge.SPECTRAL_TYPE_OBSERVATIONS, "2018 DT")
+    row = _build(_DT, {"designation": ["2018 DT"], "spectral_type": ["M"]}).loc["2018 DT"]
+    assert row["comp_class"] == "M", "the planted defect: no record, M comes back"
+
+
+def test_daphnes_mass_sigma_is_marked_three_sigma():
+    """rc-1023: Carry et al. 2019 Table 3 states 3 sigma; the bar is kept as
+    the source gave it and its level is published beside it."""
+    jpl = {"designation": ["41"], "semi_major_axis_au": [2.76], "diameter_km": [187.6],
+           "spectral_type": ["Ch"]}
+    ssod = {"designation": ["41"], "estimated_mass_kg": [6.10e18],
+            "estimated_mass_sigma_kg": [8.9e17]}
+    row = _merge(jpl, ssod).loc["41"]
+    assert row["estimated_mass_sigma_level"] == 3
+    assert row["estimated_mass_sigma_kg"] == 8.9e17, "the bar itself is not rescaled"
+    moved = dict(ssod, estimated_mass_kg=[6.5e18])
+    assert pd.isna(_merge(jpl, moved).loc["41", "estimated_mass_sigma_level"])
+
+
+def test_a_lower_limit_period_says_so():
+    """rc-1014: 8812 Kravtsov's 1.9 h is LCDB's lower limit, '>1.90'."""
+    jpl = {"designation": ["8812", "8813"], "semi_major_axis_au": [2.6, 2.6],
+           "diameter_km": [10.7, 10.0], "rotation_period_h": [1.9, 1.9]}
+    out = _merge(jpl)
+    assert out.loc["8812", "rotation_period_relation"] == ">"
+    assert "lower-limit" in out.loc["8812", "rotation_period_reference"]
+    assert out.loc["8812", "rotation_period_h"] == 1.9, "the value stays"
+    assert pd.isna(out.loc["8813", "rotation_period_relation"]), "not audited"
+    jpl["rotation_period_h"] = [2.4, 1.9]
+    assert pd.isna(_merge(jpl).loc["8812", "rotation_period_relation"]), "input moved"
+
+
+def test_a_measured_period_outranks_a_known_lower_limit():
+    """rc-1014 (owner's decision): 8812's JPL 1.9 h is a lower limit, and
+    SsODNet's 8.046 h is a point consistent with it, so the point is
+    published, marked "=", with the bound in the reference.  A point that
+    contradicts the bound is not taken, and the bound stays, marked ">"."""
+    jpl = {"designation": ["8812"], "semi_major_axis_au": [2.6],
+           "diameter_km": [10.7], "rotation_period_h": [1.9]}
+    row = _merge(jpl, {"designation": ["8812"], "rotation_period_h": [8.046]}).loc["8812"]
+    assert row["rotation_period_h"] == 8.046
+    assert row["rotation_period_provider"] == "SsODNet"
+    assert row["rotation_period_relation"] == "="
+    assert ">1.9 h" in row["rotation_period_reference"]
+    row = _merge(jpl, {"designation": ["8812"], "rotation_period_h": [1.5]}).loc["8812"]
+    assert row["rotation_period_h"] == 1.9
+    assert row["rotation_period_relation"] == ">"
+    assert "_rotation_bound_set_aside" not in _merge(jpl).columns

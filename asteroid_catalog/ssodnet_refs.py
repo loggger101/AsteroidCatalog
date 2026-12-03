@@ -12,7 +12,8 @@ some 36 GB and over a million requests, so the map is scoped on purpose:
               what this catalog's consumers price, and a mass measurement is
               rare enough that its paper matters.  For each such body every
               imported property is mapped: diameter, albedo, mass, density,
-              taxonomy and H.
+              taxonomy, H and, since 0.17.0, the rotation period
+              (General_Research rc-871).
   NOT MAPPED  every other SsODNet value (~150,000 diameters and albedos,
               ~170,000 taxonomies, ~1.56 M H).  Their reference is one request
               away: the ssoCard of the row's `ssodnet_id`.
@@ -22,6 +23,34 @@ property, and a release ships it beside the catalog.  It changes no value.
 Each row says what the card says the value is beside what the build imported,
 because the card is served live and the bulk table is a snapshot: a row whose
 values disagree names a reference for the CARD's value, which is flagged.
+
+WHAT `status` = "resolved" MEANS, AND WHAT IT DOES NOT (General_Research
+rc-1002): the card's value equals the value the build imported FROM SsODNet,
+and the card names a reference for it.  It says nothing about whether the
+catalog published that value; another source may have won the merge.
+`catalog_selected` says that: True where the row's `<stem>_provider` is
+SsODNet, False where another source's value was published, and empty where
+the catalog has no provider column for the property (density, taxonomy) or
+was not given to the map.
+
+Since 0.17.0 each row also carries the card's own account of how the value
+was reached (rc-1002):
+  `method`         the card's method labels for the property ("Computed",
+                   "ADAM", ...); for a spin, its technique ("LC", "KOALA").
+  `selection`      the card's link to the DataCloud entries it selected, so a
+                   value SsODNet combined from several estimates can be traced
+                   to each one.
+  `computed_from`  for a value the card labels Computed, the same card's
+                   references for the properties it is computed from: an
+                   albedo from the diameter and H (Berthier et al. 2023,
+                   section 4.2.6), a density from the mass and diameter, a
+                   mass from the density and diameter.
+
+A SPIN is matched, not assumed (rc-871).  The bulk table's spins are a ranked
+list and the import keeps the first period it holds (ssodnet._first_period);
+the card's `spins` list is matched to the imported period, and only when no
+solution matches does the row fall back to the card's first, flagged as a
+differing value, as any other property's would be.
 """
 
 import math
@@ -41,12 +70,16 @@ REFS_FILENAME = "ssodnet_property_refs.csv"
 BATCH = 40            # ~1 MB of cards per request
 PAUSE_S = 1.0         # between requests: a courtesy to a public service
 
+# The four columns after `status` are new in 0.17.0; appended, so a reader
+# that indexed the earlier twelve by position still finds them.
 REFS_COLUMNS = ["designation", "ssodnet_id", "property", "imported_value",
                 "card_value", "values_agree", "shortbib", "bibcode", "doi",
-                "ssocard_version", "ssocard_datetime", "status"]
+                "ssocard_version", "ssocard_datetime", "status",
+                "method", "selection", "computed_from", "catalog_selected"]
 
 # catalog column -> (path into card["parameters"]["physical"], value key, scale)
 # The bibref sits on the property; for H it sits on `absolute_magnitude`.
+# `spins` is a list of solutions, each with its own bibref: see _spin_node.
 _PROPERTIES = {
     "diameter_km":          ("diameter", "value", 1.0),
     "albedo":               ("albedo", "value", 1.0),
@@ -54,7 +87,27 @@ _PROPERTIES = {
     "density_gcm3":         ("density", "value", 1e-3),    # card: kg/m^3
     "spectral_type":        ("taxonomy", "class", None),
     "absolute_magnitude_h": ("absolute_magnitude", "H", 1.0),
+    "rotation_period_h":    ("spins", "period", 1.0),      # hours on both sides
 }
+
+# What a Computed card value is computed from, as card properties.
+_COMPUTED_FROM = {
+    "albedo":   ("diameter", "absolute_magnitude"),
+    "density":  ("mass", "diameter"),
+    "mass":     ("density", "diameter"),
+    "diameter": ("albedo", "absolute_magnitude"),
+}
+
+# The catalog column naming who supplied each property's published value.
+# Density and taxonomy have none, so their `catalog_selected` stays empty.
+_PROVIDER_COLUMN = {
+    "diameter_km":          "diameter_provider",
+    "albedo":               "albedo_provider",
+    "estimated_mass_kg":    "mass_provider",
+    "absolute_magnitude_h": "h_provider",
+    "rotation_period_h":    "rotation_period_provider",
+}
+SSODNET_PROVIDER = "SsODNet"       # the merge's name for this source
 
 
 def bodies_to_map(ssodnet: pd.DataFrame) -> pd.DataFrame:
@@ -103,6 +156,47 @@ def _agree(imported, card) -> Optional[bool]:
     return math.isclose(a, b, rel_tol=1e-6, abs_tol=0.0)
 
 
+def _period(solution) -> Optional[float]:
+    period = (solution or {}).get("period")
+    value = period.get("value") if isinstance(period, dict) else period
+    return None if value is None else float(value)
+
+
+def _spin_node(spins, imported) -> dict:
+    """The card's spin solution behind the imported period.
+
+    The one whose period agrees with the imported value; failing that the
+    card's first, so the row reports the card's leading value as differing
+    rather than inventing a match.  An empty dict when the card has none.
+    """
+    solutions = [s for s in (spins or []) if isinstance(s, dict)]
+    for s in solutions:
+        if _agree(imported, _period(s)):
+            return s
+    return solutions[0] if solutions else {}
+
+
+def _methods(node: dict, prop: str) -> str:
+    if prop == "spins":
+        return str(node.get("technique") or "")
+    labels = []
+    for m in node.get("method") or []:
+        if isinstance(m, dict) and m.get("label"):
+            labels.append(str(m["label"]))
+    return ";".join(labels)
+
+
+def _computed_from(phys: dict, prop: str, method: str) -> str:
+    """'diameter: A;B | absolute_magnitude: C' for a Computed value, else ''."""
+    if "Computed" not in method.split(";") or prop not in _COMPUTED_FROM:
+        return ""
+    parts = []
+    for dep in _COMPUTED_FROM[prop]:
+        refs = (phys.get(dep) or {}).get("bibref") or []
+        parts.append(f"{dep}: {_bib(refs, 'shortbib') or 'no bibref in card'}")
+    return " | ".join(parts)
+
+
 def property_rows(row: pd.Series, card: Optional[dict]) -> List[dict]:
     """The map's rows for one body: one per property it imported."""
     out = []
@@ -117,21 +211,30 @@ def property_rows(row: pd.Series, card: Optional[dict]) -> List[dict]:
                  "imported_value": imported, "card_value": None,
                  "values_agree": None, "shortbib": "", "bibcode": "", "doi": "",
                  "ssocard_version": meta.get("version"),
-                 "ssocard_datetime": meta.get("datetime")}
+                 "ssocard_datetime": meta.get("datetime"),
+                 "method": "", "selection": "", "computed_from": "",
+                 "catalog_selected": None}
         if card is None:
             entry["status"] = "card unavailable"
             out.append(entry)
             continue
-        node = phys.get(prop) or {}
-        value = node.get(key)
+        if prop == "spins":
+            node = _spin_node(phys.get(prop), imported)
+            value = _period(node)
+        else:
+            node = phys.get(prop) or {}
+            value = node.get(key)
         if isinstance(value, dict):          # H: {"value": ..., "error": ...}
             value = value.get("value")
         if value is not None and scale is not None:
             value = float(value) * scale
         refs = node.get("bibref") or []
+        method = _methods(node, prop)
         entry.update(card_value=value, values_agree=_agree(imported, value),
                      shortbib=_bib(refs, "shortbib"), bibcode=_bib(refs, "bibcode"),
-                     doi=_bib(refs, "doi"))
+                     doi=_bib(refs, "doi"), method=method,
+                     selection=str((node.get("links") or {}).get("selection") or ""),
+                     computed_from=_computed_from(phys, prop, method))
         if not refs:
             entry["status"] = "no bibref in card"
         elif value is None:
@@ -144,8 +247,61 @@ def property_rows(row: pd.Series, card: Optional[dict]) -> List[dict]:
     return out
 
 
-def property_refs(ssodnet: pd.DataFrame, config: CatalogConfig) -> pd.DataFrame:
-    """The companion map for one build's SsODNet frame."""
+def mark_selected(df: pd.DataFrame, catalog: Optional[pd.DataFrame]) -> pd.DataFrame:
+    """Fill `catalog_selected`: did the published row take SsODNet's value?
+
+    Read from the catalog's `<stem>_provider` columns by designation.  Empty
+    for a property with no provider column, and for a body the catalog does
+    not hold (validation dropped it), since then nothing was published.
+    """
+    sel = pd.Series(pd.NA, index=df.index, dtype="boolean")
+    if catalog is None or df.empty or "designation" not in catalog.columns:
+        df["catalog_selected"] = sel
+        return df
+    unique = catalog.drop_duplicates("designation")
+    by_des = unique.set_index(unique["designation"].astype(str))
+    des = df["designation"].astype(str)
+    for prop, col in _PROVIDER_COLUMN.items():
+        if col not in by_des.columns:
+            continue
+        rows = (df["property"] == prop) & des.isin(by_des.index)
+        provider = by_des[col].reindex(des[rows]).astype("string")
+        sel.loc[rows] = (provider == SSODNET_PROVIDER).fillna(False).to_numpy()
+    df["catalog_selected"] = sel
+    return df
+
+
+def mass_method(catalog: pd.DataFrame, refs: Optional[pd.DataFrame]) -> pd.Series:
+    """`mass_method` (1.18.0): how the provider reached the published mass.
+
+    The ssoCard's method label for the mass ("Bin-Genoid", "EPHEM",
+    "DEFLECT", ... or "Computed", a mass SsODNet derived from a density and a
+    diameter rather than measured), for the rows the map covers whose
+    published mass is SsODNet's and whose card agrees with it.  Empty
+    elsewhere: not "unknown method", only "not mapped".  `mass_measured`
+    keeps its meaning (the owner's decision on General_Research rc-904);
+    this column is what lets a reader tell a computed mass from a measured
+    one.
+    """
+    out = pd.Series(pd.NA, index=catalog.index, dtype="string")
+    if refs is None or refs.empty or "designation" not in catalog.columns:
+        return out
+    m = refs[(refs["property"] == "estimated_mass_kg")
+             & refs["catalog_selected"].fillna(False).astype(bool)
+             & refs["values_agree"].fillna(False).astype(bool)
+             & refs["method"].fillna("").astype(str).ne("")]
+    by_des = dict(zip(m["designation"].astype(str), m["method"].astype(str)))
+    mapped = catalog["designation"].astype(str).map(by_des)
+    return out.where(mapped.isna(), mapped.astype("string"))
+
+
+def property_refs(ssodnet: pd.DataFrame, config: CatalogConfig,
+                  catalog: Optional[pd.DataFrame] = None) -> pd.DataFrame:
+    """The companion map for one build's SsODNet frame.
+
+    `catalog`, the published rows, fills `catalog_selected`; without it that
+    column is empty.
+    """
     rows = bodies_to_map(ssodnet)
     if rows.empty:
         return pd.DataFrame(columns=REFS_COLUMNS)
@@ -168,7 +324,7 @@ def property_refs(ssodnet: pd.DataFrame, config: CatalogConfig) -> pd.DataFrame:
     for _, row in rows.iterrows():
         card = cards.get(str(row["ssodnet_id"])) or by_number.get(str(row["designation"]))
         out.extend(property_rows(row, card))
-    df = pd.DataFrame(out, columns=REFS_COLUMNS)
+    df = mark_selected(pd.DataFrame(out, columns=REFS_COLUMNS), catalog)
     vc = df["status"].value_counts()
     say(f"     OK  {len(df):,} property rows; "
         + ", ".join(f"{k}: {int(v):,}" for k, v in vc.items()))
