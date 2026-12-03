@@ -45,6 +45,16 @@ property (diameter, albedo, mass, density, taxonomy, H) with the reference's
 shortbib, bibcode and DOI, the card's value beside the imported one, and a
 status (`resolved`, `no bibref in card`, `card unavailable`, or a flag where
 the live card's value differs from the snapshot). A release ships the file.
+`resolved` means the card agrees with what SsODNet supplied and names a
+reference; it does not mean the catalog published SsODNet's value. Since
+0.17.0 `catalog_selected` says whether it did (False where JPL's or another
+source's value won the merge, empty for density and taxonomy, which have no
+provider column), and each row adds the card's `method` (e.g. `Computed`), its
+`selection` link to the DataCloud entries behind a combined value, and, for a
+Computed value, `computed_from`: the same card's references for the diameter
+and H behind an albedo, or the mass and diameter behind a density
+(General_Research rc-1002). The rotation period is mapped too, to the card's
+spin solution whose period matches the imported one (rc-871).
 Every other SsODNet value (about 150,000 diameters and albedos and 1.56 M H)
 is not mapped, because that would be some 36 GB of cards per build: its
 reference is in the ssoCard of the row's `ssodnet_id`,
@@ -173,6 +183,19 @@ computed, in "Uncertainty Parameter U and Orbit Quality Codes"
 which also cautions against reading U as a prediction of a near-Earth object's
 future positional uncertainty. The JPL field table above remains the reference
 for the column itself.
+
+**The paper behind a JPL physical value.** The bulk query returns values with
+no per-field reference, so a row whose diameter, albedo, rotation period or
+density came from JPL (`<stem>_provider` = `JPL SBDB`) is cited this way, one
+body at a time: `https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=<designation>&phys-par=1`
+returns `phys_par`, one entry per field with `value`, `sigma`, `ref` and
+`notes`. Check that `value` still equals the catalog's: the record is live and
+the catalog is a snapshot, so a differing value cites a different measurement.
+The catalog does not run this lookup per build (General_Research rc-1003). Read
+2026-12-03 for 2 Pallas: albedo 0.155, `ref` Vernazza et al. (2021), A&A 654,
+A56, whose Table 1 gives 0.155 computed from diameter and H; that is the paper
+for the catalog's Pallas albedo. Other examples from the same read are in
+section 3, "Measured bodies".
 
 ### MP3C (Observatoire de la Côte d'Azur)
 

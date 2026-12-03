@@ -26,6 +26,7 @@ from .mineralogy import phases_detailed_json, phases_json
 from .taxonomy import (
     TAXONOMY_COMPOSITION, _BLANK_CLASSES, _bus_demeo_case, _by_distinct,
     composition_key, pgm_enrichment_for_type, split_x_by_albedo,
+    x_split_albedo_range,
 )
 
 # The TAXONOMY_COMPOSITION fields copied into every row as `comp_<field>`.
@@ -286,6 +287,17 @@ def _add_composition(df: pd.DataFrame) -> pd.Series:
     n_split = int(comp_key.ne(_row_keys(df)).sum())
     if n_split:
         say(f"       X-complex by albedo: {n_split:,} X/Xc bodies take P, M or E")
+    # 1.15.0: how firmly.  The class at albedo -/+ 1 sigma, "P-M" where the
+    # interval crosses a cut (General_Research rc-995); the class read is
+    # unchanged.  Empty for every row the split does not touch.
+    sigma = df["albedo_sigma"] if "albedo_sigma" in df.columns else pd.Series(
+        np.nan, index=df.index)
+    df["comp_class_albedo_range"] = x_split_albedo_range(
+        _row_keys(df), numeric(df, "albedo"), sigma)
+    n_cross = int(df["comp_class_albedo_range"].str.contains("-", na=False).sum())
+    if n_split:
+        say(f"       ... of which {n_cross:,} have an albedo interval that crosses "
+            f"a P/M/E cut (`comp_class_albedo_range`)")
     codes, uniques = pd.factorize(comp_key, use_na_sentinel=False)
     entries = [TAXONOMY_COMPOSITION[u] for u in uniques]
     for field in _COMP_FIELDS:

@@ -193,7 +193,7 @@ def build_catalog(config: CatalogConfig = CONFIG) -> pd.DataFrame:
     refs = None
     ssodnet = sources.get("SsODNet")
     if config.use_ssodnet_property_refs and ssodnet is not None and not ssodnet.empty:
-        refs = property_refs(ssodnet, config)
+        refs = property_refs(ssodnet, config, catalog)
         refs.to_csv(os.path.join(config.output_dir, REFS_FILENAME), index=False,
                     lineterminator=_CSV_LINE_END)
     info_path = os.path.join(config.output_dir, BUILD_INFO_FILENAME)

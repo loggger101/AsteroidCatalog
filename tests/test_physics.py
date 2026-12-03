@@ -328,6 +328,29 @@ def test_an_x_type_takes_its_composition_from_its_albedo():
         assert out.loc[d, "density_gcm3"] == ac.TAXONOMY_COMPOSITION[cls]["density_est_gcm3"]
 
 
+def test_an_x_types_albedo_interval_says_when_it_crosses_a_cut():
+    """1.15.0 (General_Research rc-995): the class is read off the point
+    albedo; `comp_class_albedo_range` says what one sigma either way would
+    read.  Mainzer et al. 2011's 11785 (Xc, 0.101 +/- 0.021) and 3367 (X,
+    0.303 +/- 0.059) cross upward and downward; 87 and 44 stay put; no sigma,
+    no albedo, or a class the split does not touch leaves it empty."""
+    jpl = {"designation": ["11785", "3367", "87", "44", "16", "100", "21"],
+           "semi_major_axis_au": [2.6, 2.6, 3.49, 2.42, 2.92, 2.6, 2.43],
+           "diameter_km": [10.0, 10.0, 270.0, 70.0, 220.0, 20.0, 98.0],
+           "albedo": [0.101, 0.303, 0.046, 0.48, 0.12, np.nan, 0.05],
+           "albedo_sigma": [0.021, 0.059, 0.004, 0.05, np.nan, np.nan, 0.01],
+           "spectral_type": ["Xc", "X", "X", "X", "X", "X", "Xk"]}
+    out = _build(jpl)
+    assert out.loc["11785", "comp_class"] == "M"
+    assert out.loc["11785", "comp_class_albedo_range"] == "P-M"
+    assert out.loc["3367", "comp_class"] == "E"
+    assert out.loc["3367", "comp_class_albedo_range"] == "M-E"
+    assert out.loc["87", "comp_class_albedo_range"] == "P"
+    assert out.loc["44", "comp_class_albedo_range"] == "E"
+    for d in ("16", "100", "21"):
+        assert pd.isna(out.loc[d, "comp_class_albedo_range"]), d
+
+
 def test_an_x_types_measurement_is_judged_by_its_label_not_its_albedo():
     """A dark X-type takes P's composition, and P's group is carbonaceous
     (3.6), but which of P, M or E it is is this package's inference.  A
