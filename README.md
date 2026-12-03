@@ -14,11 +14,13 @@ that names its build date, data contract and checksums. Pin a tag and you have
 the same rows every time. See [Published releases](#published-releases).
 
 The current release is
-[`data-2026-12-01`](https://github.com/loggger101/AsteroidCatalog/releases/tag/data-2026-12-01):
-1,589,984 bodies, data contract 1.12.0, built by asteroid_catalog 0.14.0. It
-is the first with AKARI AcuA as a fifth source, and its newest columns are
-`akari_n_detections` and `source_akari` (see
-[section 4](#4-one-body-is-one-row-and-agreement-is-not-independence)).
+[`data-2026-12-03`](https://github.com/loggger101/AsteroidCatalog/releases/tag/data-2026-12-03):
+1,596,882 bodies, data contract 1.13.0, built by asteroid_catalog 0.15.0. It
+is the first with ESA Gaia DR4 as a sixth source (180,513 bodies): its newest
+columns are the `gaia_*` spins, placeholder classes, proper elements and
+binary candidates, and `spectral_type_gaia_agrees` (see
+[section 6](#6-gaia-dr4-spins-and-placeholder-classes)). Those values are
+CC BY-NC: non-commercial use only unless ESA's terms are met.
 Every earlier release stays published, and [CHANGELOG.md](CHANGELOG.md) says
 what each one changed. `data-2026-09-23` (contract 1.3.0) is the last built
 before the physical limits in
