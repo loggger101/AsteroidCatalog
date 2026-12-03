@@ -14,6 +14,46 @@ moving it is not evidence that a number changed.
 
 ---
 
+## 0.15.1 - 2026-12-03 — data contract unchanged (**1.13.0**)
+
+**Every composition number still called "under review" is now labelled a
+scenario beside its comparator, and the measured bodies General_Research
+traced have their papers cited.** Comments, docstrings, CITATIONS.md and
+this file only: with docstrings set aside, `taxonomy.py` and `mineralogy.py`
+parse to the same syntax trees as 0.15.0, the reference CSVs re-export
+byte-identical, and no row moves.
+
+- Relabelled as scenarios, each kept until a matched basis exists: B's 0.20
+  ice (with the Pallas and Hygiea JWST surface hydrogen and Polana's B/C
+  wavelength dependence beside it), K's 0.08 carbon, T's borrowed carbon, the
+  X-complex silicate fractions, the A, R and O splits, the D, Z, P and T
+  carbon split, the CM sulfide split, and M's 0.50 metal as a class inference
+  (21 Lutetia's surface observations beside it). General_Research rc-334,
+  rc-346, rc-348, rc-350, rc-351, rc-352, rc-353, rc-380, rc-384, rc-419,
+  rc-1075, rc-1078, rc-1083.
+- New scenario labels with their comparators: the M, Xk and Xe silicate
+  shares (rc-594); the EH sulfide vector beside Lodders (1996) Table 1's EH3/4
+  ranges (rc-537); the aubrite vector beside Wilbur et al. (2022)'s sixteen
+  aubrites, alabandite included (rc-420); K's metal, magnetite and sulfide
+  as one joint scenario beside Allende, CV3 and CO modes (rc-1008); Cgh's
+  CH/CK analogue beside the CM spectral links (rc-1019); T's cometary ice
+  vector as a retained-species transfer (rc-973); Tagish Lake's accessories
+  as a D scenario and a Z and P assumption (rc-987).
+- Comparators named, nothing modelled: Bennu's and Ryugu's pentlandite
+  counts beside the CI sulfide split (rc-1094); Bennu's XRD sulfide and
+  magnetite beside B's CI accessories (rc-1073); EH3 kamacite, perryite and
+  schreibersite modes beside Xe's kamacite-only metal (rc-1046, rc-1047);
+  surface water and OH on Iris, Massalia and Psyche beside the zero ice
+  credits (rc-1084); SiMDA's Cb median beside the 1.40 estimate (rc-562).
+- CITATIONS.md gains "Measured bodies": the papers behind the selected sizes
+  and masses of Mathilde, Lutetia, Gaspra, Šteins, Ida, Pallas, Hygiea,
+  Interamnia, Geographos and Toutatis, with what the ssoCards and JPL SBDB
+  cite as read on 2026-12-03 (rc-937 to rc-940, rc-960 to rc-965). Among
+  them: Šteins's 5.160 km is the NEOWISE fit; Geographos's and Toutatis's
+  SsODNet masses are SsODNet's products of a Yarkovsky density and the
+  diameter; and SsODNet's Pallas, Hygiea and Interamnia masses combine 31
+  to 33 estimates, whose combined sigma is smaller than any one study's.
+
 ## 0.15.0 - 2026-12-02 — data contract **1.13.0**
 
 **Gaia DR4 is the sixth source**, released by ESA today (`gaia.py`,

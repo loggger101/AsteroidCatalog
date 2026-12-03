@@ -467,6 +467,128 @@ otherwise; volumes and pages are Crossref's.
   *The rubble-pile asteroid Itokawa as observed by Hayabusa*, Science 312,
   1330 — 1.9 ± 0.13: why the B and Sq estimates sit below Carry's large-body
   averages.
+- Kretlow, M. (2024), *Size, Mass and Density of Asteroids (SiMDA)*,
+  <https://astro.kretlow.de/simda/catalog/> (EPSC 2020, doi:10.5194/epsc2020-690)
+  — Cb median 1.79 g/cm³ (N = 13, mean 1.72), above the Cb estimate's 1.40,
+  which keeps Carry (2012) Table 3's tighter subsets (1.43 ± 0.74, N = 6, at
+  50%; 1.25 ± 0.21, N = 3, at 20%). The gap is recorded, not reconciled
+  (General_Research rc-562).
+
+**Measured bodies: the papers behind selected values**
+
+A body's measured diameter and mass come from whichever source wins the merge
+(README, "What it does"), and the catalog row names the source, not the paper.
+Since 0.13.13 a release's `ssodnet_property_refs.csv` gives the ssoCard
+reference for each SsODNet value of a body with an SsODNet mass or density,
+and says whether the card still agrees with the imported value. The entries
+below name the papers behind the values for bodies General_Research checked
+(R1054–R1068), with the ssoCards and JPL SBDB physical parameters as read on
+2026-12-03; the papers are not re-read here. Where SsODNet combines several
+estimates into one, its value and sigma are a weighted combination of its
+DataCloud entries (Berthier et al. 2023, Eqs. 1–2; General_Research
+reproduced Daphne's diameter so, rc-1023): a formal uncertainty of the
+combination, which can be far smaller than any one study's, not a study's own
+error bar. A density is this catalog's calculation from the selected mass and
+diameter unless a row says otherwise.
+
+- **253 Mathilde** (rc-937). Diameter 53.0 ± 2.6 km and mass (1.030 ±
+  0.0438) × 10¹⁷ kg, both SsODNet, whose card cites Thomas et al. (1999) and
+  Yeomans et al. (1997). Thomas, P. C., et al. (1999), *Mathilde: size,
+  shape, and geology*, Icarus 140, 17, <https://doi.org/10.1006/icar.1999.6121>,
+  Table I, p. 19 — mean radius 26.5 ± 1.3 km, doubled to the catalog's 53.0 ±
+  2.6; nominal volume 78,000 km³, a 53.011 km sphere, so the two agree.
+  Yeomans, D. K., et al. (1997), *Estimating the mass of asteroid 253 Mathilde
+  from tracking data during the NEAR flyby*, Science 278, 2106,
+  <https://doi.org/10.1126/science.278.5346.2106> — (1.033 ± 0.044) × 10¹⁷ kg;
+  the catalog's 1.030 ± 0.0438 is Carry (2012) Table A.1's entry M14 for it.
+- **21 Lutetia** (rc-938). Diameter 98 ± 2 km (JPL SBDB, citing Sierks et
+  al.) and mass (1.700 ± 0.014) × 10¹⁸ kg (SsODNet, citing Pätzold et al.).
+  Sierks, H., et al. (2011), *Images of asteroid 21 Lutetia*, Science 334,
+  487, <https://doi.org/10.1126/science.1207325> — 98 ± 2 km, volume (5.0 ±
+  0.4) × 10⁵ km³, 3.4 ± 0.3 g/cm³. Pätzold, M., et al. (2011), *Asteroid 21
+  Lutetia: low mass, high density*, Science 334, 491,
+  <https://doi.org/10.1126/science.1209389> — (1.700 ± 0.017) × 10¹⁸ kg. The
+  catalog's sigma is 17.6% smaller than the paper's and equals Carry (2012)
+  Table A.1's entry M104, which cites Pätzold et al.; where SsODNet took the
+  smaller sigma from is not established.
+- **951 Gaspra** (rc-939). Diameter 12.2 km with no sigma, from JPL SBDB,
+  which cites a 2001 e-mail from D. Yeomans; SsODNet's card gives 12.2 ± 0.8
+  km citing Thomas et al. (1994). Veverka, J., et al. (1994), *Galileo's
+  encounter with 951 Gaspra: overview*, Icarus 107, 2,
+  <https://doi.org/10.1006/icar.1994.1002> — average radius 6.1 ± 0.4 km,
+  doubled to 12.2 ± 0.8, the uncertainty of the doubled average radius;
+  principal diameters 18.2, 10.5 and 8.9 km. JPL wins the merge, so the row
+  keeps JPL's convention and no sigma.
+- **2867 Šteins** (rc-940). Diameter 5.160 ± 0.167 km from JPL SBDB, which
+  cites the NEOWISE fit (Mainzer et al. 2011, ApJ 741, 68; PDS
+  EAR_A_COMPIL_5_NEOWISEDIAM_V1_0). The Rosetta shape, a comparison only:
+  Farnham and Jorda (2013), *Plate Shape Model of Asteroid Steins V1.0*,
+  NASA PDS RO-A-OSINAC/OSIWAC-5-STEINS-SHAPE-V1.0 — mean radius 2.70 ± 0.2 km,
+  volume-equivalent radius 2.63 ± 0.2 km, volume 76 ± 11 km³, so an
+  equal-volume diameter of 5.26 ± 0.40 km, which SsODNet's card also gives
+  (5.26 ± 0.26). The inferred mass uses 5.160; 5.26 would raise it 5.93%.
+- **243 Ida** (rc-960). Diameter 31.4 ± 1.2 km and mass (4.2 ± 0.6) × 10¹⁶
+  kg, both SsODNet, whose card cites Thomas et al. (1996) and Belton et al.
+  (1996). Thomas, P. C., et al. (1996), *The shape of Ida*, Icarus 120, 20,
+  <https://doi.org/10.1006/icar.1996.0033> — mean radius 15.7 ± 0.6 km,
+  volume 16,100 ± 1,900 km³. Belton, M. J. S., et al. (1996), *Galileo's
+  encounter with 243 Ida: an overview of the imaging experiment*, Icarus
+  120, 1, <https://doi.org/10.1006/icar.1996.0032> — the mass from Dactyl's
+  orbit and a density of 2.6 ± 0.5. The catalog's 2.59 is computed from size
+  and mass.
+- **2 Pallas** (rc-961). Diameter 512.588 ± 5.336 km, SsODNet's combination
+  of four shape solutions (Vernazza et al. 2021, Carry et al. 2010, Marsset
+  et al. 2020, Hanuš et al. 2017); mass (2.0526 ± 0.0049) × 10²⁰ kg, its
+  combination of 33 estimates. Comparators: Marsset, M., et al. (2020), *The
+  violent collisional history of aqueously evolved (2) Pallas*, Nat. Astron.
+  4, 569, <https://doi.org/10.1038/s41550-019-1007-5>, p. 570 — 513 ± 6 km,
+  (2.04 ± 0.03) × 10²⁰ kg; Vernazza, P., et al. (2021), *VLT/SPHERE imaging
+  survey of the largest main-belt asteroids*, A&A 654, A56,
+  <https://doi.org/10.1051/0004-6361/202141781>, Table 1 — 511 ± 4 km,
+  (2.042 ± 0.027) × 10²⁰ kg, a mass sigma 5.56 times the catalog's. The
+  catalog's density agrees with both.
+- **10 Hygiea** (rc-962). Diameter 428.923 ± 11.522 km, SsODNet's
+  combination of three shape solutions; mass (8.2173 ± 0.0497) × 10¹⁹ kg, of
+  33 estimates; the release flags the mass sources as disagreeing, and that
+  flag stays. Comparators: Vernazza, P., et al. (2020), *A basin-free
+  spherical shape as an outcome of a giant impact on asteroid Hygiea*, Nat.
+  Astron. 4, 136, <https://doi.org/10.1038/s41550-019-0915-8>, pp. 136–137 —
+  434 ± 14 km, (8.32 ± 0.80) × 10¹⁹ kg; Vernazza et al. (2021), Table 1 —
+  433 ± 8 km, (8.74 ± 0.69) × 10¹⁹ kg.
+- **704 Interamnia** (rc-963). Diameter 332.0 ± 5.41 km (SsODNet, of
+  Vernazza et al. 2021 and Hanuš et al. 2020); mass (3.2274 ± 0.0458) × 10¹⁹
+  kg, of 31 estimates. Hanuš, J., et al. (2020), *(704) Interamnia: a
+  transitional object between a dwarf planet and a typical irregular-shaped
+  minor body*, A&A 633, A65, <https://doi.org/10.1051/0004-6361/201936639>,
+  Table 2 — 332 ± 6 km and a combined mass of (3.79 ± 1.28) × 10¹⁹ kg; its
+  Table A.4 restates INPOP08 (Fienga, A., et al. 2009, *INPOP08, a 4-D
+  planetary ephemeris*, A&A 507, 1675, Table 3) as (3.23 ± 0.02) × 10¹⁹ kg,
+  close to the catalog's central value, but INPOP08 is one of the 31 inputs,
+  so closeness is not attribution. JPL SBDB lists GM 5 km³/s² (Landgraf
+  1992, IAU Symp. 152), with no sigma.
+- **1620 Geographos** (rc-964). Diameter 2.441 ± 0.044 km and density 2.100
+  g/cm³, SsODNet, citing Rozitis and Green (2014); SsODNet's mass, 1.599 ×
+  10¹³ kg, is its own product of that density and diameter (the card cites
+  Berthier et al. 2023 for it), not an independent measurement. Rozitis, B.,
+  and Green, S. F. (2014), *Physical characterisation of near-Earth asteroid
+  (1620) Geographos*, A&A 568, A43, <https://doi.org/10.1051/0004-6361/201323090>,
+  Tables 3–4 — a light-curve shape's effective diameter 2.46 ± 0.03 km (the
+  radar equatorial diameter is 5.04 ± 0.07), and from the Yarkovsky drift a
+  density of 2,100 +550/−450 kg/m³ and mass (1.62 +0.39/−0.33) × 10¹³ kg.
+- **4179 Toutatis** (rc-965). Diameter 2.725 ± 0.194 km (SsODNet, citing
+  Huang et al. 2013), density 0.727 g/cm³ (citing Dziadura et al. 2023), and
+  a mass SsODNet computes from the two. Huang, J., et al. (2013), *The
+  ginger-shaped asteroid 4179 Toutatis*, Sci. Rep. 3, 3411,
+  <https://doi.org/10.1038/srep03411>, Table 1 — the cube root of its three
+  maximum extents is 2.72457 km, a mean extent, not a volume-equivalent
+  diameter; Hudson, R. S., Ostro, S. J., and Scheeres, D. J. (2003),
+  *High-resolution model of asteroid 4179 Toutatis*, Icarus 161, 346,
+  <https://doi.org/10.1016/S0019-1035(02)00042-8> — the radar
+  equal-volume ellipsoid is 2.44973 km, so the catalog's sphere is 1.376
+  times the radar volume. Dziadura et al. (2023), Table A.1, fit 727
+  +226/−245 kg/m³ with 2.73 ± 0.19 km citing Huang, which is why the
+  density and the catalog's diameter reproduce the mass. Whether to move
+  Toutatis to the radar volume is open (General_Research rc-965).
 
 **Composition**
 
@@ -484,14 +606,17 @@ otherwise; volumes and pages are Crossref's.
 - Lauretta, D. S., et al. (2024), *Asteroid (101955) Bennu in the laboratory*,
   MAPS, doi:10.1111/maps.14227 — Bennu 4.5–4.7 wt% C, Ryugu ~4.0: the
   C-complex carbon fraction. Also p. 2481: the sample holds 0.84–0.95 wt% H,
-  at most 7.5–8.5 wt% H2O, beside the B row's 0.20 ice (under review,
-  General_Research rc-334).
+  at most 7.5–8.5 wt% H2O, beside the B row's 0.20 ice, a class scenario
+  (General_Research rc-334); and p. 2475, Fig. 18: one aggregate,
+  OREX-803079-0, shows ~0.3% pentlandite against 15.6% Fe,Ni-sulfide by
+  SEM-EDS count, beside the CI sulfide split's 0.30 (rc-1094).
 - Kaplan et al. (2026), *Water and hydroxyl on asteroid Bennu*, MAPS (early
   view), and King, A. J., et al. (2026), MAPS 61, 1077, p. 1088 — Bennu's
   hydration mostly OH, interlayer water up to ~2 wt%: the same review
   (rc-334). Read by General_Research, not re-read here.
 - Smith, C. L., et al. (2004), MAPS 39, 2009, p. 2028 — CV chondrites
-  0.3–1.8 wt% C, mean 0.77: beside K's unsourced 0.08 (under review, rc-350).
+  0.3–1.8 wt% C, mean 0.77: beside K's 0.08, a scenario with no source
+  (rc-350).
 - DeMeo, F. E., and Carry, B. (2015), *The compositional structure of the
   asteroid belt*, Asteroids IV, 13 — pp. 16–18, the X complex is
   compositionally degenerate (rc-346); Table 1, Gaffey's S subclasses against
@@ -510,7 +635,43 @@ otherwise; volumes and pages are Crossref's.
 - Grady, M. M., et al. (2002), MAPS 37, 713 — ~2% of Tagish Lake's organic
   matter solvent soluble, against the model's 0.60 (rc-384).
   These nine were read by General_Research as comparators for unsourced
-  numbers; none supplies a replacement, and none is re-read here.
+  numbers; none supplies a replacement, and none is re-read here. Since
+  0.15.1 the code labels each of those numbers a scenario beside its
+  comparator.
+- Comparators named in 0.15.1's comments, read by General_Research and not
+  re-read here. Each keeps the sample, surface or body scope it was cited
+  for, and none is a class value:
+  - Rivkin, A. S., et al. (2025), *Observations and quantitative compositional
+    analysis of Ceres, Pallas, and Hygiea using JWST/NIRSpec*, PSJ 6, 9,
+    <https://doi.org/10.3847/PSJ/ad944c> — Table 3: weighted surface H 0.88
+    (Pallas) and 0.53 wt% (Hygiea), beside the B and C water priors
+    (rc-1078).
+  - Milliken et al. (2026), *The role of composition in the spectral
+    evolution of carbonaceous asteroids as informed by Bennu sample return*,
+    MAPS, <https://doi.org/10.1111/maps.70179> — Fig. 14a: (142) Polana,
+    blue in the visible and red in the near-IR, with a 2.71 µm OH band: one
+    body that reads B or C by wavelength (rc-1075).
+  - Arredondo et al. (2024), *Detection of molecular H2O on nominally
+    anhydrous asteroids*, PSJ 5, 37, <https://doi.org/10.3847/PSJ/ad18b8> —
+    trace molecular surface water on S-types 7 Iris and 20 Massalia; and
+    Jarmak et al. (2024), *Estimate of water and hydroxyl abundance on
+    asteroid (16) Psyche from JWST data*, PSJ,
+    <https://doi.org/10.3847/PSJ/ad66b9> — mostly OH, molecular water at
+    most 39 ppm. Beside the S, Xk and M zero ice credit (rc-1084).
+  - Rivkin, A. S., et al. (2011), *Asteroid 21 Lutetia at 3 µm: observations
+    with IRTF SpeX*, Icarus 216, <https://doi.org/10.1016/j.icarus.2011.08.009>;
+    and Coradini, A., et al. (2011), *The surface composition and temperature
+    of asteroid 21 Lutetia as observed by Rosetta/VIRTIS*, Science 334, 492,
+    <https://doi.org/10.1126/science.1204062> — region-dependent band depths
+    and chondritic surface material on the body whose albedo routes it to M's
+    0.50 metal, a class inference (rc-1083).
+  - Vernazza, P., et al. (2016), *Compositional homogeneity of CM parent
+    bodies*, AJ 152, 54, <https://doi.org/10.3847/0004-6256/152/3/54>; and
+    Sanderson et al. (2026), *Insights into the size and number of CM
+    chondrite parent bodies from thermal modelling and links to asteroids*,
+    J. Geol. Soc. 183, <https://doi.org/10.1144/jgs2026-033>, Tables 1–2 —
+    Ch/Cgh spectra against CM, and CM1s tied to 13 Egeria and 19 Fortuna:
+    why Cgh's CH/CK analogue is called a scenario (rc-1019).
 - Glavin, D. P., et al. (2025), *Abundant ammonia and nitrogen-rich soluble
   organic matter in samples from asteroid (101955) Bennu*, Nat. Astron. 9,
   199 — Bennu's total C re-measured on their own extracts, 4.5–4.7 wt%; and
@@ -586,9 +747,26 @@ gives them, and the module lists what has no source at all.
   organic carbon.
 - Mittlefehldt, D. W. (2015), Chemie der Erde 75, 155 — the HED phases.
 - Sunshine, J. M., et al. (2008), Science 320, 514 — L-types' CAI content.
-- Rubin, M., et al. (2019), MNRAS 489, 594 — 67P's bulk volatiles.
-- Hiroi, T., et al. (2001), Science 293, 2234 — Tagish Lake as the D-type
-  analogue, and so which accessories D, Z and P carry. Not their amounts:
+- Rubin, M., et al. (2019), MNRAS 489, 594 — 67P's bulk volatiles, Table 2:
+  H2O : CO2 : NH3 = 100 : 4.7 : 0.67 by number, normalised by mass over the
+  three to the D, Z, P and T ice vector. For T it is a retained-species
+  scenario (General_Research rc-973), beside Kwon et al. (2022, above: OH and
+  no ice band on two large T-types) and two main-belt comets' JWST coma
+  limits, CO2/H2O < 0.7% on 238P (Kelley, M. S. P., et al. 2023, Nature
+  619, 720, <https://doi.org/10.1038/s41586-023-06152-y>) and < 0.2% on 358P
+  (Hsieh, H. H., et al. 2025, PSJ 6, 3,
+  <https://doi.org/10.3847/PSJ/ad9199>): gas ratios, not phase fractions.
+- Hiroi, T., et al. (2001), Science 293, 2234 — Tagish Lake as the proposed
+  D-type analogue: a meteorite-based scenario for which accessories D
+  carries, and a model assumption for Z and P (General_Research rc-987).
+  Gilmour, C. M., Herd, C. D. K., and Beck, P. (2019), *Water abundance in
+  the Tagish Lake meteorite from TGA and IR spectroscopy*, MAPS 54, 1951,
+  <https://doi.org/10.1111/maps.13362>, Tables 1 and 4 — Tagish Lake
+  specimens match D, X, C and C/Xc spectra, and the D and X matches differ
+  in siderite, 11.2 and 2.2 wt%; Vernazza, P., et al. (2013), *Paucity of
+  Tagish Lake-like parent bodies in the asteroid belt and among Jupiter
+  Trojans*, Icarus 225, 517, <https://doi.org/10.1016/j.icarus.2013.04.019>
+  — one main-belt match, 368 Haidea, and < 0.02% of Trojans. Not their amounts:
   Hiroi gives only Tagish Lake's carbon (4–5 wt%) and defers the composition
   to Brown, P. G., et al. (2000), Science 290, 320, which is qualitative
   (magnetite far more abundant than in most CMs). The magnetite ~5, sulfide
@@ -603,9 +781,41 @@ gives them, and the module lists what has no source at all.
   Shearer, C. K. (2014), GCA 132, 120 — merrillite and chlorapatite in LL
   chondrites: the 1.8.0 phosphates.
 - Keil, K. (1968), JGR 73, 6945 — the enstatite-chondrite sulfides
-  (niningerite, oldhamite, daubreelite): Xe's 1.8.0 split.
+  (niningerite, oldhamite, daubreelite): Xe's 1.8.0 split, a scenario.
+  Lodders, K. (1996), *Oldhamite in enstatite achondrites (aubrites)*, Proc.
+  NIPR Symp. Antarct. Meteorites 9, 127, Table 1, p. 128 — EH3/4 ranges,
+  troilite 5.8–13, niningerite 0.2–11.2, oldhamite < 0.1–2, daubreelite
+  0–0.2 wt%: Xe's troilite (5) falls below and its daubreelite (0.3) above
+  (General_Research rc-537).
 - Keil, K. (2010), Chemie der Erde 70, 295 — aubrites, and their oldhamite:
-  E's 1.8.0 split.
+  E's 1.8.0 split, a scenario. Wilbur et al. (2022), *The effects of
+  highly reduced magmatism revealed through aubrites*, MAPS 57, 1387,
+  <https://doi.org/10.1111/maps.13823>, Table 2 — sixteen aubrites' sulfide
+  modes, 0.1–61 vol% in total, with alabandite, which the split omits
+  (General_Research rc-420).
+- Weisberg et al. (1995), *EH3 and EL3 chondrites: a
+  petrologic-oxygen isotopic study*, LPSC XXVI, 1481 — ten EH3s average
+  kamacite 9.3, perryite 0.8 and schreibersite 0.6 vol%: an EH3 metal option
+  Xe does not model (General_Research rc-1046, rc-1047).
+- Righter, K., et al. (2026), *Mineralogy, mineral chemistry, and redox
+  equilibria in ten aggregate particles from asteroid Bennu*, MAPS 61, 1905,
+  <https://doi.org/10.1111/maps.70182> — pentlandite at trace levels, 30.9–35.4
+  wt% Ni against < 1.48 in pyrrhotite; with Lauretta et al. (2024) and
+  Harrison et al. (2025) above, the comparators for the CI split's 0.30
+  pentlandite (rc-1094). King et al. (2026, above), Table 2 — Bennu XRD
+  subsamples, 5–7.2 vol% Fe-sulfide: the check on B's CI accessory vector
+  (rc-1073).
+- K's joint metal, magnetite and sulfide scenario (General_Research rc-1008):
+  Bland, Cressey and Menzies (2004), *Modal mineralogy of
+  carbonaceous chondrites by X-ray diffraction and Mössbauer spectroscopy*,
+  MAPS 39, 3, <https://doi.org/10.1111/j.1945-5100.2004.tb00046.x>, Table 1
+  (one Allende sample); Howard et al. (2009), below (oxidised CV3s); Bonato,
+  E. (2020), *From protoplanetary dust to asteroidal heating: a mineralogical
+  study of the CO3 chondrites*, University of Glasgow PhD thesis, Table 3.2
+  (low-type COs); Tanbakouei et al. (2021), *The reflectance spectra of
+  CV–CK carbonaceous chondrites from the near-infrared to the visible*, MNRAS
+  507, 651, <https://doi.org/10.1093/mnras/stab2146>, Figs. 8–9 (spectra of
+  221 Eos, 661 Cloelia and 742 Edisona, with no whole-body assay).
 - Grady, M., Pratesi, G., and Moggi Cecchi, V. (2013), *Aubrites*, ch. 11 of
   *Atlas of Meteorites*, Cambridge University Press, 261-271,
   <https://doi.org/10.1017/9781139016308.012> — enstatite 75-98 vol% of
