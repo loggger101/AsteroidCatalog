@@ -14,6 +14,48 @@ moving it is not evidence that a number changed.
 
 ---
 
+## 0.19.0 - 2026-12-03 — data contract **1.17.0**
+
+**Body records: a paper's word on one body, kept beside the bulk value.**
+`merge.py` gains three cited tables, applied after the measured values are
+resolved. Each record names the value it was written against and is applied
+only while the source still supplies that value; when a source has moved,
+the build warns (in a quiet run too) and skips it.
+
+- `SPECTRAL_TYPE_OBSERVATIONS`: **2018 DT reads Q, not M.** SsODNet's M
+  (Mahlke et al. 2022) needs an albedo this 14 m body has never had
+  measured; its MANOS spectrum is Q (Devogèle et al. 2019, Table 6; Virkki et
+  al. 2022, Table 1). It now takes the Q row: assumed albedo, derived diameter,
+  density 2.70 and metal 0.06 in place of M's 0.133, 13.9 m, 3.90 and 0.50.
+  New column `spectral_type_reference` names both classifications
+  (General_Research rc-878).
+- `MASS_SIGMA_LEVELS`: **41 Daphne's mass bar is 3 sigma** (Carry et al.
+  2019, Table 3). It is published unchanged, with the new column
+  `estimated_mass_sigma_level` = 3; empty elsewhere, where bars are read as
+  one sigma. The mass screen still reads it as one sigma, which is stricter,
+  so no mass is admitted that should not be; the 2026-12-03 audit found no
+  other input known to be at another level (rc-1023).
+- `ROTATION_PERIOD_BOUNDS`: **three periods are lower limits.** 8812, 38535
+  and 66167 keep JPL's 1.9, 1.02 and 1.73 h, and the new columns
+  `rotation_period_relation` (`>`) and `rotation_period_reference` say they
+  are the Lightcurve Database's lower limits, as JPL's per-object record and
+  Warner, Harris & Pravec (EMP 2021) give them. JPL's bulk query carries no
+  qualifier, so other periods are not audited and an empty relation means
+  "not known" (rc-1014).
+
+Tests apply each record, skip each when its input has moved, and show 2018
+DT reading M again without its record.
+
+**Sub-minute periods arrive rounded, and CITATIONS.md now says so.** SsODNet's
+cards give 2025 WR7, KS1 and MP1 as 0.002, 0.002 and 0.004 h with a zero
+error, citing Alarcon et al. (2026), whose Table 2 gives 5.44, 8.012 and
+13.370 s: the rounding to 0.001 h happens upstream. Not substituted (rc-885).
+
+**What moves.** 2018 DT's class and everything read off it. Four new
+columns: `spectral_type_reference`, `estimated_mass_sigma_level`,
+`rotation_period_relation`, `rotation_period_reference`. No other value
+moves.
+
 ## 0.18.0 - 2026-12-03 — data contract **1.16.0**
 
 **185851 (2000 DP107) takes its primary's radar volume.** SsODNet's 0.960

@@ -440,6 +440,16 @@ otherwise; volumes and pages are Crossref's.
   Yarkovsky drift, before the spacecraft, and macroporosity 40 ± 10% against
   likely analogue meteorites: the second Bennu route, and the C-complex
   macroporosity check.
+- Carry, B., Vachier, F., Berthier, J., et al. (2019), *Homogeneous internal
+  structure of CM-like asteroid (41) Daphne*, A&A 623, A132,
+  <https://doi.org/10.1051/0004-6361/201833898>, Table 3 — Daphne's mass
+  from Peneius's orbit, (6.10 ± 0.89) × 10¹⁸ kg, with "Uncertainties are
+  given at 3σ." SsODNet carries the bar with no confidence field; since 1.17.0
+  the catalog publishes it unchanged with `estimated_mass_sigma_level` 3
+  (`merge.MASS_SIGMA_LEVELS`; General_Research rc-1023). Its Table 1 diameter,
+  187 ± 21.5 km, is also 3 sigma; the catalog's 187.611 ± 6.365 km is
+  SsODNet's combination of three estimates. Read by General_Research (R1106),
+  not re-read here.
 - Siltala, L., and Granvik, M. (2021), *Mass and density of asteroid (16)
   Psyche*, ApJL 909, L14 — 3.88 ± 0.25 g/cm³ from ten close encounters.
 - Farnocchia, D., et al. (2024), *Mass, density, and radius of asteroid (16)
@@ -765,6 +775,16 @@ diameter unless a row says otherwise.
   author's version; not re-read here. Also p. 8: 6.84 wt% H2O, 6.54 of it
   structural OH: the comparator for the C row's 0.15 ice fraction, which
   stands for bound water (General_Research rc-367, R501).
+- Devogèle, M., Moskovitz, N., Thirouin, A., et al. (2019), *Visible
+  spectroscopy from MANOS: taxonomic dependence on asteroid size*, AJ 158,
+  196, <https://doi.org/10.3847/1538-3881/AB43DD>, Table 6 — 2018 DT is Q
+  from its DCT spectrum of 2018-02-25; Virkki, A. K., et al. (2022), *Arecibo
+  planetary radar observations of near-Earth asteroids: 2017 December–2019
+  December*, PSJ 3, 222, <https://doi.org/10.3847/PSJ/ac8b72>, Table 1,
+  repeats it. Since 1.17.0 the catalog takes Q over SsODNet's M (Mahlke et
+  al. 2022, below), which needs an albedo 2018 DT has never had measured
+  (`merge.SPECTRAL_TYPE_OBSERVATIONS`, General_Research rc-878). Read by
+  General_Research, not re-read here.
 - Mahlke, M., Carry, B., and Mattei, P.-A. (2022), *Asteroid taxonomy from
   cluster analysis of spectrometry and albedo*, A&A 665, A26 — the scheme
   SsODNet prefers, so its classes (Z, and the P, M and E labels) reach the
@@ -943,6 +963,24 @@ gives them, and the module lists what has no source at all.
 
 **Rotation and the outer Solar System**
 
+- Warner, B., Harris, A. W., and Pravec, P. (2021), *Minor Planet
+  Lightcurve Parameters*, in Ephemerides of Minor Planets 2021 (IAA RAS),
+  <https://iaaras.ru/html/emp2021/emp_2021/parcur21.pdf> — 8812 Kravtsov,
+  38535 (1999 UO42) and 66167 (1998 VG28) at > 1.90, > 1.02 and > 1.73 h.
+  JPL SBDB's bulk `rot_per` drops the ">" and its per-object record keeps the
+  Lightcurve Database's note, "lower-limit" (read 2026-12-03): why those
+  three carry `rotation_period_relation` `>` (General_Research rc-1014).
+  Read by General_Research, not re-read here.
+- Alarcon, M. R., Licandro, J., and Serra-Ricart, M. (2026), *A dedicated
+  survey of fast-rotating near-Earth asteroids with the Two-meter Twin
+  Telescope. I*, A&A 707, A262, <https://doi.org/10.1051/0004-6361/202558528>,
+  Table 2 — 2025 WR7 5.44 ± 0.22 s, 2025 KS1 8.012 ± 0.019 s, 2025 MP1 13.370
+  ± 0.019 s. **Sub-minute periods arrive rounded.** SsODNet's ssoCards give
+  these three as 0.002, 0.002 and 0.004 h with a zero error, citing this paper
+  (read 2026-12-03), so the rounding to 0.001 h (3.6 s) happens before this
+  catalog reads them. A period below about 0.1 h carries up to ±0.0005 h of
+  rounding, 25% at 0.002 h; the published seconds are not substituted
+  (General_Research rc-885).
 - Pravec, P., and Harris, A. W. (2000), *Fast and slow rotation of asteroids*,
   Icarus 148, 12 — the breakup period, 3.3 h / √ρ.
 - Holsapple, K. A. (2007), *Spin limits of Solar System bodies: From the small

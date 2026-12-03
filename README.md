@@ -350,6 +350,18 @@ Since 1.4.0, source by source and before precedence picks a value:
   1.16.0 so is a radar shape: the primary of the binary 185851 (2000 DP107),
   0.337 km³ (Naidu et al. 2015), 0.863 km, which with the catalog's mass gives
   1.37 g/cm³ where SsODNet's 0.960 km gave 1.00.
+- **A paper's word on one body is kept beside the bulk value** (1.17.0,
+  `merge.py`'s body records). Each record is applied only while the source
+  still supplies the value it was written against; otherwise the build warns
+  and skips it. 2018 DT takes Q, its own MANOS spectrum's class, over
+  SsODNet's M, which no measured albedo supports (`spectral_type_reference`
+  names both). 41 Daphne's mass error bar is published as given, with
+  `estimated_mass_sigma_level` 3 beside it (Carry et al. 2019); every other
+  bar is read as one sigma, which for a 3-sigma bar makes the mass screen
+  stricter, never looser. 8812, 38535 and 66167 carry
+  `rotation_period_relation` `>`: JPL's bulk value is the Lightcurve
+  Database's lower limit (`rotation_period_reference`). An empty relation
+  means the period was not audited, not that it is exact.
 - **When every mass contradicts the diameter,** the quantity fewer sources
   report goes: De Sitter's lone MP3C mass, or a TNO binary's lone MP3C
   diameter, which is then re-derived.
