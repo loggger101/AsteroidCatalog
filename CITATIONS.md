@@ -8,6 +8,9 @@ this package cross-matched, validated and tagged it.
 marked. If you publish anything derived from a catalog built with this package,
 those citations travel with it.
 
+⚠️ **One source is non-commercial.** Gaia DR4's values are CC BY-NC 3.0 IGO
+(section 1, Gaia), and so is what a catalog derives from them.
+
 ⚠️ **Cite the build, not just the package**: the release tag, or for a build
 of your own the `catalog_date` and `pipeline_version` every row carries. JPL
 adds bodies daily, so two builds are two different tables.
@@ -16,7 +19,8 @@ adds bodies daily, so two builds are two different tables.
 
 ## 1. Upstream data sources
 
-Fetched at run time. None is vendored, and none is redistributed here.
+Fetched at run time. None is vendored or redistributed here, except twelve
+Gaia DR4 rows kept as a test fixture (see Gaia below).
 
 ### 🔔 IMCCE SsODNet / ssoBFT
 
@@ -90,6 +94,68 @@ which its ReadMe says are Lowell Observatory's of 2011 rather than AKARI's,
 are not imported; and each value enters the merge under the screens and
 precedence the README describes. A release to which AKARI contributed bodies
 says both in its notes.
+
+### ESA Gaia Data Release 4 (Solar System objects)
+
+Spin periods, poles and triaxial shapes from Gaia's photometric inversion, the
+spin sense, DR4's own taxonomic class numbers, and the mean reflectance
+spectra this package classifies (`fetch_gaia`, `gaia_taxonomy.py`). Released
+2026-12-02.
+
+ESA asks for this acknowledgement (DR4 documentation, "Credit and citation
+instructions", read 2026-12-02), which a release with Gaia values carries in
+its notes:
+
+> This work has made use of data from the European Space Agency (ESA) mission
+> Gaia (https://www.cosmos.esa.int/gaia), processed by the Gaia Data
+> Processing and Analysis Consortium (DPAC,
+> https://www.cosmos.esa.int/web/gaia/dpac/consortium). Funding for the DPAC
+> has been provided by national institutions, in particular the institutions
+> participating in the Gaia Multilateral Agreement.
+
+and asks that both of these be cited:
+
+> Gaia Collaboration, Prusti, T., et al. (2016). The Gaia mission.
+> *Astronomy & Astrophysics*, 595, A1.
+> https://doi.org/10.1051/0004-6361/201629272
+
+> Gaia Collaboration et al. (2026b). Gaia Data Release 4: content and
+> properties. (Listed by ESA; not yet in print on 2026-12-02.)
+
+The papers behind the Solar System products are listed as "Expected 2027"
+(https://www.cosmos.esa.int/web/gaia/dr4-papers): "Physical properties of
+small Solar System bodies from G, BP, and RP photometry" (Cellino et al., the
+spin solutions) and "Reflectance spectra and taxonomy of Solar System small
+bodies" (Galluccio & Delbo, the spectra and DR4's classes). Cite them once
+they are out.
+
+- Data: `https://cdn.gea.esac.esa.int/Gaia/gdr4/Solar_system/SsoSource/` and
+  `.../SsoReflectanceSpectrum/` (20 Parquet files each, `_MD5SUM.txt` beside),
+  and from `https://cdn.gea.esac.esa.int/Gaia/gdr4/Performance_verification/`,
+  `AsteroidFamilyProperElements/` and `AstrometricSatellitePhysModel/` (one
+  file each). The DR4 papers on these, "Asteroid families as seen by Gaia"
+  and "Dynamical and physical properties of small bodies from epoch
+  astrometry", are also listed as "Expected 2027".
+- Data model: `https://gea.esac.esa.int/archive/documentation/GDR4/Gaia_archive/chap_datamodel/sec_dm_solar_system/`
+
+**Terms: CC BY-NC 3.0 IGO** (`https://www.cosmos.esa.int/web/gaia-users/license`),
+with ESA's Terms and Conditions for the use of ESA space-science archive data
+governing commercial use. Unlike every other source here, **Gaia's terms are
+non-commercial**, and they travel with what is derived from Gaia's values:
+the `gaia_*` columns, `spectral_type_gaia_agrees`, a `rotation_period_h`
+whose provider is `Gaia DR4`, a
+`spectral_type` whose source is `gaia_placeholder` (or `gaia_dr4`), and the
+diameters, compositions and masses that follow from those
+(`diameter_source = "derived_h_gaia_class_albedo"`). `build_catalog(
+CatalogConfig(use_gaia=False))` builds without any of it. Two things in this
+repository derive from Gaia data too: `asteroid_catalog/gaia_class_model.py`
+(class means and covariance fitted to DR4 spectra) and the twelve DR4 rows
+copied into `tests/gaia_dr4_sample.json` as a test fixture.
+
+**The placeholder classes are this package's, not ESA's.** They are a
+classification of Gaia's spectra by a model trained here on the catalog's
+measured classes (`gaia_taxonomy.py`); cite this package for them, and
+Galluccio & Delbo for DR4's own classes once their paper is out.
 
 ### NASA JPL Small-Body Database (SBDB)
 

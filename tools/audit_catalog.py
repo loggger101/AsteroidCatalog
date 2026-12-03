@@ -86,6 +86,15 @@ def suspects(df: pd.DataFrame):
     out.append(("albedo whose sigma is the value or more",
                 _col(df, "albedo_sigma") >= _col(df, "albedo")))
     out.append(("no mass at all (class unknown)", mass.isna()))
+    # Gaia DR4 (data contract 1.13.0): a measured class its own spectrum
+    # contradicts, and a measured mass on a body Gaia's astrometry suggests
+    # is binary, where the mass, and the H, may be the system's.
+    if "spectral_type_gaia_agrees" in df.columns:
+        out.append(("measured class contradicted by its Gaia DR4 spectrum",
+                    df["spectral_type_gaia_agrees"].eq(False).fillna(False).astype(bool)))
+    if "gaia_binary_candidate" in df.columns:
+        out.append(("measured mass on a Gaia DR4 binary candidate (may be the system's)",
+                    mass_meas & df["gaia_binary_candidate"].eq(True).fillna(False).astype(bool)))
     for stem in ("diameter", "albedo", "mass", "rotation_period"):
         col = f"{stem}_screened_out"
         if col in df.columns:

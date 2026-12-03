@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """asteroid_catalog: one merged, provenance-tagged table of the known asteroids.
 
-Five public surveys, cross-matched on a canonical designation, validated, and
+Six public sources, cross-matched on a canonical designation, validated, and
 enriched with a composition estimate per taxonomy class:
 
     NASA JPL SBDB        the orbital backbone and the authority on identity:
@@ -17,6 +17,10 @@ enriched with a composition estimate per taxonomy class:
                          quoted again.  5,120 bodies
     MP3C                 best diameter, albedo, mass and H, plus collisional
                          family and proper elements.  ~1.34 M bodies
+    Gaia DR4             spin periods, poles and shapes from Gaia's own
+                         photometry, and reflectance spectra classified here
+                         as a placeholder until the DR4 taxonomy paper.
+                         ~181 k bodies; CC BY-NC 3.0 IGO
 
 Every supplement row is re-keyed onto JPL's designation before the join, so a
 body two sources spell differently becomes one row carrying both sources'
@@ -80,7 +84,7 @@ the mining-specific layer is one clearly-labelled column.
 
 # Set before the submodules load, so any of them can import it at the top.
 # The one place the package version is written; pyproject.toml reads it here.
-__version__ = "0.14.2"
+__version__ = "0.15.0"
 
 from ._log import say, warn, set_verbose, is_verbose
 
@@ -109,6 +113,7 @@ from .mp3c import fetch_mp3c
 from .ssodnet import fetch_ssodnet
 from .neowise import fetch_neowise
 from .akari import fetch_akari
+from .gaia import fetch_gaia
 
 from .merge import merge_sources, deduplicate_catalog
 from .derive import (
@@ -143,6 +148,7 @@ __all__ = [
     "ALBEDO_BY_SEMI_MAJOR_AXIS_AU_NEO", "ALBEDO_BEYOND_JUPITER_BY_H",
     # sources
     "fetch_jpl_sbdb", "fetch_ssodnet", "fetch_neowise", "fetch_akari", "fetch_mp3c",
+    "fetch_gaia",
     "JPL_SBDB_URL",
     # the chain
     "merge_sources", "deduplicate_catalog", "derive_missing_diameters",
