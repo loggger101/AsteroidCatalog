@@ -140,7 +140,12 @@ import pandas as pd
 #       S-types (McAdam et al. 2024, PSJ 5, 254), on over 35% of 27 M-types
 #       (Rivkin et al. 2000, Icarus 145, 351) and on E-type 44 Nysa (Rivkin
 #       et al. 1995, Icarus 117, 90): OH or H2O of uncertain origin, with no
-#       bulk fraction.
+#       bulk fraction.  Named bodies agree (General_Research rc-1084):
+#       molecular H2O at trace surface levels on S-types 7 Iris and 20
+#       Massalia (Arredondo et al. 2024, PSJ 5, 37), and mostly OH on 16
+#       Psyche, molecular water at most 39 ppm (Jarmak et al. 2024, PSJ).
+#       Surface OH and surface H2O are kept apart, and neither is a bulk
+#       credit, so the zeros stay.
 
 TAXONOMY_COMPOSITION: Dict[str, dict] = {
 
@@ -153,13 +158,22 @@ TAXONOMY_COMPOSITION: Dict[str, dict] = {
         "metal_fraction":    0.01,
         "silicate_fraction": 0.30,
         "carbon_fraction":   0.04,
-        # An estimate, read as bound water.  UNDER REVIEW (General_Research
-        # rc-334): Bennu, a B-type, returned 0.84-0.95 wt% H (Lauretta et al.
+        # A class SCENARIO, read as bound water (General_Research rc-334):
+        # Bennu, a B-type, returned 0.84-0.95 wt% H (Lauretta et al.
         # 2024, MAPS 59, 2453, p. 2481), at most 7.5-8.5 wt% H2O even if all
         # of it were water, 2.4-2.7x below 0.20; the sample's hydration is
         # mostly OH (Kaplan et al. 2026, MAPS) and its interlayer water up to
         # ~2 wt% (King et al. 2026, MAPS 61, 1077, p. 1088).  Returned
         # regolith is not the interior or the class, so the value stays.
+        # Body-specific surface evidence beside the B and C priors, none a
+        # whole-body or recoverable figure (rc-1078): JWST puts 2 Pallas and
+        # 10 Hygiea at a weighted 0.88 and 0.53 wt% H, ~7.9 and ~4.7 wt%
+        # H2O-equivalent if all of it were water (Rivkin et al. 2025, PSJ 6,
+        # 9, Table 3).  A miner's water needs a water state and an extraction
+        # yield on top.  One body can read B or C by wavelength: (142) Polana
+        # is blue in the visible and red in the near-IR, with a 2.71 um OH
+        # band (Milliken et al. 2026, MAPS, Fig. 14a), and B against C moves
+        # the modelled water by 50 kg/t (rc-1075).
         "ice_fraction":      0.20,
         "notes": "Bluest C-complex; possible metamorphic overprint.  v1.5.0: "
                  "carbon 0.30 -> 0.04, as C.  Density 1.30 is the small-body "
@@ -191,6 +205,13 @@ TAXONOMY_COMPOSITION: Dict[str, dict] = {
         "group": "C-complex",
         "composition": "Transitional C/B: carbonaceous, moderate hydration",
         "minerals": ["phyllosilicates", "carbon"],
+        # Kept on Carry (2012) Table 3, p. 26: the Cb densities known to 50%
+        # average 1.43 +/- 0.74 (N=6), to 20% 1.25 +/- 0.21 (N=3).  SiMDA's
+        # larger, looser sample has a Cb median of 1.79 (N=13, mean 1.72;
+        # Kretlow, SiMDA 2024).  The precise subset is the anchor, and an
+        # estimate that sizes small bodies may sit below a large-body mean
+        # (DENSITY_EVIDENCE); the 0.39 g/cm3 gap is unreconciled
+        # (General_Research rc-562).
         "density_est_gcm3":  1.40,
         "metal_fraction":    0.01,
         "silicate_fraction": 0.32,
@@ -372,8 +393,9 @@ TAXONOMY_COMPOSITION: Dict[str, dict] = {
         "minerals": ["enstatite", "nickel-iron", "troilite"],
         "density_est_gcm3":  2.90,
         "metal_fraction":    0.25,
-        # Unsourced, as are Xk's 0.45 and so the X and Xc mixtures (0.44,
-        # 0.47).  The X complex is compositionally degenerate across albedos
+        # A SCENARIO with no source, as are Xk's 0.45 and so the X and Xc
+        # mixtures (0.44, 0.47), kept until a matched mineralogical basis
+        # exists.  The X complex is compositionally degenerate across albedos
         # of a few percent to 50% and a spectrum gives no bulk silicate mass
         # (DeMeo & Carry 2015, Asteroids IV, pp. 16-18; General_Research
         # rc-346).  No replacement is known.
@@ -456,10 +478,11 @@ TAXONOMY_COMPOSITION: Dict[str, dict] = {
         "density_est_gcm3":  2.50,
         "metal_fraction":    0.08,
         "silicate_fraction": 0.72,
-        # Unsourced, and UNDER REVIEW (General_Research rc-350): CV chondrites
+        # A SCENARIO with no source (General_Research rc-350): CV chondrites
         # carry 0.3-1.8 wt% C, mean 0.77 (Smith et al. 2004, MAPS 39, 2009,
         # p. 2028, after Kerridge 1985 and Pearson 2003), a tenth of this.
-        # No CO figure has been read, so the value stays.
+        # No CO figure has been read, and a CV meteorite's carbon is not a
+        # K-type asteroid's, so the value stays until a K-matched one exists.
         "carbon_fraction":   0.08,
         "ice_fraction":      0.00,
         "notes": "Intermediate C and S features; moderate albedo",
@@ -521,10 +544,11 @@ TAXONOMY_COMPOSITION: Dict[str, dict] = {
         "density_est_gcm3":  1.80,
         "metal_fraction":    0.05,
         "silicate_fraction": 0.40,
-        # Borrowed from the D-types' Tagish Lake.  Large T-types match CI
-        # better than Tagish Lake in brightness and slope (Kwon et al. 2022,
-        # A&A 666, A173, pp. 11-12), though a spectral match gives no carbon
-        # figure (General_Research rc-353).
+        # A SCENARIO borrowed from the D-types' Tagish Lake.  Large T-types
+        # match CI better than Tagish Lake in brightness and slope (Kwon et
+        # al. 2022, A&A 666, A173, pp. 11-12), though a spectral match gives
+        # no carbon figure, so the transfer stays a scenario
+        # (General_Research rc-353).
         "carbon_fraction":   0.04,
         "ice_fraction":      0.10,
         "notes": "Featureless red; possibly primitive body.  v1.10.0: carbon "
@@ -559,6 +583,13 @@ TAXONOMY_COMPOSITION: Dict[str, dict] = {
         # A&A 671, A77, Table 5), with no class distribution
         # (General_Research rc-496).
         "density_est_gcm3":  3.90,
+        # A CLASS INFERENCE, not a body's metal inventory.  An Xc with an
+        # albedo in [0.10, 0.30) is read as M, so 21 Lutetia (p_V 0.13 or
+        # 0.18) takes 500 kg/t metal here, where its surface reads otherwise:
+        # region-dependent 3 um band depths (Rivkin et al. 2011, Icarus 216)
+        # and chondritic material in the region Rosetta/VIRTIS saw (Coradini
+        # et al. 2011, Science 334, 492).  Neither quantifies bulk metal
+        # (General_Research rc-1083).
         "metal_fraction":    0.50,
         "silicate_fraction": 0.45,
         "carbon_fraction":   0.01,
