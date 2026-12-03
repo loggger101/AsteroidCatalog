@@ -358,10 +358,25 @@ Since 1.4.0, source by source and before precedence picks a value:
   names both). 41 Daphne's mass error bar is published as given, with
   `estimated_mass_sigma_level` 3 beside it (Carry et al. 2019); every other
   bar is read as one sigma, which for a 3-sigma bar makes the mass screen
-  stricter, never looser. 8812, 38535 and 66167 carry
-  `rotation_period_relation` `>`: JPL's bulk value is the Lightcurve
-  Database's lower limit (`rotation_period_reference`). An empty relation
-  means the period was not audited, not that it is exact.
+  stricter, never looser. For 8812, 38535 and 66167 JPL's bulk value is the
+  Lightcurve Database's lower limit. Since 1.18.0 another source's measured
+  point consistent with it is published instead (`rotation_period_relation`
+  `=`: 8812 8.046 h, 38535 55.11 h, from SsODNet); without one the bound
+  stays, marked `>` (66167). `rotation_period_reference` keeps the bound
+  either way. An empty relation means the period was not audited, not that
+  it is exact.
+- **A binary's row is the system** (1.18.0). Its mass is the mutual orbit's,
+  so its diameter is the sphere of both components' volumes: 617 Patroclus
+  128.71 km (was 106, density 2.27 → 1.27), 90 Antiope 101.55 km (97.64,
+  1.71 → 1.52) and 69230 Hermes 0.7131 km (0.80). Hermes's SsODNet mass was
+  that service's product of a density and the 0.80 km sphere, so it is set
+  aside, and the measured density, 1.81, sets the mass on the system volume.
+  Size the primary alone from the component papers in CITATIONS.md.
+- **`mass_method`** (1.18.0): how the provider reached the published mass,
+  from the ssoCard (`Bin-Genoid`, `EPHEM`, `DEFLECT`, … or `Computed`, a mass
+  derived from a density and a diameter rather than measured), for rows the
+  SsODNet reference map covers. Empty means not mapped; `mass_measured`
+  keeps its meaning.
 - **When every mass contradicts the diameter,** the quantity fewer sources
   report goes: De Sitter's lone MP3C mass, or a TNO binary's lone MP3C
   diameter, which is then re-derived.

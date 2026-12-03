@@ -14,6 +14,44 @@ moving it is not evidence that a number changed.
 
 ---
 
+## 0.20.0 - 2026-12-03 — data contract **1.18.0**
+
+Three decisions the owner took on 2026-12-03, on General_Research rc-895,
+rc-903, rc-904 and rc-1014.
+
+**A binary's row is the system.** A binary's mass is the mutual orbit's,
+the system's, and its row now sizes the system too: the diameter is the
+sphere of both components' summed volume (`merge.SHAPE_MODEL_VOLUMES`, with
+each component's uncertainty propagated). 617 Patroclus: Mueller et al.
+(2010)'s 106 and 98 km components, 128.71 km, density 2.27 → 1.27 (Grundy et
+al. 2018's system mass over it gives 1.26, inside Mueller's 1.08 ± 0.33). 90
+Antiope: Bartczak et al. (2014)'s two SAGE components, 101.55 km (was 97.64),
+1.71 → 1.52 (Bartczak's own mass over it is their 1.67). 69230 Hermes:
+Marchis et al. (2012)'s two 566 m components, 0.7131 km (was 0.80, their
+area-equivalent system size). Hermes's SsODNet mass was that service's
+product of Descamps (2008)'s density and the 0.80 km sphere; it is set aside
+(`derived_mass_from`), and the measured 1.81 g/cm³ gives 3.44 × 10¹¹ kg on
+the system volume, `mass_measured` False and `density_measured` True. Tests
+pin all three, and keeping Hermes's computed mass puts its density at 2.56.
+
+**A measured period outranks a known lower limit.** Where a body record says
+the selected period is a bound and another source gives a point consistent
+with it, the point is published, `rotation_period_relation` `=`, the bound
+kept in `rotation_period_reference`. 8812 Kravtsov 1.9 → 8.046 h and 38535
+1.02 → 55.11 h, both SsODNet's; 66167 has no point and keeps 1.73 h, `>`. A
+point that contradicts the bound is not taken.
+
+**`mass_method`: how the published mass was reached.** The ssoCard's method
+label (`Bin-Genoid`, `EPHEM`, `DEFLECT`, … or `Computed`) for the rows the
+SsODNet reference map covers whose published mass is SsODNet's and whose card
+agrees; empty elsewhere. `mass_measured` keeps its meaning. The map now runs
+before the catalog is saved, since it feeds a column.
+
+**What moves.** Patroclus, Antiope and Hermes's `diameter_km`,
+`diameter_sigma_km`, `diameter_provider` and density, Hermes's mass and its
+two flags; 8812's and 38535's `rotation_period_h` and provider. New column
+`mass_method`. No other row moves.
+
 ## 0.19.0 - 2026-12-03 — data contract **1.17.0**
 
 **Body records: a paper's word on one body, kept beside the bulk value.**

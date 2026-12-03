@@ -652,11 +652,13 @@ diameter unless a row says otherwise.
   <https://doi.org/10.1088/0004-6256/150/2/54>, Table 3 and §3.5 — primary
   extents 0.992, 0.938 and 0.964 km, primary mass (4.656 ± 0.43) × 10¹¹ kg,
   density 1.381 ± 0.244 g/cm³. Read by General_Research (R1028).
-- **Binaries whose row mixes scopes** (rc-895, rc-903, rc-904, open: changing
-  a published diameter to a system or component volume needs the consumers'
-  radius uses reviewed first). One row holds one diameter and one mass, and
-  for these three they describe different things; the density is computed
-  from them as for any row.
+- **Binaries: the row is the system** (rc-895, rc-903, rc-904). Until 1.18.0
+  one row held one component's or an area-equivalent diameter beside the
+  system's mass, and the density was computed from the two. Since 1.18.0, by
+  the owner's decision, the diameter is the sphere of both components'
+  summed volume (`merge.SHAPE_MODEL_VOLUMES`): Patroclus 128.71 km and 1.27
+  g/cm³, Antiope 101.55 km and 1.52, Hermes 0.7131 km with its measured 1.81
+  g/cm³ setting the mass, 3.44 × 10¹¹ kg. What each source gave:
   - *617 Patroclus*. Diameter 106 ± 11 km, SsODNet, whose card cites
     MacLennan et al. (2022); it equals Patroclus's own thermal diameter in
     Mueller et al. (2010), *Eclipsing binary Trojan asteroid Patroclus:
@@ -687,8 +689,9 @@ diameter unless a row says otherwise.
     `Bin-PheMu`); the MASS, 4.85 × 10¹¹ kg with no sigma, is SsODNet's
     product of that density and the 0.80 km sphere (card method `Computed`,
     Berthier et al. 2023), not an independent measurement, though the row
-    marks it measured. With the 0.713 km volume the same density gives 3.44 ×
-    10¹¹ kg.
+    marked it measured. With the 0.713 km volume the same density gives 3.44
+    × 10¹¹ kg, which the catalog now publishes, `mass_measured` False and
+    `density_measured` True.
 - **3548 Eurybates** (rc-928, open). Diameter 69.3 ± 1.4 km and mass (1.499 ±
   0.034) × 10¹⁷ kg, both SsODNet, whose card cites Mottola et al. (2023) for
   the diameter and Brown et al. (2021) with Varfolomeev & Emelyanov (2025)
@@ -1011,8 +1014,9 @@ gives them, and the module lists what has no source at all.
   solutions in SsODNet that the merge does not select, because JPL ranks
   first for periods: 8812 at 8.046 ± 0.295 h (Sergeyev et al. 2025) and 38535
   at 55.11 ± 0.01 h (Ďurech & Hanuš 2023), both above JPL's bounds (ssoCards
-  read 2026-12-03). Preferring a point over a bound is a precedence change
-  not yet made.
+  read 2026-12-03). Since 1.18.0 a point consistent with a known bound is
+  published in its place, with `rotation_period_relation` `=` and the bound in
+  `rotation_period_reference`; 66167 has no point and keeps its `>`.
 - Alarcon, M. R., Licandro, J., and Serra-Ricart, M. (2026), *A dedicated
   survey of fast-rotating near-Earth asteroids with the Two-meter Twin
   Telescope. I*, A&A 707, A262, <https://doi.org/10.1051/0004-6361/202558528>,
