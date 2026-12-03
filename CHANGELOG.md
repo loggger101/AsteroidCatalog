@@ -14,6 +14,29 @@ moving it is not evidence that a number changed.
 
 ---
 
+## 0.18.0 - 2026-12-03 — data contract **1.16.0**
+
+**185851 (2000 DP107) takes its primary's radar volume.** SsODNet's 0.960
+km for this binary's primary is no volume-equivalent sphere (the radar
+extents are 0.992, 0.938 and 0.964 km), and beside its mass, 4.62 × 10¹¹ kg,
+a primary's, it gave 1.00 g/cm³. Naidu et al. (2015, AJ 150, 54, Table 3)
+give the primary's volume, 0.337 km³ ± 15%, now in
+`merge.SHAPE_MODEL_VOLUMES`: 0.8634 ± 0.043 km, 1.372 g/cm³, against Naidu's
+own 1.381 ± 0.244 from their primary mass, the second route the table
+requires (General_Research rc-894). The first non-spacecraft entry: the
+table's message now says "a published shape model". A test pins the row,
+and the old 1.00 returns without the entry.
+
+3548 Eurybates is not added (rc-928 stays open): its 69.3 km is Mottola et
+al. (2023)'s surface-equivalent diameter, and their convex volume would give
+0.898 g/cm³ for 0.860, but the volume's uncertainty was not read, and the
+table takes no entry without one. CITATIONS.md records the trace.
+
+**What moves.** On 185851 only: `diameter_km` 0.960 → 0.8634,
+`diameter_sigma_km` 0.043 → 0.0432, `diameter_provider` SsODNet → `shape
+model`, `density_gcm3` 0.998 → 1.372, and whatever the published diameter
+feeds. Its mass and every other row are unchanged.
+
 ## 0.17.0 - 2026-12-03 — data contract **1.15.0**
 
 **`comp_class_albedo_range`: how firmly an X-type's albedo picks its row.**

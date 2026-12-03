@@ -202,8 +202,12 @@ def test_shape_model_diameters_are_volume_equivalent():
     give the density JPL SBDB quotes, within JPL's sigma.  (Not JPL's
     diameter: Bennu's 0.48444 km is twice an average radius.)"""
     from asteroid_catalog import merge
-    mass_kg = {"433": 6.687e15, "4": 2.59028e20, "101955": 7.3304e10}
-    jpl_rho = {"433": (2.67, 0.03), "4": (3.460, 0.005), "101955": (1.194, 0.003)}
+    # 185851 has no JPL density: its second route is Naidu et al. 2015's own
+    # primary mass and density (1.381 +/- 0.244).
+    mass_kg = {"433": 6.687e15, "4": 2.59028e20, "101955": 7.3304e10,
+               "185851": 4.656e11}
+    jpl_rho = {"433": (2.67, 0.03), "4": (3.460, 0.005), "101955": (1.194, 0.003),
+               "185851": (1.381, 0.244)}
     assert set(merge.SHAPE_MODEL_VOLUMES) == set(jpl_rho)
     for des, entry in merge.SHAPE_MODEL_VOLUMES.items():
         d = merge._volume_equivalent_km(entry["volume_km3"])
@@ -228,6 +232,35 @@ def test_vesta_and_bennu_take_their_mission_volumes():
     assert out.loc["101955", "diameter_km"] == pytest.approx(0.48934, abs=1e-5)
     assert out.loc["101955", "density_gcm3"] == pytest.approx(1.195, abs=0.002)
     assert (out["diameter_provider"] == "shape model").all()
+
+
+def test_2000_dp107_takes_its_primarys_radar_volume():
+    """General_Research rc-894: SsODNet's 0.960 km beside the primary's mass
+    gave 1.00 g/cm3; Naidu et al. 2015's radar volume, 0.337 km3, gives
+    0.863 km and 1.37, against their own 1.381 +/- 0.244.  Without the entry
+    the 1.00 comes back."""
+    from asteroid_catalog import merge
+    jpl = {"designation": ["185851"], "semi_major_axis_au": [1.37],
+           "absolute_magnitude_h": [18.03], "spectral_type": ["C"]}
+    ssod = {"designation": ["185851"], "diameter_km": [0.960],
+            "diameter_sigma_km": [0.043],
+            "estimated_mass_kg": [4.62258793159e11],
+            "estimated_mass_sigma_kg": [4.7176508551e10]}
+    row = _build(jpl, ssod).loc["185851"]
+    assert row["diameter_km"] == pytest.approx(0.863, abs=0.001)
+    assert row["diameter_sigma_km"] == pytest.approx(0.863 * 0.05, abs=0.001)
+    assert row["diameter_provider"] == "shape model"
+    assert row["density_gcm3"] == pytest.approx(4.62258793159e11 / 0.337e12, abs=1e-6)
+    assert row["estimated_mass_kg"] == 4.62258793159e11, "the mass is untouched"
+    del merge.SHAPE_MODEL_VOLUMES["185851"]
+    try:
+        old = _build(jpl, ssod).loc["185851"]
+    finally:
+        merge.SHAPE_MODEL_VOLUMES["185851"] = {
+            "volume_km3": 0.337, "volume_sigma_km3": 0.337 * 0.15,
+            "source": "Naidu et al. 2015, AJ 150, 54 (radar; the primary)"}
+    assert old["diameter_km"] == 0.960
+    assert old["density_gcm3"] == pytest.approx(0.998, abs=0.001)
 
 
 def test_a_mass_without_a_determination_is_refused():

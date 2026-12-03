@@ -633,6 +633,29 @@ diameter unless a row says otherwise.
   +226/−245 kg/m³ with 2.73 ± 0.19 km citing Huang, which is why the
   density and the catalog's diameter reproduce the mass. Whether to move
   Toutatis to the radar volume is open (General_Research rc-965).
+- **185851 (2000 DP107)** (rc-894). Since 1.16.0 the diameter is the
+  primary's radar volume, 0.337 km³ ± 15%, as a 0.863 km sphere
+  (`merge.SHAPE_MODEL_VOLUMES`), beside SsODNet's mass, 4.62 × 10¹¹ kg: 1.37
+  g/cm³, where SsODNet's 0.960 km gave 1.00. Naidu et al. (2015),
+  *Radar imaging and characterization of the binary near-Earth asteroid
+  (185851) 2000 DP107*, AJ 150, 54,
+  <https://doi.org/10.1088/0004-6256/150/2/54>, Table 3 and §3.5 — primary
+  extents 0.992, 0.938 and 0.964 km, primary mass (4.656 ± 0.43) × 10¹¹ kg,
+  density 1.381 ± 0.244 g/cm³. Read by General_Research (R1028).
+- **3548 Eurybates** (rc-928, open). Diameter 69.3 ± 1.4 km and mass (1.499 ±
+  0.034) × 10¹⁷ kg, both SsODNet, whose card cites Mottola et al. (2023) for
+  the diameter and Brown et al. (2021) with Varfolomeev & Emelyanov (2025)
+  for the mass. Mottola et al. (2023), *Shape models of Lucy targets
+  (3548) Eurybates and (21900) Orus from disk-integrated photometry*, PSJ 4,
+  18, <https://doi.org/10.3847/PSJ/acaf79>, Table 3 and §4.5 — 69.3 km is a
+  SURFACE-equivalent diameter,
+  and the convex model's volume is 1.67 × 10⁵ km³, which at the catalog's mass
+  gives 0.898 g/cm³ against the sphere's 0.860; it is not adopted because the
+  volume's uncertainty was not read. Brown et al. (2021), *The orbit
+  and density of the Jupiter Trojan satellite system Eurybates–Queta*, PSJ 2,
+  170, <https://doi.org/10.3847/PSJ/ac07b0>, §3 — (1.51 ± 0.03) × 10¹⁷ kg,
+  1.1 ± 0.3 g/cm³ on a WISE volume. Mottola et al. classify
+  Eurybates C by its phase curve; the catalog's P is SsODNet's label.
 
 **Composition**
 

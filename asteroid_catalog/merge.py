@@ -338,6 +338,15 @@ def _adopt_whole_orbits(merged: pd.DataFrame, src_name: str) -> None:
 #              0.48444 km is twice Daly's AVERAGE radius (242.22 m), not the
 #              equal-volume sphere; the earlier SPC model, 0.0615 +/- 0.0001
 #              km3, agrees with the volume.
+#   185851     the PRIMARY of the binary, 0.337 km3 +/- 15% from Arecibo and
+#   2000 DP107 Goldstone radar (Naidu et al. 2015, AJ 150, 54, Table 3, as
+#              General_Research read it), so 0.863 +/- 5% km; the principal
+#              extents are 0.992, 0.938 and 0.964 km, and SsODNet's 0.960 km
+#              is no volume-equivalent sphere.  Second route: Naidu's primary
+#              mass, 4.656e11 kg, over this volume is their 1.381 +/- 0.244
+#              g/cm3; the catalog's mass, 4.62e11 kg, a primary's, gives 1.37
+#              where the 0.960 km sphere gave 1.00 (General_Research rc-894).
+#              JPL SBDB has no density for it.
 # Against JPL SBDB's densities, data-2026-09-29c had Eros at -12.3% (JPL
 # +/- 1%), Vesta -1.4% and Bennu +0.9% (both outside JPL's sigma), and
 # Ceres, Ryugu, Ida, Itokawa, Lutetia, Mathilde and Didymos within it.  Add a
@@ -349,6 +358,8 @@ SHAPE_MODEL_VOLUMES: Dict[str, dict] = {
           "source": "Park et al. 2025, Nat. Astron. 9, 824 (Dawn)"},
     "101955": {"volume_km3": 0.061354, "volume_sigma_km3": 0.00006,
                "source": "Daly et al. 2020, Sci. Adv. 6, eabd3649 (OSIRIS-REx)"},
+    "185851": {"volume_km3": 0.337, "volume_sigma_km3": 0.337 * 0.15,
+               "source": "Naidu et al. 2015, AJ 150, 54 (radar; the primary)"},
 }
 SHAPE_MODEL_PROVIDER = "shape model"
 
@@ -370,7 +381,7 @@ def _apply_shape_models(merged: pd.DataFrame) -> pd.DataFrame:
             merged.at[i, "diameter_sigma_km"] = d * entry["volume_sigma_km3"] / (3.0 * entry["volume_km3"])
         merged.at[i, "diameter_provider"] = SHAPE_MODEL_PROVIDER
     if hit.any():
-        say(f"        diameter: {int(hit.sum()):,} taken from a spacecraft shape "
+        say(f"        diameter: {int(hit.sum()):,} taken from a published shape "
             f"model's volume ({merged.loc[hit, 'designation'].tolist()})")
     return merged
 
