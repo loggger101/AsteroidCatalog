@@ -19,6 +19,9 @@ from .physics import (
     albedo_from_h_and_diameter, bulk_density_gcm3, density_limits,
     diameter_from_mass_km, sphere_volume_m3,
 )
+from .gaia_taxonomy import agreement as gaia_agreement
+from .gaia_taxonomy import in_domain as gaia_in_domain
+from .gaia_taxonomy import source_label as gaia_source_label
 from .mineralogy import phases_detailed_json, phases_json
 from .taxonomy import (
     TAXONOMY_COMPOSITION, _BLANK_CLASSES, _bus_demeo_case, _by_distinct,
@@ -56,6 +59,10 @@ def enrich_composition(df: pd.DataFrame) -> pd.DataFrame:
             • "source"         → arrived from a fetcher (JPL spec_B, SsODNet
                                  taxonomy.class, MP3C taxonomy, …)
             • "tholen"         → filled from spectral_type_tholen (step 2a)
+            • "gaia_placeholder" → read from the body's Gaia DR4 spectrum by
+                                 this package's placeholder classifier
+                                 (step 2a'', gaia_taxonomy.py); "gaia_dr4"
+                                 once the DR4 taxonomy paper's map is in
             • "orbit"          → D, for an untyped Trojan or beyond (2a')
             • "albedo"         → inferred from measured albedo (step 2b)
             • "albedo_assumed" → inferred from the assumed albedo behind an
@@ -74,6 +81,7 @@ def enrich_composition(df: pd.DataFrame) -> pd.DataFrame:
     say("\n  Enriching composition data ...")
     df = df.copy()
     _classify(df)
+    _check_against_gaia(df)
     limits_group = _add_composition(df)
     _reconcile_density_and_mass(df, limits_group)
     return df
@@ -135,6 +143,27 @@ def _classify(df: pd.DataFrame) -> None:
         if n_thol:
             say(f"       Spectral type filled from Tholen for {n_thol:,} entries")
 
+    # ── 2a''. A class read from the body's own Gaia DR4 spectrum (1.13.0) ──
+    # After every class a source gave, before every inference from an orbit
+    # or an albedo: it reads this body's spectrum, and cross-validated it
+    # beats the albedo rule on the bodies that have both (gaia_taxonomy.py,
+    # gaia_class_model.MODEL["metrics"]).  Labelled by its classifier,
+    # "gaia_placeholder" until the DR4 taxonomy paper's map replaces it.
+    # Only inside 4.6 AU (gaia_taxonomy.in_domain): beyond, the orbit rule
+    # below types the body, as before.
+    if "gaia_spectral_class" in df.columns:
+        g = df["gaia_spectral_class"].astype("string").str.strip()
+        g = g.where(~g.isin(_BLANK_CLASSES))
+        a_au = df.get("semi_major_axis_au", pd.Series(np.nan, index=df.index))
+        gaia_mask = df["spectral_type"].isna() & g.notna() & gaia_in_domain(a_au)
+        df.loc[gaia_mask, "spectral_type"] = g[gaia_mask]
+        clf = (df["gaia_spectral_classifier"] if "gaia_spectral_classifier" in df.columns
+               else pd.Series(pd.NA, index=df.index))
+        df.loc[gaia_mask, "spectral_type_source"] = clf[gaia_mask].map(gaia_source_label)
+        n_gaia = int(gaia_mask.sum())
+        if n_gaia:
+            say(f"       Spectral type from the Gaia DR4 spectrum for {n_gaia:,} entries")
+
     # ── 2a'. From the Trojans out, the orbit says more than the albedo ─────
     # The albedo inference below reads a bright surface as basalt (V) or stone
     # (S), which is right in the main belt and wrong past Jupiter, where a
@@ -194,6 +223,26 @@ def _classify(df: pd.DataFrame) -> None:
         say(f"       Spectral type inferred from the ASSUMED albedo for "
             f"{n_ass:,} entries (H-derived diameters, and measured ones "
             f"with no albedo)")
+
+
+def _check_against_gaia(df: pd.DataFrame) -> None:
+    """`spectral_type_gaia_agrees`: a measured class against its Gaia spectrum.
+
+    The catalog's `<stem>_sources_agree` columns compare numbers; this is the
+    one for a class.  NA unless a source measured the class and Gaia committed
+    one too (gaia_taxonomy.agreement).  Nothing is overridden: a disagreement
+    is said, not settled.
+    """
+    if "gaia_spectral_class" not in df.columns:
+        return
+    agree = gaia_agreement(df["spectral_type"], df["spectral_type_source"],
+                           df["gaia_spectral_class"])
+    df["spectral_type_gaia_agrees"] = agree
+    n = int(agree.notna().sum())
+    if n:
+        say(f"       Measured class against its Gaia spectrum: {int(agree.sum()):,} of "
+            f"{n:,} agree; {n - int(agree.sum()):,} disagree "
+            f"(`spectral_type_gaia_agrees`)")
 
 
 def composition_classes(df: pd.DataFrame):

@@ -29,6 +29,8 @@ from .config import CONFIG, CatalogConfig
 from .derive import derive_missing_diameters
 from .enrich import enrich_composition
 from .akari import fetch_akari
+from .gaia import build_info_entry as gaia_build_info
+from .gaia import fetch_gaia
 from .identity import fetch_mpc_identifications
 from .jpl import fetch_jpl_sbdb
 from .merge import deduplicate_catalog, merge_sources
@@ -75,6 +77,10 @@ def build_info(sources: Dict[str, pd.DataFrame], links, config: CatalogConfig,
         "ssodnet_property_refs": (
             dict(refs_summary(refs), file=REFS_FILENAME) if refs is not None
             else {"bodies": 0, "rows": 0, "note": "not mapped in this build"}),
+        # Which classifier named the Gaia spectral classes, with its metrics:
+        # the placeholder until the DR4 taxonomy paper's map replaces it.
+        "gaia": (gaia_build_info(sources.get("Gaia DR4"))
+                 if config.use_gaia else {"note": "Gaia DR4 not used in this build"}),
     }
 
 
@@ -119,6 +125,11 @@ def build_catalog(config: CatalogConfig = CONFIG) -> pd.DataFrame:
         # NEOWISE (akari.py); it supplies few values no one else has.
         "AKARI":    fetch_akari(config)    if config.use_akari    else pd.DataFrame(),
         "MP3C":     fetch_mp3c(config)     if config.use_mp3c     else pd.DataFrame(),
+        # Gaia DR4 last: its spin periods fill bodies no one else has a period
+        # for and are compared with the others everywhere, but one Gaia-only
+        # period in five may be wrong (gaia.py), so it never outranks a
+        # catalog's.  Its other values (pole, shape, classes) are its alone.
+        "Gaia DR4": fetch_gaia(config)     if config.use_gaia     else pd.DataFrame(),
     }
 
     source_counts = {name: len(df) for name, df in sources.items()}
