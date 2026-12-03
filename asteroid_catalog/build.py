@@ -38,7 +38,7 @@ from .mp3c import fetch_mp3c
 from .neowise import fetch_neowise
 from .release import BUILD_INFO
 from .ssodnet import fetch_ssodnet
-from .ssodnet_refs import REFS_FILENAME, property_refs, refs_summary
+from .ssodnet_refs import REFS_FILENAME, mass_method, property_refs, refs_summary
 from .validate import apply_final_gates, validate_and_filter
 
 # `to_csv` defaults its line terminator to os.linesep, which would make a
@@ -174,6 +174,15 @@ def build_catalog(config: CatalogConfig = CONFIG) -> pd.DataFrame:
     say("\n  Final duplicate sweep ...")
     catalog = deduplicate_catalog(catalog, key="designation", label="final")
 
+    # ── Step 4c: SsODNet's references, and the mass method they give ────────
+    # Before the save since 1.18.0: `mass_method` is read off the map and is
+    # a catalog column.  A build that maps nothing writes it empty.
+    refs = None
+    ssodnet = sources.get("SsODNet")
+    if config.use_ssodnet_property_refs and ssodnet is not None and not ssodnet.empty:
+        refs = property_refs(ssodnet, config, catalog)
+    catalog["mass_method"] = mass_method(catalog, refs)
+
     # ── Step 5: Metadata + sort ──────────────────────────────────────────────
     catalog["catalog_date"]      = t0.strftime("%Y-%m-%d")
     catalog["pipeline_version"]  = config.pipeline_version
@@ -190,10 +199,7 @@ def build_catalog(config: CatalogConfig = CONFIG) -> pd.DataFrame:
     os.makedirs(config.output_dir, exist_ok=True)
     catalog.to_csv(catalog_path, index=False, lineterminator=_CSV_LINE_END)
     say(f"\n       Catalog saved  -> {catalog_path}")
-    refs = None
-    ssodnet = sources.get("SsODNet")
-    if config.use_ssodnet_property_refs and ssodnet is not None and not ssodnet.empty:
-        refs = property_refs(ssodnet, config, catalog)
+    if refs is not None:
         refs.to_csv(os.path.join(config.output_dir, REFS_FILENAME), index=False,
                     lineterminator=_CSV_LINE_END)
     info_path = os.path.join(config.output_dir, BUILD_INFO_FILENAME)

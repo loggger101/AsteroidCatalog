@@ -271,6 +271,30 @@ def mark_selected(df: pd.DataFrame, catalog: Optional[pd.DataFrame]) -> pd.DataF
     return df
 
 
+def mass_method(catalog: pd.DataFrame, refs: Optional[pd.DataFrame]) -> pd.Series:
+    """`mass_method` (1.18.0): how the provider reached the published mass.
+
+    The ssoCard's method label for the mass ("Bin-Genoid", "EPHEM",
+    "DEFLECT", ... or "Computed", a mass SsODNet derived from a density and a
+    diameter rather than measured), for the rows the map covers whose
+    published mass is SsODNet's and whose card agrees with it.  Empty
+    elsewhere: not "unknown method", only "not mapped".  `mass_measured`
+    keeps its meaning (the owner's decision on General_Research rc-904);
+    this column is what lets a reader tell a computed mass from a measured
+    one.
+    """
+    out = pd.Series(pd.NA, index=catalog.index, dtype="string")
+    if refs is None or refs.empty or "designation" not in catalog.columns:
+        return out
+    m = refs[(refs["property"] == "estimated_mass_kg")
+             & refs["catalog_selected"].fillna(False).astype(bool)
+             & refs["values_agree"].fillna(False).astype(bool)
+             & refs["method"].fillna("").astype(str).ne("")]
+    by_des = dict(zip(m["designation"].astype(str), m["method"].astype(str)))
+    mapped = catalog["designation"].astype(str).map(by_des)
+    return out.where(mapped.isna(), mapped.astype("string"))
+
+
 def property_refs(ssodnet: pd.DataFrame, config: CatalogConfig,
                   catalog: Optional[pd.DataFrame] = None) -> pd.DataFrame:
     """The companion map for one build's SsODNet frame.

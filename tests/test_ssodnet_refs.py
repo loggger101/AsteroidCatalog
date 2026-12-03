@@ -177,3 +177,24 @@ def test_catalog_selected_says_whether_the_published_value_is_ssodnets(monkeypat
     assert kag.isna().all(), "a body the catalog does not hold"
     # Without the catalog the column is empty, never a guess.
     assert R.property_refs(_frame(), CatalogConfig())["catalog_selected"].isna().all()
+
+
+def test_mass_method_reports_how_the_published_mass_was_reached(monkeypatch):
+    """1.18.0 (owner's decision on General_Research rc-904): the card's mass
+    method beside the mass, only where the published mass is SsODNet's and
+    the card agrees; a Computed mass is visible as such, mass_measured is not
+    touched here."""
+    ceres = _card("Ceres", 1)
+    ceres["parameters"]["physical"]["mass"]["method"] = [{"label": "Computed"}]
+    kag = _card("Kagara", 469705, mass=1.0e18, diameter=170.0)
+    kag["parameters"]["physical"]["mass"]["method"] = [{"label": "Bin-Genoid"}]
+    monkeypatch.setattr(R.requests, "get", lambda url, timeout: _Resp([ceres, kag]))
+    monkeypatch.setattr(R, "PAUSE_S", 0)
+    catalog = pd.DataFrame({"designation": ["1", "469705", "2"],
+                            "mass_provider": ["SsODNet", "MP3C", pd.NA]})
+    refs = R.property_refs(_frame(), CatalogConfig(), catalog)
+    got = R.mass_method(catalog, refs)
+    assert got.iloc[0] == "Computed"
+    assert pd.isna(got.iloc[1]), "another source's mass was published"
+    assert pd.isna(got.iloc[2]), "not mapped"
+    assert R.mass_method(catalog, None).isna().all()
