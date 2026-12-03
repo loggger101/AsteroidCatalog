@@ -105,8 +105,16 @@ four tables) merged onto `data-2026-09-29c`'s measured values, then derived,
 validated, enriched and final-gated (1,568,882 rows), packaged through
 `package_release`'s gate (passed, with the floors of the five sources that
 stand-in does not carry set to 0), read back from the Parquet (the flags
-nullable boolean), and audited. Not run: `asteroid-catalog build` from the
-live sources.
+nullable boolean), and audited.
+
+**Published as `data-2026-12-03`** (1,596,882 bodies, 135 columns), built
+from the live sources by the publish workflow with every gate passed. Read
+back from its Parquet (sha256 matching the manifest), the live build gives the
+same Gaia numbers as the stand-in above: 180,513 Gaia bodies, 16,089 rotation
+periods provided by Gaia DR4, 23,904 `gaia_placeholder` classes and none
+beyond 4.6 AU, 32,999 / 5,406 agree / disagree, 718 binary candidates, and no
+proper eccentricity of 1 or more. 4 Vesta V, 10 Hygiea C, 17 Thetis S,
+433 Eros S and 624 Hektor D all agree with their measured classes.
 
 ---
 
