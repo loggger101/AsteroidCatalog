@@ -61,7 +61,7 @@ from .taxonomy import _BLANK_CLASSES, _bus_demeo_case
 # bodies relative to the 1.4 M that were never measured.  A median that is too
 # LOW yields a diameter that is too LARGE and a mass that is too large by the
 # 1.5 power.  Do not "correct" this by raising the table to taste; that is the
-# same move CLAUDE.md rejects for IN_SPACE_UTILITY.  Quantifying it needs a
+# same move economicspace rejects for IN_SPACE_UTILITY.  Quantifying it needs a
 # debiased size-frequency model, which this module does not have.
 
 # Median measured geometric albedo per spectral type.  DERIVED, not asserted.
