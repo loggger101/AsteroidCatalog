@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Does the package compute what the module computed?
 
-⚠️  THIS PROBES THE 0.1.x EXTRACTION, NOT TODAY'S CODE.  From 0.4.0 (data
+WARNING:  THIS PROBES THE 0.1.x EXTRACTION, NOT TODAY'S CODE.  From 0.4.0 (data
 contract 1.4.0) the package deliberately differs from the pre-split module:
 the albedo tables, the merge's physical screens, the density/mass
 reconciliation and the class Z are all new.  Run against 0.4.0 or later, it

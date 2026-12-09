@@ -50,7 +50,7 @@ from .taxonomy import _BLANK_CLASSES, _bus_demeo_case, composition_entry
 #       The CB chondrites reach 5.66 (Bencubbin), but they are 60-70% metal
 #       and are not what a C-complex spectrum is matched to.
 #
-#       ⚠️  3.6 IS NOT THE DENSEST CO/CV GRAIN DENSITY MEASURED, SO IT IS A
+#       WARNING:  3.6 IS NOT THE DENSEST CO/CV GRAIN DENSITY MEASURED, SO IT IS A
 #       PROVISIONAL SCREEN.  Macke et al. (2011) give CO grain densities of
 #       2.99-3.78 over 33 stones (p. 1854; Lance CO3.5 3.78 +/- 0.04, Table 1)
 #       and a Type 3 average of 3.63, maximum 3.74 (Table 2).  Those are
@@ -58,7 +58,7 @@ from .taxonomy import _BLANK_CLASSES, _bus_demeo_case, composition_entry
 #       replacement either; which analogue each group maps to is the open
 #       question (General_Research rc-610).
 #
-#       ⚠️  K IS THE CLASS THIS CEILING FITS MOST TIGHTLY.  The only K-type
+#       WARNING:  K IS THE CLASS THIS CEILING FITS MOST TIGHTLY.  The only K-type
 #       whose density Carry (2012, Planet. Space Sci. 73, 98, Table 3) has to
 #       20% is 15 Eunomia at 3.54 +/- 0.20, 0.3 sigma under 3.6.  A K-type mass
 #       refused here is worth reading before it is believed wrong.
@@ -89,7 +89,7 @@ from .taxonomy import _BLANK_CLASSES, _bus_demeo_case, composition_entry
 #                              replaced by the class estimate, which is
 #                              realistic.
 #
-#   ⚠️  1.4.0 as first written capped stony groups at 5.0 as IMPOSSIBLE on
+#   WARNING:  1.4.0 as first written capped stony groups at 5.0 as IMPOSSIBLE on
 #   "pallasites ~4.8"; a pallasite can carry far more metal than that, so it
 #   was wrong as physics.  The same 5.0 is right as the measured record, and
 #   is labelled as such.  (Until 1.5.0 this note said nothing had been

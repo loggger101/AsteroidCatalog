@@ -128,7 +128,7 @@ def deduplicate_catalog(
 #   <stem>_sources_agree True when 2+ sources report it and the spread is
 #                        within the tolerance below; NA with fewer than 2.
 #
-# ⚠️  AGREEMENT IS NOT INDEPENDENT CONFIRMATION.  The catalogs share upstream
+# WARNING:  AGREEMENT IS NOT INDEPENDENT CONFIRMATION.  The catalogs share upstream
 # surveys: most JPL diameters are NEOWISE fits, and ssoBFT and MP3C both
 # compile NEOWISE among others.  Two sources agreeing often means one
 # measurement quoted twice.  What agreement does establish is that the
@@ -172,7 +172,7 @@ def deduplicate_catalog(
 #
 # `<stem>_spread` is published so a caller can apply their own.
 #
-# ⚠️  PRECEDENCE PICKS AMONG POSSIBLE VALUES ONLY  (data contract 1.4.0).  Until
+# WARNING:  PRECEDENCE PICKS AMONG POSSIBLE VALUES ONLY  (data contract 1.4.0).  Until
 # 1.3.0 the first source with a value won, whatever the value was, and the
 # 2026-09-23 release published a 29.7 km body at 495 g/cm3 because MP3C was
 # the only source with a mass for it.  Four fields are now screened, source

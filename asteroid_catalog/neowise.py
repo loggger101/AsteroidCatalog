@@ -181,7 +181,7 @@ def _run_async_job(session: requests.Session, params: dict,
 def _as_designation(numbers: pd.Series, prov: Optional[pd.Series]) -> pd.Series:
     r"""IRSA's asteroid_number as a merge key, or the provisional designation.
 
-    ⚠️  `asteroid_number` MUST be rendered as an integer, and this is not a
+    WARNING:  `asteroid_number` MUST be rendered as an integer, and this is not a
     cosmetic point; it is the bug that made this entire source a no-op for
     every large run up to v1.1.0.
 
@@ -195,7 +195,7 @@ def _as_designation(numbers: pd.Series, prov: Optional[pd.Series]) -> pd.Series:
     heard of, and was dropped for having no semi-major axis.
 
     So it worked at small caps and failed at large ones, which is the worst
-    possible shape: the fetcher still printed its ✅ and its row count, and
+    possible shape: the fetcher still printed its success tick and its row count, and
     the only visible trace was neowise_* columns sitting 100% empty in the
     output CSV.  _extract_canonical_designation strips a trailing ".0"
     defensively now as well, but do not rely on that and remove this.
@@ -239,7 +239,7 @@ def fetch_neowise(config: CatalogConfig) -> pd.DataFrame:
     # ORDER BY asteroid_number so small-N runs include the low-numbered
     # (most famous) bodies: Ceres, Vesta, etc.
     top = f"TOP {int(config.neowise_limit)} " if config.neowise_limit else ""
-    # 🚨  THE ORDER BY MUST BE TOTAL, AND `asteroid_number` ALONE IS NOT.
+    # WARNING:  THE ORDER BY MUST BE TOTAL, AND `asteroid_number` ALONE IS NOT.
     #
     # NEOWISE carries 183,408 rows for 143,318 bodies, and 27,864 bodies have
     # more than one.  `deduplicate_catalog` sorts by completeness with
@@ -404,7 +404,7 @@ _NEOWISE_FIT_SLOTS = (
 def mask_unfitted_neowise(df: pd.DataFrame) -> pd.DataFrame:
     """Blank every value NEOWISE assumed rather than measured, and its sentinels.
 
-    ⚠️  AN UNFITTED SLOT STILL CARRIES A NUMBER, AND IT LOOKS LIKE DATA.
+    WARNING:  AN UNFITTED SLOT STILL CARRIES A NUMBER, AND IT LOOKS LIKE DATA.
     Measured over the whole table on 2026-09-22: the 104,788 `DV--` rows carry
     a beaming parameter of ~1.0 +/- 0.2, which is the assumption the fit was
     run with; `DVF-` rows carry beaming 0 +/- 0; unfitted IR albedos include

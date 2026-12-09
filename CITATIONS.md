@@ -4,14 +4,14 @@ This package is a **merger**, not a measurement. Almost nothing in a built
 catalog was observed by this code: it was observed by the surveys below, and
 this package cross-matched, validated and tagged it.
 
-🔔 **Two of the sources ask to be cited as a condition of use.** Those are
-marked. If you publish anything derived from a catalog built with this package,
-those citations travel with it.
+**Two of the sources ask to be cited as a condition of use.** Those are
+marked "citation required". If you publish anything derived from a catalog
+built with this package, those citations travel with it.
 
-⚠️ **One source is non-commercial.** Gaia DR4's values are CC BY-NC 3.0 IGO
+**One source is non-commercial.** Gaia DR4's values are CC BY-NC 3.0 IGO
 (section 1, Gaia), and so is what a catalog derives from them.
 
-⚠️ **Cite the build, not just the package**: the release tag, or for a build
+**Cite the build, not just the package**: the release tag, or for a build
 of your own the `catalog_date` and `pipeline_version` every row carries. JPL
 adds bodies daily, so two builds are two different tables.
 
@@ -22,7 +22,7 @@ adds bodies daily, so two builds are two different tables.
 Fetched at run time. None is vendored or redistributed here, except twelve
 Gaia DR4 rows kept as a test fixture (see Gaia below).
 
-### 🔔 IMCCE SsODNet / ssoBFT
+### IMCCE SsODNet / ssoBFT (citation required)
 
 Best-of-literature compilation: diameter, albedo, mass, density, rotation and
 taxonomy, cross-matched from roughly 3,000 published catalogs. Fetched as a
@@ -64,7 +64,7 @@ reference is in the ssoCard of the row's `ssodnet_id`,
 - API: `https://ssp.imcce.fr/webservices/ssodnet/api/ssobft`
 - Bulk file: `https://ssp.imcce.fr/data/ssoBFT-latest_Asteroid.parquet`
 
-### 🔔 NEOWISE Diameters and Albedos V2.0
+### NEOWISE Diameters and Albedos V2.0 (citation required)
 
 Thermal-infrared diameters and albedos for ~150,000 asteroids. Fetched over
 IPAC IRSA's TAP service by `fetch_neowise`.
@@ -175,7 +175,7 @@ diameter, albedo, taxonomy, the element epoch and the orbit-quality fields.
 - Query API: `https://ssd-api.jpl.nasa.gov/sbdb_query.api`
 - Field discovery: `https://ssd-api.jpl.nasa.gov/sbdb_query.api?info=field`
 
-⚠️ `condition_code` is the **MPC orbit uncertainty parameter U**, and its
+Warning: `condition_code` is the **MPC orbit uncertainty parameter U**, and its
 definition belongs to the Minor Planet Center rather than to JPL. It runs 0
 (well determined) to 9 (barely constrained). The MPC defines it, and how it is
 computed, in "Uncertainty Parameter U and Orbit Quality Codes"
@@ -258,7 +258,7 @@ with no publication behind them, and the module says so.
 > photometry.* Ph.D. dissertation, University of Arizona.
 > <https://repository.arizona.edu/handle/10150/187738> (hdl:10150/187738)
 
-⚠️ **The fractions do not sum to 1, and must not be normalised**; see
+**The fractions do not sum to 1, and must not be normalised**; see
 [README > Composition](README.md#composition).
 
 ### Diameter from absolute magnitude
@@ -301,7 +301,7 @@ produced this way is tagged in `diameter_source` and flagged in
 
 `PGM_ENRICHMENT_BY_TYPE` is a **valuation layer, not an observation**; what it
 does is in [README > Composition](README.md#the-precious-metal-layer-is-optional-and-labelled).
-⚠️ Neither its baseline (~37 ppm total PGM + Au in the metal, a model
+Warning: Neither its baseline (~37 ppm total PGM + Au in the metal, a model
 assumption standing for iron-meteorite metal) nor the differentiated classes'
 factors trace to a publication; the factors are scenarios. Since 1.9.0 the S complex, Q, K and L are computed: CI bulk PGM
 + Au (Lodders 2010, Table 2) over each class's metal fraction, over the
@@ -477,7 +477,7 @@ otherwise; volumes and pages are Crossref's.
   of meteorite density and porosity*, Chemie der Erde 68, 1; Macke, R. J., et
   al. (2011), *Density, porosity, and magnetic susceptibility of carbonaceous
   chondrites*, MAPS 46, 1842 — carbonaceous grain densities, CI 2.42 to CB
-  5.66: the 3.6 carbonaceous ceiling. ⚠️ Macke et al. measure CO grain
+  5.66: the 3.6 carbonaceous ceiling. Warning: Macke et al. measure CO grain
   densities of 2.99–3.78 over 33 stones (p. 1854; Lance CO3.5 3.78 ± 0.04,
   Table 1), and a Type 3 average of 3.63, maximum 3.74 (Table 2), so 3.6 is
   not the densest CO/CV grain density. It is kept as a provisional screen:
@@ -846,7 +846,7 @@ diameter unless a row says otherwise.
 **Mineral phases (`comp_phases`, 1.7.0; `comp_phases_detailed`, 1.8.0)**
 
 Cited here as `asteroid_catalog/mineralogy.py` cites them, which is where each
-number is tied to the source behind it. ⚠️ **Not re-read from the papers for
+number is tied to the source behind it. Warning: **Not re-read from the papers for
 this section**, unlike the entries above: volumes and pages are as the module
 gives them, and the module lists what has no source at all.
 

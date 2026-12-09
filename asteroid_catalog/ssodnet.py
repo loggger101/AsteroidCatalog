@@ -56,7 +56,7 @@ from .jpl import DAYS_PER_YEAR
 #   Rotation:  spins.period.value: a LIST column (one row holds every ranked
 #              solution); we take the first non-null element.
 #
-# ⚠️  THE IDENTITY COLUMNS WERE RENAMED (v1.0.9).  ssoBFT used to ship
+# WARNING:  THE IDENTITY COLUMNS WERE RENAMED (v1.0.9).  ssoBFT used to ship
 # `sso_id` / `sso_number` / `sso_name`; it now ships `id` / `number` / `name`.
 # Because the projection silently drops columns it cannot find, the fetcher
 # went on returning 50,000 rows with NO merge key, and `merge_sources` then
@@ -145,7 +145,7 @@ _SSODNET_RENAME = {
     #             round-trip back to the SsODNet REST API
     #             (ssp.imcce.fr/.../ssocard/<ssodnet_id>).
     # These were sso_number / sso_name / sso_id before the 2026-08 schema
-    # change; see the ⚠️ note above before "fixing" them back.
+    # change; see the WARNING note above before "fixing" them back.
     "number":                                          "designation",
     "name":                                            "name",
     "id":                                              "ssodnet_id",

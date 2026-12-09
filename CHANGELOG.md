@@ -983,7 +983,7 @@ bodies, audit clean. Against `data-2026-09-29`: one new column,
 `comp_*` column moved on any of the 1,568,748 bodies the two share**; 134
 bodies JPL added, none gone, 82 orbit refits and 9 H revisions.
 
-⚠️  **74,414 diameters and 124,109 masses differ in the LAST BIT between the
+**74,414 diameters and 124,109 masses differ in the LAST BIT between the
 two builds**, median 2.2e-16 relative; only the 9 H-revised bodies move by
 more than 1e-12. Both builds ran on GitHub's hosted runners with the same
 Python 3.12.14, numpy 2.5.3, pandas 3.0.6 and pyarrow 25.0.1, eleven hours
@@ -1363,7 +1363,7 @@ writing the CSV.
 used to fall back to reading all ~915 columns, which `pyproject.toml` already
 calls worse than failing; pyarrow is a declared dependency.
 
-⚠️  **A breaking change to the public surface**, which is why the minor version
+**A breaking change to the public surface**, which is why the minor version
 moves: `CatalogConfig.preview_rows` and `top_n_spectral_types` are removed.
 Nothing read them; the preview they configured stayed in economicspace. Code
 passing either by keyword must drop it.
@@ -1420,7 +1420,7 @@ question, so the check lives here, asserting the half that never goes stale.
 still runs the audit as information, so a failing reference body is reported
 in the run's summary but does not stop a release; only the release gate does.
 
-⚠️  **A breaking change to the public surface**, which is why the minor version
+**A breaking change to the public surface**, which is why the minor version
 moves: code calling `build_catalog_table` or `lookup_body` must call
 `build_catalog` or `lookup_asteroid`. No number a build produces moved; the data
 contract stays at **1.4.0**, and no catalog release is needed.
@@ -1681,7 +1681,7 @@ exactly 2x or 0.5x (the half/double-period ambiguity).
 **Config**: `use_mpc_identifications` (default True) is new.
 `pipeline_version` moves to **1.3.0**.
 
-⚠️ **economicspace mirrors both.** Its Stage 1 adapter raises `SystemExit` at
+**economicspace mirrors both.** Its Stage 1 adapter raises `SystemExit` at
 import when its `CatalogConfig` fields or `pipeline_version` differ from this
 package's, so it needs `use_mpc_identifications` added and its stamp moved to
 1.3.0 when it repins.
@@ -1724,7 +1724,7 @@ still imports, still parses, and is called by nothing.
 The adapter dropped its `_PY` and now reaches this package's `_fmt_limit`
 rather than keeping a copy, so each name has exactly one definition.
 
-🚨  **THAT MADE `_fmt_limit` A PRIVATE NAME CONSUMED ACROSS A REPOSITORY
+**THAT MADE `_fmt_limit` A PRIVATE NAME CONSUMED ACROSS A REPOSITORY
 BOUNDARY, WHICH IS A NEW TRAP.** It is underscore-prefixed, absent from
 `__all__`, and called by nothing here -- so a dead-code sweep run in this
 repository flags it, and one did, on the day it was written. Deleting it
