@@ -592,7 +592,7 @@ del _row_name
 # as General_Research read it) give CV3 metal ABUNDANCE (2-2.2 vol% reduced,
 # 0.2-1.1 oxidised), not its Ni.
 #
-# 🚨  NO SOURCE MEANS NO CHANGE, AND 1.8.0 GOT THAT WRONG.  It gave those
+# WARNING:  NO SOURCE MEANS NO CHANGE, AND 1.8.0 GOT THAT WRONG.  It gave those
 # classes pure kamacite, at ~6.5 wt% Ni, where the coarse column's
 # "nickel-iron" had always meant an iron meteorite's ~9%: a consumer valuing
 # nickel then read them 6-12% poorer for a choice nothing supports.  Since
@@ -603,7 +603,7 @@ del _row_name
 # The composition of each alloy belongs to whoever prices it; this table says
 # only how much of each a class holds.
 #
-# ⚠️  `_ALLOY_OCTAHEDRITE` IS A GENERIC FALLBACK, NOT A CLASS MEASUREMENT
+# WARNING:  `_ALLOY_OCTAHEDRITE` IS A GENERIC FALLBACK, NOT A CLASS MEASUREMENT
 # (General_Research rc-699).  B, C, Cb, F, Cg, Ch, G, Cgh, P, D, Z, T, A, R, O,
 # K and L all take it because no source gives their metal's kamacite /
 # taenite split; it keeps each class's coarse nickel-iron fraction and only

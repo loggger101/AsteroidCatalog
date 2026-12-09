@@ -939,7 +939,7 @@ METEORITE_ANALOGUE_GCM3: Dict[str, tuple] = {
 # Rh, Au) of the nickel-iron yield in Module 4; base metals (Fe, Ni, Co)
 # are unaffected.  Conservative midpoints; the literature variance is huge.
 #
-# ⚠️  NONE OF THE TABLE'S OWN NUMBERS HAS A SOURCE.  Neither the ~37 ppm
+# WARNING:  NONE OF THE TABLE'S OWN NUMBERS HAS A SOURCE.  Neither the ~37 ppm
 # baseline nor any factor in the dict literal traces to a publication.  What
 # the literature does say (Kargel 1994, JGR 99, 21129): precious metals in
 # iron meteorites vary "up to several hundred ppm", and the Fe-Ni metal of LL
@@ -1039,12 +1039,12 @@ def _by_distinct(col: "pd.Series", fn):
     code like any other, so a missing taxonomy cannot fall through a lookup
     that `nan != nan` would silently break.
 
-    ⚠️  The result array is built with `np.empty(..., dtype=object)` and filled,
+    WARNING:  The result array is built with `np.empty(..., dtype=object)` and filled,
     NOT `np.array([...])`.  Some of these fields are LISTS (`comp_minerals`),
     and `np.array` of equal-length lists builds a 2-D array instead of an array
     of lists, which would reshape the column rather than fill it.
 
-    ⚠️  `.infer_objects()` at the end is NOT cosmetic, and leaving it off is
+    WARNING:  `.infer_objects()` at the end is NOT cosmetic, and leaving it off is
     how this change failed its first verification. `Series.apply()` builds its
     result through `maybe_convert_objects`, so a column of floats-and-`None`
     comes back **float64 with NaN**, and a column of floats comes back
@@ -1055,7 +1055,7 @@ def _by_distinct(col: "pd.Series", fn):
     runs the same conversion `apply` does, so lists stay lists, strings stay
     strings, and the numeric columns land where they always did.
 
-    ⚠️  Values are SHARED across rows that share a class, exactly as
+    WARNING:  Values are SHARED across rows that share a class, exactly as
     `.apply()` shared them: `composition_entry` returns the row straight out of
     `TAXONOMY_COMPOSITION`, so every C-type row already pointed at one list.
     Stage 1 writes this to CSV and never mutates it.  (Stage 4 re-reads it and

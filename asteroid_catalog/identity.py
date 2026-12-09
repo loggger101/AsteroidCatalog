@@ -28,7 +28,7 @@ So every supplement row is re-keyed onto the backbone's designation first:
      OTHER designation it has been identified with.  One ~180 MB file, cached;
      it places the secondary designations JPL's bulk API has no field for.
 
-⚠️  NOT JPL'S SINGLE-OBJECT API, ALTHOUGH IT KNOWS THE SAME LINKS.  Looking
+WARNING:  NOT JPL'S SINGLE-OBJECT API, ALTHOUGH IT KNOWS THE SAME LINKS.  Looking
 the ~5,400 leftovers up one at a time was tried on 2026-09-22: sequential
 requests at ~5/s drew HTTP 403 for the whole IP address within about a
 thousand lookups, which would also have blocked the bulk JPL download every

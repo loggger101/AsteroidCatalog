@@ -46,14 +46,14 @@ from .taxonomy import _BLANK_CLASSES, _bus_demeo_case
 # So the ONLY estimated quantity is p_V, and everything below is about getting
 # the best available p_V for each row and recording which one was used.
 #
-# ⚠️  READ THIS BEFORE TRUSTING A DERIVED ROW.  D scales as p_V**-0.5, and this
+# WARNING:  READ THIS BEFORE TRUSTING A DERIVED ROW.  D scales as p_V**-0.5, and this
 # pipeline turns D into MASS as D**3, so mass scales as p_V**-1.5.  Get the
 # albedo wrong by 2x and the mass is wrong by 2.8x.  Every consumer that ranks
 # on mass is therefore much more exposed to this than the diameter column
 # suggests, which is why `diameter_source` and `derived_diameter_is_estimate`
 # exist and why nothing here ever overwrites a measurement.
 #
-# ⚠️  AND THE ALBEDO SAMPLE BELOW IS BIASED, in the optimistic direction.  Both
+# WARNING:  AND THE ALBEDO SAMPLE BELOW IS BIASED, in the optimistic direction.  Both
 # tables are medians over bodies that HAVE a measured albedo, and those
 # measurements are overwhelmingly NEOWISE, a thermal-infrared survey.
 # At a fixed H a darker body must be larger, and a larger warmer body is easier

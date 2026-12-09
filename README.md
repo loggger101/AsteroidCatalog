@@ -59,16 +59,16 @@ ac.lookup_asteroid(df, "Bennu")
 | source | contributes | size |
 |---|---|---|
 | [NASA JPL SBDB](https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html) | orbital elements, H, designations, orbit quality, measured masses (GM); the authority on which body is which | ~1.59 M bodies |
-| [IMCCE SsODNet ssoBFT](https://ssp.imcce.fr/) 🔔 | best-of-literature diameter, albedo, mass, density, rotation, taxonomy | ~1.56 M rows, ~850 MB parquet, cached |
-| [NEOWISE V2.0](https://sbn.psi.edu/pds/resource/doi/neowise_2.0.html) 🔔 | thermal-IR diameters and albedos; repeat fits of a body averaged | 183 k fits of 143 k bodies |
+| [IMCCE SsODNet ssoBFT](https://ssp.imcce.fr/) (citation required) | best-of-literature diameter, albedo, mass, density, rotation, taxonomy | ~1.56 M rows, ~850 MB parquet, cached |
+| [NEOWISE V2.0](https://sbn.psi.edu/pds/resource/doi/neowise_2.0.html) (citation required) | thermal-IR diameters and albedos; repeat fits of a body averaged | 183 k fits of 143 k bodies |
 | [AKARI AcuA V1.0](https://darts.isas.jaxa.jp/astro/akari/data/AKARI-IRC_Catalogue_AllSky_AcuA_1.0.html) | mid-IR diameters and albedos from a second spacecraft, the one comparison here that is not NEOWISE quoted again; credit ISAS/JAXA | 5,120 bodies |
 | [MP3C](https://mp3c.oca.eu/) | best diameter, albedo, mass and H; collisional family; proper elements | ~1.34 M bodies |
-| [ESA Gaia DR4](https://www.cosmos.esa.int/web/gaia/dr4) ⚠️ | spin periods, poles and shapes from Gaia's own photometry; reflectance spectra, classified here as a placeholder (see [section 6](#6-gaia-dr4-spins-and-placeholder-classes)) | 181 k bodies, ~159 MB Parquet, cached |
+| [ESA Gaia DR4](https://www.cosmos.esa.int/web/gaia/dr4) (non-commercial) | spin periods, poles and shapes from Gaia's own photometry; reflectance spectra, classified here as a placeholder (see [section 6](#6-gaia-dr4-spins-and-placeholder-classes)) | 181 k bodies, ~159 MB Parquet, cached |
 
-🔔 **These two ask to be cited as a condition of use.** See
+**These two ask to be cited as a condition of use.** See
 [CITATIONS.md](CITATIONS.md).
 
-⚠️ **Gaia's data are CC BY-NC 3.0 IGO: non-commercial.** A release built with
+**Gaia's data are CC BY-NC 3.0 IGO: non-commercial.** A release built with
 Gaia carries that condition for the values it supplies and what derives from
 them; `CatalogConfig(use_gaia=False)` (or `--no-gaia`) builds without it. See
 [CITATIONS.md](CITATIONS.md).
@@ -178,7 +178,7 @@ population back:
 measured = df[~df["derived_diameter_is_estimate"]]
 ```
 
-⚠️ **Read the provenance before comparing two catalogs.** Two builds with the
+**Read the provenance before comparing two catalogs.** Two builds with the
 same row count and a different measured/derived split are not the same
 population.
 
@@ -257,7 +257,7 @@ Every quantity more than one source measures (`diameter_km`, `albedo`,
 The value's sigma always comes from the same source as the value. Per body,
 `n_sources` and `sources` list who knows it.
 
-⚠️ **Agreement is not independent confirmation.** Most JPL diameters are
+**Agreement is not independent confirmation.** Most JPL diameters are
 NEOWISE fits, and ssoBFT and MP3C both compile NEOWISE among others, so two
 catalogs agreeing is often one measurement quoted twice. Agreement shows that no
 catalog garbled the value; a *dis*agreement is always worth reading. Psyche's
@@ -406,7 +406,7 @@ not `measured`. That exit code is for a person running it: the publish workflow
 runs the audit as information, into the run's summary, so a reference body that
 fails there does not stop a release. Only the release gate does.
 
-⚠️ **Possible is not the same as right.** Two things the limits cannot see:
+**Possible is not the same as right.** Two things the limits cannot see:
 
 - **A binary's mass is often the system's.** SsODNet gives Pluto 1.447e22 kg,
   the Pluto–Charon system; Pluto alone is 1.303e22, which MP3C has. Both are
@@ -467,7 +467,7 @@ bodies with no measured class the two agree for 93.5%. And where the albedo
 rule and the placeholder disagree, the placeholder is right far more often:
 on bright bodies it calls `C`, 74% against the albedo rule's 23%.
 
-⚠️ **It cannot find an M-type.** Visible spectra do not separate X from C;
+**It cannot find an M-type.** Visible spectra do not separate X from C;
 albedo does, and among bright bodies (albedo 0.15 or more) the placeholder
 calls `C`, 40% are measured X, 28% S and 23% C. They stay `C`, because typing
 them X would make most of them metal-rich M-types on the albedo split, on
@@ -521,7 +521,7 @@ ac.TAXONOMY_COMPOSITION["M"]
 # {'group': 'X-complex', 'density_est_gcm3': 3.9, 'metal_fraction': 0.5, ...}
 ```
 
-⚠️ **The fractions do not sum to 1, and must not be made to.** Every real class
+**The fractions do not sum to 1, and must not be made to.** Every real class
 sums to strictly less than one — `C` is 0.55, `S` 0.82. The residual is
 the part the literature does not resolve. Floor it at a bulk-silicate value or
 carry it as unknown; normalising it away invents composition.
@@ -679,7 +679,7 @@ depleted — against a ~37 ppm PGM + Au baseline, a model assumption for
 iron-meteorite metal: measured irons have a PGM-only median of 41 ppm and a
 10th–90th percentile range of 15–108 (Cannon et al. 2023).
 
-⚠️ **Neither the baseline nor the differentiated classes' factors trace to a
+**Neither the baseline nor the differentiated classes' factors trace to a
 publication**; the factors are scenarios, since no published method places an
 asteroid within the measured iron-meteorite spread. The undifferentiated, metal-bearing classes are computed (1.9.0):
 PGMs are siderophile, so their little metal holds nearly all of the bulk's.

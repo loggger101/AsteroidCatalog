@@ -41,7 +41,7 @@ more); the albedo rule it stands in for (C under 0.10, else S; enrich.py) is
 right for 74.5% of the bodies that have an albedo.  The metrics of the pinned
 model are in `gaia_class_model.MODEL["metrics"]`.
 
-⚠️  THE PLACEHOLDER CANNOT FIND AN M-TYPE.  X is folded into C because visible
+WARNING:  THE PLACEHOLDER CANNOT FIND AN M-TYPE.  X is folded into C because visible
 spectra do not separate them; Tholen separated E, M and P by albedo.  Cross-
 validated on data-2026-09-29c, the bodies the placeholder calls C with a
 measured albedo of 0.15-0.25 are 40% X, 28% S and 23% C (0.25 and over: 36% S,

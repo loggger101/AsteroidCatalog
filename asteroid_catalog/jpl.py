@@ -74,7 +74,7 @@ _JPL_FIELDS = [
     "epoch",
 
     # ── Orbit quality ────────────────────────────────────────────────────────
-    # 🚨  THE RANKING IS DERIVED FROM ORBITAL ELEMENTS AND HAD NO IDEA WHICH
+    # WARNING:  THE RANKING IS DERIVED FROM ORBITAL ELEMENTS AND HAD NO IDEA WHICH
     # ELEMENTS WERE ANY GOOD.  `condition_code` is the MPC orbit-uncertainty
     # parameter U, 0 (well determined) to 9 (barely constrained), as the MPC
     # defines it (CITATIONS.md section 1 links the MPC's page, which also warns

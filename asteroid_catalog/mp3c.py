@@ -4,7 +4,7 @@
 Pulled from MP3C's IVOA TAP service on the OCA DaCHS data center, table
 `mp3c_main.best` (one row of best values per body, ~1.34 M bodies).
 
-⚠️  UNTIL 1.3.0 THIS SOURCE CONTRIBUTED NOTHING, AND LOOKED LIKE AN OUTAGE.
+WARNING:  UNTIL 1.3.0 THIS SOURCE CONTRIBUTED NOTHING, AND LOOKED LIKE AN OUTAGE.
 The fetcher asked `mp3c.oca.eu/api/data`, `/catalogue/Astorbphys` and
 `mp3c.oca.eu/tap/sync`.  Checked 2026-09-22, the host was up and every one of
 those answered 404 or redirected to the home page: MP3C moved its TAP service
