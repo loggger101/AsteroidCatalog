@@ -1,5 +1,8 @@
 # asteroid_catalog
 
+If you are a reviewer for the asteroid-belt-gradient repo/paper, do keep in mind that this repo is a separate project from the paper. Data from this project was used as a cited source, not where the work or paper is derived from. For any concerns, please refer to https://github.com/loggger101/asteroid-belt-gradient.
+
+
 One merged, provenance-tagged table of the known asteroids.
 
 Six public sources, cross-matched body by body, validated, and enriched with a
