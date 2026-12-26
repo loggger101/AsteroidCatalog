@@ -11,6 +11,9 @@ into the assets for one release:
     asteroid_catalog.csv.gz     the catalog, byte-for-byte the CSV the build
                                 wrote, gzipped
     asteroid_catalog.parquet    the same rows, typed, for readers who want them
+    working_catalog.csv.gz      the columns economicspace and its siblings read,
+    composition.csv             and the composition of each `comp_class`, once
+                                (0.21.0; working.py)
     rejected_entries.csv        the rejection log, as written
     taxonomy.json               TAXONOMY_COMPOSITION and PGM_ENRICHMENT_BY_TYPE
                                 as this build used them, and (1.7.0) the
@@ -19,8 +22,9 @@ into the assets for one release:
                                 consumer can re-derive the comp_* columns
                                 without installing the package
     manifest.json               what the release is: tag, build date, data
-                                contract, row counts per source, and a sha256
-                                for every file, including the CSV inside the gz
+                                contract, row counts per source, how many rows
+                                carry each provenance label, and a sha256 for
+                                every file, including the CSVs inside the gz
     RELEASE_NOTES.md            the release page body, generated from the
                                 manifest
 
@@ -36,10 +40,10 @@ same CSV always compresses to the same bytes and the same sha256.
 """
 
 import gzip
-import hashlib
 import json
 import os
 import shutil
+import tempfile
 from typing import Dict, List, Optional
 
 import numpy as np
@@ -58,6 +62,7 @@ from .mineralogy import (ACCESSORY_PHASES, DETAIL_ACCESSORIES, PHASE_DETAIL,
                          PHASE_GROUP, PHASE_SHARES)
 from .taxonomy import (DENSITY_EVIDENCE, METEORITE_ANALOGUE_GCM3, PGM_ENRICHMENT_BY_TYPE,
                        TAXONOMY_COMPOSITION)
+from .working import cut, file_entry as _file_entry
 
 MANIFEST_VERSION = 1
 
@@ -131,18 +136,6 @@ FLOORS: Dict[str, int] = {
 # overrides these (and only these) for the day a shrink is expected.
 MAX_ROW_DROP = 0.005        # total rows
 MAX_SOURCE_DROP = 0.02      # rows each source knows
-
-
-def _sha256(path: str) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def _file_entry(path: str) -> dict:
-    return {"bytes": os.path.getsize(path), "sha256": _sha256(path)}
 
 
 def gzip_deterministic(src: str, dst: str) -> None:
@@ -368,6 +361,17 @@ def _notes(m: dict) -> str:
         "Decompressed, `asteroid_catalog.csv` is {:,} bytes with sha256 `{}`."
         .format(m["catalog_csv"]["bytes"], m["catalog_csv"]["sha256"]),
         "",
+    ]
+    if m.get("cut_from"):
+        lines += ["The same build as `{}`: every file it had is here byte for byte."
+                  .format(m["cut_from"]), ""]
+    if m.get("working_csv"):
+        lines += ["`working_catalog.csv` ({:,} bytes decompressed, sha256 `{}`) has {} of the "
+                  "catalog's columns. `composition.csv`, joined to it on `comp_class`, gives "
+                  "the composition columns back as the catalog has them.".format(
+                      m["working_csv"]["bytes"], m["working_csv"]["sha256"],
+                      len(m["working_columns"])), ""]
+    lines += [
         "SsODNet and NEOWISE ask to be cited as a condition of use: see "
         "CITATIONS.md.",
         "",
@@ -469,11 +473,20 @@ def package_release(build_dir: str, out_dir: str, tag: str,
     df = read_catalog(catalog_path)
     problems = check_release(df, previous=previous, floors=floors,
                              allow_shrink=allow_shrink)
-    if problems:
-        raise ValueError("this build must not be published:\n  - "
-                         + "\n  - ".join(problems))
+    # Cut first, in the build's folder: a catalog that cannot be cut must not be
+    # published, and nothing is written to `out_dir` until that is known.
+    with tempfile.TemporaryDirectory(dir=build_dir) as stage:
+        try:
+            working = cut(catalog_path, stage)
+        except ValueError as exc:
+            problems.append(str(exc))
+        if problems:
+            raise ValueError("this build must not be published:\n  - "
+                             + "\n  - ".join(problems))
+        os.makedirs(out_dir, exist_ok=True)
+        for name in working["files"]:
+            shutil.copyfile(os.path.join(stage, name), os.path.join(out_dir, name))
 
-    os.makedirs(out_dir, exist_ok=True)
     gzip_deterministic(catalog_path, os.path.join(out_dir, CATALOG_GZ))
     _typed_for_parquet(df).to_parquet(os.path.join(out_dir, CATALOG_PARQUET),
                                       index=False, compression="zstd")
@@ -497,6 +510,7 @@ def package_release(build_dir: str, out_dir: str, tag: str,
     if os.path.exists(refs_path):
         shutil.copyfile(refs_path, os.path.join(out_dir, SSODNET_REFS_CSV))
         files[SSODNET_REFS_CSV] = _file_entry(os.path.join(out_dir, SSODNET_REFS_CSV))
+    files.update(working.pop("files"))
 
     manifest = {
         "manifest_version": MANIFEST_VERSION,
@@ -512,8 +526,15 @@ def package_release(build_dir: str, out_dir: str, tag: str,
         "sources": source_counts(df),
         "build_info": read_build_info(build_dir),
         "catalog_csv": _file_entry(catalog_path),
+        **working,
         "files": files,
     }
+    write_manifest(manifest, out_dir)
+    return manifest
+
+
+def write_manifest(manifest: dict, out_dir: str) -> None:
+    """The manifest and the release page made from it."""
     with open(os.path.join(out_dir, MANIFEST), "w", encoding="utf-8",
               newline="\n") as fh:
         json.dump(manifest, fh, indent=2)
@@ -521,4 +542,3 @@ def package_release(build_dir: str, out_dir: str, tag: str,
     with open(os.path.join(out_dir, NOTES), "w", encoding="utf-8",
               newline="\n") as fh:
         fh.write(_notes(manifest))
-    return manifest

@@ -22,6 +22,9 @@ from asteroid_catalog.release import (
     FLOORS as RELEASE_FLOORS,
     check_release, gzip_deterministic, package_release, source_counts,
 )
+from asteroid_catalog.working import (
+    COMPOSITION_COLUMNS, COMPOSITION_CSV, WORKING_COLUMNS, WORKING_GZ,
+)
 
 ALL6 = "JPL SBDB;SsODNet;NEOWISE;AKARI;MP3C;Gaia DR4"
 FLOORS = {"rows": 4, "measured_diameters": 1, "JPL SBDB": 4, "SsODNet": 2,
@@ -29,7 +32,7 @@ FLOORS = {"rows": 4, "measured_diameters": 1, "JPL SBDB": 4, "SsODNet": 2,
 
 
 def _catalog(n=6, sources=None):
-    return pd.DataFrame({
+    df = pd.DataFrame({
         # "1" .. "5" look like integers; the reader must keep them strings.
         "designation": [str(i + 1) for i in range(n - 1)] + ["2026 AB1"],
         "diameter_km": [10.0 + i for i in range(n)],
@@ -39,7 +42,11 @@ def _catalog(n=6, sources=None):
         "sources": sources or [ALL6] * 2 + ["JPL SBDB;SsODNet;MP3C"] * (n - 2),
         "catalog_date": ["2026-09-23"] * n,
         "pipeline_version": [CONFIG.pipeline_version] * n,
+        "comp_class": ["S"] * n,
     })
+    # The rest of what a release's working catalog needs, blank.
+    return df.reindex(columns=[*df, *(c for c in (*WORKING_COLUMNS, *COMPOSITION_COLUMNS)
+                                      if c not in df)])
 
 
 def _write_build(tmp_path, df):
@@ -119,7 +126,9 @@ def test_package_writes_what_the_manifest_says(tmp_path):
     assert json.loads((out / MANIFEST).read_text(encoding="utf-8")) == m
     assert (out / NOTES).exists()
     assert set(m["files"]) == {CATALOG_GZ, CATALOG_PARQUET, REJECTED_CSV,
-                               TAXONOMY_JSON}
+                               TAXONOMY_JSON, WORKING_GZ, COMPOSITION_CSV}
+    assert sorted(p.name for p in out.iterdir()) == sorted([*m["files"], MANIFEST, NOTES])
+    assert sorted(p.name for p in build.iterdir()) == ["asteroid_catalog.csv", REJECTED_CSV]
     for name, entry in m["files"].items():
         assert entry["sha256"] == _sha(out / name)
         assert entry["bytes"] == os.path.getsize(out / name)
@@ -132,6 +141,10 @@ def test_package_writes_what_the_manifest_says(tmp_path):
     assert m["release_tag"] == "data-2026-09-23"
     assert m["rows"] == 6 and m["rejected_rows"] == 273, "bodies, not reasons"
     assert m["measured_diameters"] == 2
+    working = gzip.decompress((out / WORKING_GZ).read_bytes())
+    assert hashlib.sha256(working).hexdigest() == m["working_csv"]["sha256"]
+    assert m["labels"]["diameter_source"] == {"derived: H + class albedo": 4, "measured": 2}
+    assert "`working_catalog.csv`" in (out / NOTES).read_text(encoding="utf-8")
     assert m["pipeline_version"] == CONFIG.pipeline_version
     assert m["catalog_date"] == "2026-09-23"
 
@@ -165,13 +178,22 @@ def test_the_parquet_keeps_designations_as_strings(tmp_path):
     agree = pq["diameter_sources_agree"]
     assert pd.api.types.is_bool_dtype(agree)
     assert agree.tolist()[:2] == [True, False] and agree.isna().sum() == 4
-    assert len(pq.columns) == 8
+    assert len(pq.columns) == len(_catalog().columns)
 
 
 def test_a_refused_build_writes_nothing(tmp_path):
     build = _write_build(tmp_path, _catalog(sources=["JPL SBDB"] * 6))
     with pytest.raises(ValueError, match="must not be published"):
         package_release(str(build), str(tmp_path / "dist"), "t", floors=FLOORS)
+    assert not (tmp_path / "dist").exists()
+
+
+def test_a_build_that_cannot_be_cut_is_refused(tmp_path):
+    """Beside every other reason, and before anything is written."""
+    df = _catalog(sources=["JPL SBDB"] * 6).drop(columns=["comp_minerals"])
+    with pytest.raises(ValueError, match="(?s)SsODNet: 0 bodies.*comp_minerals"):
+        package_release(str(_write_build(tmp_path, df)), str(tmp_path / "dist"), "t",
+                        floors=FLOORS)
     assert not (tmp_path / "dist").exists()
 
 
