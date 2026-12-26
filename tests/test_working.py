@@ -65,7 +65,8 @@ def test_the_two_files_are_the_catalog(tmp_path):
     table = {r["comp_class"]: r for r in read(tmp_path / COMPOSITION_CSV)}
     assert list(small[0]) == list(reversed(WORKING_COLUMNS)), "the catalog's own order"
     assert list(table) == ["C", "S"]
-    for whole, row in zip(body, small, strict=True):
+    assert len(small) == len(body)
+    for whole, row in zip(body, small):
         joined = {**table[row["comp_class"]], **row}
         assert joined == {c: whole[c] for c in [*WORKING_COLUMNS, *COMPOSITION_COLUMNS]}
 
