@@ -11,6 +11,8 @@ import pytest
 import asteroid_catalog as ac
 import asteroid_catalog.build as build
 from asteroid_catalog.cli import main
+from asteroid_catalog.jpl import _JPL_NUMERIC, _JPL_RENAME, _jpl_derived_columns
+from asteroid_catalog.working import cut
 
 
 @pytest.fixture
@@ -22,7 +24,7 @@ def offline(monkeypatch):
                         "semi_major_axis_au": [2.77, 2.77, 2.36],
                         "source_jpl": True})
     monkeypatch.setattr(build, "fetch_jpl_sbdb", lambda config: jpl.copy())
-    for name in ("fetch_ssodnet", "fetch_neowise", "fetch_akari", "fetch_mp3c"):
+    for name in ("fetch_ssodnet", "fetch_neowise", "fetch_akari", "fetch_mp3c", "fetch_gaia"):
         monkeypatch.setattr(build, name, lambda config: pd.DataFrame())
     monkeypatch.setattr(build, "fetch_mpc_identifications", lambda config: {})
 
@@ -35,6 +37,22 @@ def test_a_library_build_creates_its_output_directory(offline, tmp_path):
     df = ac.build_catalog(ac.CatalogConfig(output_dir=str(out)))
     assert len(df) == 3
     assert (out / "asteroid_catalog.csv").exists()
+
+
+def test_a_build_has_what_the_working_catalog_needs(offline, monkeypatch, tmp_path):
+    """A column a build stops writing is found here, not when a release is cut."""
+    jpl = build.fetch_jpl_sbdb(None)
+    for column in (*_JPL_RENAME.values(), "name", "albedo"):    # the last two keep JPL's names
+        if column not in jpl:
+            jpl[column] = 0.1 if column in _JPL_NUMERIC else "x"
+    jpl = _jpl_derived_columns(jpl.assign(GM=[62.6, 17.3, None], is_neo=False,
+                                          element_epoch_timescale="TDB"))
+    jpl.loc[2, "diameter_km"] = None        # one body is sized from its brightness
+    monkeypatch.setattr(build, "fetch_jpl_sbdb", lambda config: jpl.copy())
+    ac.build_catalog(ac.CatalogConfig(output_dir=str(tmp_path)))
+    said = cut(str(tmp_path / "asteroid_catalog.csv"), str(tmp_path))
+    assert said["labels"]["diameter_source"].pop("measured") == 2
+    assert sum(said["labels"]["diameter_source"].values()) == 1
 
 
 def test_a_build_records_what_its_rows_cannot(offline, tmp_path):
@@ -58,8 +76,9 @@ def test_build_info_takes_the_version_mp3c_returned():
 
 
 def test_a_failed_build_creates_nothing(monkeypatch, tmp_path):
+    # Gaia too: refused the network, it still answers from a cache left by a real build.
     for name in ("fetch_jpl_sbdb", "fetch_ssodnet", "fetch_neowise", "fetch_akari",
-                 "fetch_mp3c"):
+                 "fetch_mp3c", "fetch_gaia"):
         monkeypatch.setattr(build, name, lambda config: pd.DataFrame())
     out = tmp_path / "never"
     assert main(["build", "--out", str(out), "--quiet"]) == 1

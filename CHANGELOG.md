@@ -14,6 +14,29 @@ moving it is not evidence that a number changed.
 
 ---
 
+## 0.21.0 - 2026-12-26 — data contract **1.18.0**, unchanged
+
+**A release carries a working copy a fifth of the size.** `working_catalog.csv.gz`
+has the 36 columns economicspace, spacemission and spacesheet read, and
+`composition.csv` has the twelve composition columns once for each `comp_class`:
+the catalog writes one of about 32 compositions out again on every row. Joined on
+`comp_class` they are the catalog's own text (`working.py`). A build that lacks
+one of those columns, or has a body whose composition is not its class's, is not
+published.
+
+**The manifest counts the labels.** `labels` says how many bodies carry each
+`diameter_source` and `spectral_type_source`, so a consumer can check it knows
+every one of them without reading the catalog.
+
+**`data-2026-12-03b` is `data-2026-12-03` with these added**, cut from its own
+files by `tools/recut_release.py`: the same 1,596,882 bodies at data contract
+1.13.0, and every file it had byte for byte. All 48 columns of every row were
+compared with the published catalog, as text and as pandas reads them, and none
+differ. 0.49 GB instead of 2.5, a 140 MB download instead of 350.
+
+Two tests of the build answered from a Gaia cache where a real build had left
+one; they no longer look.
+
 ## 0.20.0 - 2026-12-03 — data contract **1.18.0**
 
 Three decisions the owner took on 2026-12-03, on General_Research rc-895,
