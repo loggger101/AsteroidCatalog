@@ -27,6 +27,8 @@ from asteroid_catalog.mineralogy import (        # noqa: E402
     GROUP_FIELDS, PHASE_DETAIL, PHASE_GROUP, detailed_fractions, phase_fractions,
 )
 
+from asteroid_catalog.makeup import element_table, makeup_table   # noqa: E402
+
 FIELDS = ["spectral_type", "group", "composition", "minerals",
           "density_est_gcm3", "metal_fraction", "silicate_fraction",
           "carbon_fraction", "ice_fraction", "fraction_sum",
@@ -90,7 +92,7 @@ def detailed_rows():
 
 
 FILES = ("taxonomy_composition.csv", "pgm_enrichment.csv", "mineral_phases.csv",
-         "mineral_phases_detailed.csv")
+         "mineral_phases_detailed.csv", "mineral_makeup.csv", "element_makeup.csv")
 
 
 def export(ref_dir):
@@ -105,18 +107,22 @@ def export(ref_dir):
     d = write(os.path.join(ref_dir, FILES[3]),
               ["spectral_type", "phase", "group", "refines",
                "fraction_of_body"], detailed_rows())
-    return a, b, c, d
+    e, f = (write(os.path.join(ref_dir, name), list(rows[0]), [r.values() for r in rows])
+            for name, rows in ((FILES[4], makeup_table()), (FILES[5], element_table())))
+    return a, b, c, d, e, f
 
 
 def main():
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    a, b, c, d = export(os.path.join(here, "reference"))
+    a, b, c, d, e, f = export(os.path.join(here, "reference"))
     print("  %s  (%d classes)" % (os.path.basename(a), len(TAXONOMY_COMPOSITION)))
     print("  %s  (%d explicit, everything else 1.0 by fallback)"
           % (os.path.basename(b), len(PGM_ENRICHMENT_BY_TYPE)))
     print("  %s  (one row per class and phase)" % os.path.basename(c))
     print("  %s  (1.8.0: one row per class and detailed phase)"
           % os.path.basename(d))
+    print("  %s, %s  (0.22.0: everything in each class, adding to 1)"
+          % (os.path.basename(e), os.path.basename(f)))
     return 0
 
 

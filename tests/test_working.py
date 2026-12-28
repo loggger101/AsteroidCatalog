@@ -16,6 +16,8 @@ import pytest
 
 from _support import load_tool
 from asteroid_catalog import working
+from asteroid_catalog.makeup import mineral_makeup
+from asteroid_catalog.mineralogy import phases_detailed_json
 from asteroid_catalog.release import CATALOG_CSV, CATALOG_GZ, MANIFEST, NOTES, gzip_deterministic
 from asteroid_catalog.working import (COMPOSITION_COLUMNS, COMPOSITION_CSV, WORKING_COLUMNS,
                                       WORKING_CSV, WORKING_GZ, cut)
@@ -31,7 +33,7 @@ def rows(n=5):
         kind = "S" if i % 2 else "C"
         row = {c: "%s-%d" % (c, i) for c in [*WORKING_COLUMNS, *OTHER]}
         row.update({c: "%s of %s" % (c, kind) for c in COMPOSITION_COLUMNS})
-        row.update(comp_class=kind, comp_minerals="['a, \"b\"', '%s']" % kind,
+        row.update(comp_class=kind, comp_phases_detailed=phases_detailed_json(kind), comp_minerals="['a, \"b\"', '%s']" % kind,
                    name="" if i else 'Quoted, "one"', diameter_source="measured" if i else "none",
                    spectral_type_source="source", catalog_date="2026-12-03",
                    pipeline_version="1.13.0", density_gcm3="0.10")
@@ -68,7 +70,18 @@ def test_the_two_files_are_the_catalog(tmp_path):
     assert len(small) == len(body)
     for whole, row in zip(body, small):
         joined = {**table[row["comp_class"]], **row}
+        assert json.loads(joined.pop(working.MAKEUP_COLUMN)) == mineral_makeup(row["comp_class"])
         assert joined == {c: whole[c] for c in [*WORKING_COLUMNS, *COMPOSITION_COLUMNS]}
+
+
+def test_a_catalog_built_from_other_tables_is_refused(tmp_path):
+    """Its makeup would be another composition's."""
+    body = rows()
+    for row in body:
+        if row["comp_class"] == "S":
+            row["comp_phases_detailed"] = '{"olivine":1.0}'
+    with pytest.raises(ValueError, match="comp_class S was built from other composition tables"):
+        cut(write(tmp_path / "c.csv", body), str(tmp_path))
 
 
 def test_the_table_says_which_catalog_it_is_of(tmp_path):

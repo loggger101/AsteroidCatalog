@@ -1,0 +1,546 @@
+spectral_type,mineral,kind,formula,mass_fraction
+B,kamacite,metal,"(Fe,Ni)",0.0089
+B,taenite,metal,"(Fe,Ni)",0.0011
+B,olivine (Mg),rock,Mg2SiO4,0.010631
+B,olivine (Fe),rock,Fe2SiO4,0.000156
+B,serpentine (Mg),clay,Mg3Si2O7,0.205465
+B,serpentine (Fe),clay,Fe4SiO7,0.045102
+B,saponite (Mg),clay,Na0.33Mg3Al0.33Si3.67O11,0.205465
+B,saponite (Fe),clay,Na0.33Fe3Al0.33Si3.67O11,0.045102
+B,carbon,carbon,C,0.028
+B,organics,carbon,C100H155O20N3S3,0.012
+B,water,ice,H2O,0.2
+B,pyrrhotite,sulfide,Fe7S8,0.059762
+B,pentlandite,sulfide,Fe4.5Ni4.5S8,0.025612
+B,magnetite,oxide,Fe3O4,0.112542
+B,chromite,oxide,FeCr2O4,0.00475
+B,calcite,carbonate,CaCO3,0.001533
+B,dolomite,carbonate,CaMgC2O6,0.022998
+B,magnesite,carbonate,MgCO3,0.0046
+B,siderite,carbonate,FeCO3,0.001533
+B,chlorapatite,phosphate,Ca5P3O12Cl,0.00475
+C,kamacite,metal,"(Fe,Ni)",0.0089
+C,taenite,metal,"(Fe,Ni)",0.0011
+C,olivine (Mg),rock,Mg2SiO4,0.010631
+C,olivine (Fe),rock,Fe2SiO4,0.000156
+C,serpentine (Mg),clay,Mg3Si2O7,0.225965
+C,serpentine (Fe),clay,Fe4SiO7,0.049602
+C,saponite (Mg),clay,Na0.33Mg3Al0.33Si3.67O11,0.225965
+C,saponite (Fe),clay,Na0.33Fe3Al0.33Si3.67O11,0.049602
+C,carbon,carbon,C,0.028
+C,organics,carbon,C100H155O20N3S3,0.012
+C,water,ice,H2O,0.15
+C,pyrrhotite,sulfide,Fe7S8,0.059762
+C,pentlandite,sulfide,Fe4.5Ni4.5S8,0.025612
+C,magnetite,oxide,Fe3O4,0.112542
+C,chromite,oxide,FeCr2O4,0.00475
+C,calcite,carbonate,CaCO3,0.001533
+C,dolomite,carbonate,CaMgC2O6,0.022998
+C,magnesite,carbonate,MgCO3,0.0046
+C,siderite,carbonate,FeCO3,0.001533
+C,chlorapatite,phosphate,Ca5P3O12Cl,0.00475
+Cb,kamacite,metal,"(Fe,Ni)",0.0089
+Cb,taenite,metal,"(Fe,Ni)",0.0011
+Cb,olivine (Mg),rock,Mg2SiO4,0.010631
+Cb,olivine (Fe),rock,Fe2SiO4,0.000156
+Cb,serpentine (Mg),clay,Mg3Si2O7,0.213665
+Cb,serpentine (Fe),clay,Fe4SiO7,0.046902
+Cb,saponite (Mg),clay,Na0.33Mg3Al0.33Si3.67O11,0.213665
+Cb,saponite (Fe),clay,Na0.33Fe3Al0.33Si3.67O11,0.046902
+Cb,carbon,carbon,C,0.028
+Cb,organics,carbon,C100H155O20N3S3,0.012
+Cb,water,ice,H2O,0.18
+Cb,pyrrhotite,sulfide,Fe7S8,0.059762
+Cb,pentlandite,sulfide,Fe4.5Ni4.5S8,0.025612
+Cb,magnetite,oxide,Fe3O4,0.112542
+Cb,chromite,oxide,FeCr2O4,0.00475
+Cb,calcite,carbonate,CaCO3,0.001533
+Cb,dolomite,carbonate,CaMgC2O6,0.022998
+Cb,magnesite,carbonate,MgCO3,0.0046
+Cb,siderite,carbonate,FeCO3,0.001533
+Cb,chlorapatite,phosphate,Ca5P3O12Cl,0.00475
+Cg,kamacite,metal,"(Fe,Ni)",0.0178
+Cg,taenite,metal,"(Fe,Ni)",0.0022
+Cg,olivine (Mg),rock,Mg2SiO4,0.141951
+Cg,olivine (Fe),rock,Fe2SiO4,0.022844
+Cg,orthopyroxene (Mg),rock,MgSiO3,0.076603
+Cg,orthopyroxene (Fe),rock,FeSiO3,0.005298
+Cg,serpentine (Mg),clay,Mg3Si2O7,0.290308
+Cg,serpentine (Fe),clay,Fe4SiO7,0.193538
+Cg,serpentine (Al),clay,Mg2Al2SiO7,0.042074
+Cg,carbon,carbon,C,0.0154
+Cg,organics,carbon,C100H155O20N3S3,0.0066
+Cg,water,ice,H2O,0.12
+Cg,pyrrhotite,sulfide,Fe7S8,0.017162
+Cg,pentlandite,sulfide,Fe4.5Ni4.5S8,0.009241
+Cg,magnetite,oxide,Fe3O4,0.018095
+Cg,chromite,oxide,FeCr2O4,0.005748
+Cg,calcite,carbonate,CaCO3,0.010347
+Cg,chlorapatite,phosphate,Ca5P3O12Cl,0.00479
+Cgh,kamacite,metal,"(Fe,Ni)",0.0267
+Cgh,taenite,metal,"(Fe,Ni)",0.0033
+Cgh,olivine (Mg),rock,Mg2SiO4,0.14047
+Cgh,olivine (Fe),rock,Fe2SiO4,0.022606
+Cgh,orthopyroxene (Mg),rock,MgSiO3,0.075803
+Cgh,orthopyroxene (Fe),rock,FeSiO3,0.005243
+Cgh,serpentine (Mg),clay,Mg3Si2O7,0.297626
+Cgh,serpentine (Fe),clay,Fe4SiO7,0.198417
+Cgh,serpentine (Al),clay,Mg2Al2SiO7,0.043134
+Cgh,carbon,carbon,C,0.0154
+Cgh,organics,carbon,C100H155O20N3S3,0.0066
+Cgh,water,ice,H2O,0.1
+Cgh,pyrrhotite,sulfide,Fe7S8,0.016983
+Cgh,pentlandite,sulfide,Fe4.5Ni4.5S8,0.009145
+Cgh,magnetite,oxide,Fe3O4,0.017906
+Cgh,chromite,oxide,FeCr2O4,0.005688
+Cgh,calcite,carbonate,CaCO3,0.010239
+Cgh,chlorapatite,phosphate,Ca5P3O12Cl,0.00474
+Ch,kamacite,metal,"(Fe,Ni)",0.0178
+Ch,taenite,metal,"(Fe,Ni)",0.0022
+Ch,olivine (Mg),rock,Mg2SiO4,0.141951
+Ch,olivine (Fe),rock,Fe2SiO4,0.022844
+Ch,orthopyroxene (Mg),rock,MgSiO3,0.076603
+Ch,orthopyroxene (Fe),rock,FeSiO3,0.005298
+Ch,serpentine (Mg),clay,Mg3Si2O7,0.301348
+Ch,serpentine (Fe),clay,Fe4SiO7,0.200898
+Ch,serpentine (Al),clay,Mg2Al2SiO7,0.043674
+Ch,carbon,carbon,C,0.0154
+Ch,organics,carbon,C100H155O20N3S3,0.0066
+Ch,water,ice,H2O,0.1
+Ch,pyrrhotite,sulfide,Fe7S8,0.017162
+Ch,pentlandite,sulfide,Fe4.5Ni4.5S8,0.009241
+Ch,magnetite,oxide,Fe3O4,0.018095
+Ch,chromite,oxide,FeCr2O4,0.005748
+Ch,calcite,carbonate,CaCO3,0.010347
+Ch,chlorapatite,phosphate,Ca5P3O12Cl,0.00479
+S,kamacite,metal,"(Fe,Ni)",0.033
+S,taenite,metal,"(Fe,Ni)",0.0228
+S,tetrataenite,metal,"(Fe,Ni)",0.0042
+S,olivine (Mg),rock,Mg2SiO4,0.307579
+S,olivine (Fe),rock,Fe2SiO4,0.164768
+S,orthopyroxene (Mg),rock,MgSiO3,0.163706
+S,orthopyroxene (Fe),rock,FeSiO3,0.060681
+S,pyroxene (Ca-Mg),rock,CaMgSi2O6,0.06609
+S,pyroxene (Ca-Fe),rock,CaFeSi2O6,0.013362
+S,plagioclase (Ca),rock,CaAl2Si2O8,0.009691
+S,plagioclase (Na),rock,NaAlSi3O8,0.081408
+S,plagioclase (K),rock,KAlSi3O8,0.005815
+S,carbon,carbon,C,0.002
+S,troilite,sulfide,FeS,0.053745
+S,chromite,oxide,FeCr2O4,0.00507
+S,merrillite,phosphate,Ca9NaMgP7O28,0.004056
+S,chlorapatite,phosphate,Ca5P3O12Cl,0.002028
+Sa,kamacite,metal,"(Fe,Ni)",0.033
+Sa,taenite,metal,"(Fe,Ni)",0.0228
+Sa,tetrataenite,metal,"(Fe,Ni)",0.0042
+Sa,olivine (Mg),rock,Mg2SiO4,0.426404
+Sa,olivine (Fe),rock,Fe2SiO4,0.228422
+Sa,orthopyroxene (Mg),rock,MgSiO3,0.076439
+Sa,orthopyroxene (Fe),rock,FeSiO3,0.028333
+Sa,pyroxene (Ca-Mg),rock,CaMgSi2O6,0.021788
+Sa,pyroxene (Ca-Fe),rock,CaFeSi2O6,0.004405
+Sa,plagioclase (Ca),rock,CaAl2Si2O8,0.008731
+Sa,plagioclase (Na),rock,NaAlSi3O8,0.07334
+Sa,plagioclase (K),rock,KAlSi3O8,0.005239
+Sa,carbon,carbon,C,0.002
+Sa,troilite,sulfide,FeS,0.053745
+Sa,chromite,oxide,FeCr2O4,0.00507
+Sa,merrillite,phosphate,Ca9NaMgP7O28,0.004056
+Sa,chlorapatite,phosphate,Ca5P3O12Cl,0.002028
+Sk,kamacite,metal,"(Fe,Ni)",0.033
+Sk,taenite,metal,"(Fe,Ni)",0.0228
+Sk,tetrataenite,metal,"(Fe,Ni)",0.0042
+Sk,olivine (Mg),rock,Mg2SiO4,0.301069
+Sk,olivine (Fe),rock,Fe2SiO4,0.161281
+Sk,orthopyroxene (Mg),rock,MgSiO3,0.160242
+Sk,orthopyroxene (Fe),rock,FeSiO3,0.059396
+Sk,pyroxene (Ca-Mg),rock,CaMgSi2O6,0.064692
+Sk,pyroxene (Ca-Fe),rock,CaFeSi2O6,0.013079
+Sk,plagioclase (Ca),rock,CaAl2Si2O8,0.009486
+Sk,plagioclase (Na),rock,NaAlSi3O8,0.079685
+Sk,plagioclase (K),rock,KAlSi3O8,0.005692
+Sk,carbon,carbon,C,0.002
+Sk,troilite,sulfide,FeS,0.052607
+Sk,magnetite,oxide,Fe3O4,0.019852
+Sk,chromite,oxide,FeCr2O4,0.004963
+Sk,merrillite,phosphate,Ca9NaMgP7O28,0.00397
+Sk,chlorapatite,phosphate,Ca5P3O12Cl,0.001985
+Sl,kamacite,metal,"(Fe,Ni)",0.033
+Sl,taenite,metal,"(Fe,Ni)",0.0228
+Sl,tetrataenite,metal,"(Fe,Ni)",0.0042
+Sl,olivine (Mg),rock,Mg2SiO4,0.297917
+Sl,olivine (Fe),rock,Fe2SiO4,0.159592
+Sl,orthopyroxene (Mg),rock,MgSiO3,0.158564
+Sl,orthopyroxene (Fe),rock,FeSiO3,0.058774
+Sl,pyroxene (Ca-Mg),rock,CaMgSi2O6,0.064014
+Sl,pyroxene (Ca-Fe),rock,CaFeSi2O6,0.012942
+Sl,plagioclase (Ca),rock,CaAl2Si2O8,0.009387
+Sl,plagioclase (Na),rock,NaAlSi3O8,0.078851
+Sl,plagioclase (K),rock,KAlSi3O8,0.005632
+Sl,carbon,carbon,C,0.002
+Sl,troilite,sulfide,FeS,0.052057
+Sl,chromite,oxide,FeCr2O4,0.004911
+Sl,spinel,oxide,MgAl2O4,0.029466
+Sl,merrillite,phosphate,Ca9NaMgP7O28,0.003929
+Sl,chlorapatite,phosphate,Ca5P3O12Cl,0.001964
+Sq,kamacite,metal,"(Fe,Ni)",0.033
+Sq,taenite,metal,"(Fe,Ni)",0.0228
+Sq,tetrataenite,metal,"(Fe,Ni)",0.0042
+Sq,olivine (Mg),rock,Mg2SiO4,0.307579
+Sq,olivine (Fe),rock,Fe2SiO4,0.164768
+Sq,orthopyroxene (Mg),rock,MgSiO3,0.163706
+Sq,orthopyroxene (Fe),rock,FeSiO3,0.060681
+Sq,pyroxene (Ca-Mg),rock,CaMgSi2O6,0.06609
+Sq,pyroxene (Ca-Fe),rock,CaFeSi2O6,0.013362
+Sq,plagioclase (Ca),rock,CaAl2Si2O8,0.009691
+Sq,plagioclase (Na),rock,NaAlSi3O8,0.081408
+Sq,plagioclase (K),rock,KAlSi3O8,0.005815
+Sq,carbon,carbon,C,0.002
+Sq,troilite,sulfide,FeS,0.053745
+Sq,chromite,oxide,FeCr2O4,0.00507
+Sq,merrillite,phosphate,Ca9NaMgP7O28,0.004056
+Sq,chlorapatite,phosphate,Ca5P3O12Cl,0.002028
+Sr,kamacite,metal,"(Fe,Ni)",0.033
+Sr,taenite,metal,"(Fe,Ni)",0.0228
+Sr,tetrataenite,metal,"(Fe,Ni)",0.0042
+Sr,olivine (Mg),rock,Mg2SiO4,0.255842
+Sr,olivine (Fe),rock,Fe2SiO4,0.137053
+Sr,orthopyroxene (Mg),rock,MgSiO3,0.222946
+Sr,orthopyroxene (Fe),rock,FeSiO3,0.082639
+Sr,pyroxene (Ca-Mg),rock,CaMgSi2O6,0.058101
+Sr,pyroxene (Ca-Fe),rock,CaFeSi2O6,0.011747
+Sr,plagioclase (Ca),rock,CaAl2Si2O8,0.010477
+Sr,plagioclase (Na),rock,NaAlSi3O8,0.088009
+Sr,plagioclase (K),rock,KAlSi3O8,0.006286
+Sr,carbon,carbon,C,0.002
+Sr,troilite,sulfide,FeS,0.053745
+Sr,chromite,oxide,FeCr2O4,0.00507
+Sr,merrillite,phosphate,Ca9NaMgP7O28,0.004056
+Sr,chlorapatite,phosphate,Ca5P3O12Cl,0.002028
+Sv,kamacite,metal,"(Fe,Ni)",0.033
+Sv,taenite,metal,"(Fe,Ni)",0.0228
+Sv,tetrataenite,metal,"(Fe,Ni)",0.0042
+Sv,olivine (Mg),rock,Mg2SiO4,0.170561
+Sv,olivine (Fe),rock,Fe2SiO4,0.091369
+Sv,orthopyroxene (Mg),rock,MgSiO3,0.191097
+Sv,orthopyroxene (Fe),rock,FeSiO3,0.070833
+Sv,pyroxene (Ca-Mg),rock,CaMgSi2O6,0.145254
+Sv,pyroxene (Ca-Fe),rock,CaFeSi2O6,0.029366
+Sv,plagioclase (Ca),rock,CaAl2Si2O8,0.017462
+Sv,plagioclase (Na),rock,NaAlSi3O8,0.146681
+Sv,plagioclase (K),rock,KAlSi3O8,0.010477
+Sv,carbon,carbon,C,0.002
+Sv,troilite,sulfide,FeS,0.053745
+Sv,chromite,oxide,FeCr2O4,0.00507
+Sv,merrillite,phosphate,Ca9NaMgP7O28,0.004056
+Sv,chlorapatite,phosphate,Ca5P3O12Cl,0.002028
+X,kamacite,metal,"(Fe,Ni)",0.286165
+X,taenite,metal,"(Fe,Ni)",0.03501
+X,cohenite,metal,Fe2.91Ni0.09C,0.003122
+X,schreibersite,metal,Fe2Ni1P,0.004754
+X,olivine (Mg),rock,Mg2SiO4,0.076684
+X,olivine (Fe),rock,Fe2SiO4,0.008041
+X,orthopyroxene (Mg),rock,MgSiO3,0.034706
+X,orthopyroxene (Fe),rock,FeSiO3,0.003966
+X,enstatite,rock,MgSiO3,0.264996
+X,pyroxene (Ca-Mg),rock,CaMgSi2O6,0.001617
+X,plagioclase (Ca),rock,CaAl2Si2O8,0.035799
+X,plagioclase (Na),rock,NaAlSi3O8,0.024172
+X,plagioclase (K),rock,KAlSi3O8,0.001257
+X,amorphous silicate (Mg),rock,MgSiO3,0.047857
+X,amorphous silicate (Fe),rock,FeSiO3,0.058492
+X,carbon,carbon,C,0.008365
+X,organics,carbon,C100H155O20N3S3,0.007343
+X,water,ice,H2O,0.040937
+X,carbon dioxide,ice,CO2,0.004681
+X,ammonia,ice,NH3,0.000275
+X,troilite,sulfide,FeS,0.012873
+X,pyrrhotite,sulfide,Fe7S8,0.00846
+X,pentlandite,sulfide,Fe4.5Ni4.5S8,0.003626
+X,oldhamite,sulfide,CaS,0.000162
+X,daubreelite,sulfide,FeCr2S4,5.4e-05
+X,magnetite,oxide,Fe3O4,0.016919
+X,calcite,carbonate,CaCO3,0.00145
+X,dolomite,carbonate,CaMgC2O6,0.002417
+X,siderite,carbonate,FeCO3,0.005801
+Xc,kamacite,metal,"(Fe,Ni)",0.277356
+Xc,taenite,metal,"(Fe,Ni)",0.033069
+Xc,cohenite,metal,Fe2.91Ni0.09C,0.002952
+Xc,schreibersite,metal,Fe2Ni1P,0.004495
+Xc,olivine (Mg),rock,Mg2SiO4,0.071773
+Xc,olivine (Fe),rock,Fe2SiO4,0.00718
+Xc,orthopyroxene (Mg),rock,MgSiO3,0.03099
+Xc,orthopyroxene (Fe),rock,FeSiO3,0.003541
+Xc,enstatite,rock,MgSiO3,0.30739
+Xc,pyroxene (Ca-Mg),rock,CaMgSi2O6,0.003423
+Xc,plagioclase (Ca),rock,CaAl2Si2O8,0.033888
+Xc,plagioclase (Na),rock,NaAlSi3O8,0.024637
+Xc,plagioclase (K),rock,KAlSi3O8,0.001264
+Xc,amorphous silicate (Mg),rock,MgSiO3,0.042733
+Xc,amorphous silicate (Fe),rock,FeSiO3,0.052229
+Xc,carbon,carbon,C,0.008005
+Xc,organics,carbon,C100H155O20N3S3,0.006557
+Xc,water,ice,H2O,0.036553
+Xc,carbon dioxide,ice,CO2,0.00418
+Xc,ammonia,ice,NH3,0.000246
+Xc,troilite,sulfide,FeS,0.012551
+Xc,pyrrhotite,sulfide,Fe7S8,0.007554
+Xc,pentlandite,sulfide,Fe4.5Ni4.5S8,0.003237
+Xc,oldhamite,sulfide,CaS,0.000342
+Xc,daubreelite,sulfide,FeCr2S4,0.000114
+Xc,magnetite,oxide,Fe3O4,0.015108
+Xc,calcite,carbonate,CaCO3,0.001295
+Xc,dolomite,carbonate,CaMgC2O6,0.002158
+Xc,siderite,carbonate,FeCO3,0.00518
+Xe,kamacite,metal,"(Fe,Ni)",0.2425
+Xe,schreibersite,metal,Fe2Ni1P,0.0075
+Xe,olivine (Mg),rock,Mg2SiO4,0.003725
+Xe,enstatite,rock,MgSiO3,0.510325
+Xe,plagioclase (Ca),rock,CaAl2Si2O8,0.001713
+Xe,plagioclase (Na),rock,NaAlSi3O8,0.080534
+Xe,plagioclase (K),rock,KAlSi3O8,0.003427
+Xe,silica,rock,SiO2,0.055875
+Xe,carbon,carbon,C,0.005
+Xe,troilite,sulfide,FeS,0.0596
+Xe,niningerite,sulfide,Mg0.65Fe0.27Mn0.08S,0.020115
+Xe,oldhamite,sulfide,CaS,0.006705
+Xe,daubreelite,sulfide,FeCr2S4,0.00298
+Xk,kamacite,metal,"(Fe,Ni)",0.39006
+Xk,taenite,metal,"(Fe,Ni)",0.048757
+Xk,cohenite,metal,Fe2.91Ni0.09C,0.004432
+Xk,schreibersite,metal,Fe2Ni1P,0.00675
+Xk,olivine (Mg),rock,Mg2SiO4,0.0436
+Xk,enstatite,rock,MgSiO3,0.37605
+Xk,plagioclase (Ca),rock,CaAl2Si2O8,0.06213
+Xk,plagioclase (Na),rock,NaAlSi3O8,0.039349
+Xk,plagioclase (K),rock,KAlSi3O8,0.002071
+Xk,carbon,carbon,C,0.005
+Xk,troilite,sulfide,FeS,0.0218
+A,kamacite,metal,"(Fe,Ni)",0.0445
+A,taenite,metal,"(Fe,Ni)",0.0055
+A,olivine (Mg),rock,Mg2SiO4,0.748568
+A,olivine (Fe),rock,Fe2SiO4,0.134002
+A,orthopyroxene (Mg),rock,MgSiO3,0.041404
+A,orthopyroxene (Fe),rock,FeSiO3,0.006046
+A,carbon,carbon,C,0.001
+A,troilite,sulfide,FeS,0.00949
+A,chromite,oxide,FeCr2O4,0.00949
+D,kamacite,metal,"(Fe,Ni)",0.0089
+D,taenite,metal,"(Fe,Ni)",0.0011
+D,olivine (Mg),rock,Mg2SiO4,0.144712
+D,olivine (Fe),rock,Fe2SiO4,0.023288
+D,orthopyroxene (Mg),rock,MgSiO3,0.100514
+D,orthopyroxene (Fe),rock,FeSiO3,0.011486
+D,amorphous silicate (Mg),rock,MgSiO3,0.1386
+D,amorphous silicate (Fe),rock,FeSiO3,0.1694
+D,carbon,carbon,C,0.016
+D,organics,carbon,C100H155O20N3S3,0.024
+D,water,ice,H2O,0.223
+D,carbon dioxide,ice,CO2,0.0255
+D,ammonia,ice,NH3,0.0015
+D,pyrrhotite,sulfide,Fe7S8,0.0245
+D,pentlandite,sulfide,Fe4.5Ni4.5S8,0.0105
+D,magnetite,oxide,Fe3O4,0.049
+D,calcite,carbonate,CaCO3,0.0042
+D,dolomite,carbonate,CaMgC2O6,0.007
+D,siderite,carbonate,FeCO3,0.0168
+Z,kamacite,metal,"(Fe,Ni)",0.0089
+Z,taenite,metal,"(Fe,Ni)",0.0011
+Z,olivine (Mg),rock,Mg2SiO4,0.144712
+Z,olivine (Fe),rock,Fe2SiO4,0.023288
+Z,orthopyroxene (Mg),rock,MgSiO3,0.100514
+Z,orthopyroxene (Fe),rock,FeSiO3,0.011486
+Z,amorphous silicate (Mg),rock,MgSiO3,0.1386
+Z,amorphous silicate (Fe),rock,FeSiO3,0.1694
+Z,carbon,carbon,C,0.016
+Z,organics,carbon,C100H155O20N3S3,0.024
+Z,water,ice,H2O,0.223
+Z,carbon dioxide,ice,CO2,0.0255
+Z,ammonia,ice,NH3,0.0015
+Z,pyrrhotite,sulfide,Fe7S8,0.0245
+Z,pentlandite,sulfide,Fe4.5Ni4.5S8,0.0105
+Z,magnetite,oxide,Fe3O4,0.049
+Z,calcite,carbonate,CaCO3,0.0042
+Z,dolomite,carbonate,CaMgC2O6,0.007
+Z,siderite,carbonate,FeCO3,0.0168
+K,kamacite,metal,"(Fe,Ni)",0.0712
+K,taenite,metal,"(Fe,Ni)",0.0088
+K,olivine (Mg),rock,Mg2SiO4,0.454597
+K,olivine (Fe),rock,Fe2SiO4,0.256052
+K,orthopyroxene (Mg),rock,MgSiO3,0.05253
+K,orthopyroxene (Fe),rock,FeSiO3,0.002135
+K,pyroxene (Ca-Mg),rock,CaMgSi2O6,0.042964
+K,pyroxene (Ca-Fe),rock,CaFeSi2O6,0.002591
+K,plagioclase (Ca),rock,CaAl2Si2O8,0.018222
+K,carbon,carbon,C,0.0056
+K,organics,carbon,C100H155O20N3S3,0.0024
+K,pyrrhotite,sulfide,Fe7S8,0.018222
+K,pentlandite,sulfide,Fe4.5Ni4.5S8,0.018222
+K,magnetite,oxide,Fe3O4,0.014577
+K,perovskite,oxide,CaTiO3,0.001822
+K,spinel,oxide,MgAl2O4,0.027333
+K,hibonite,oxide,CaAl12O19,0.002733
+L,kamacite,metal,"(Fe,Ni)",0.0445
+L,taenite,metal,"(Fe,Ni)",0.0055
+L,olivine (Mg),rock,Mg2SiO4,0.607743
+L,olivine (Fe),rock,Fe2SiO4,0.097803
+L,orthopyroxene (Mg),rock,MgSiO3,0.04581
+L,orthopyroxene (Fe),rock,FeSiO3,0.001862
+L,pyroxene (Ca-Mg),rock,CaMgSi2O6,0.071938
+L,pyroxene (Ca-Fe),rock,CaFeSi2O6,0.004338
+L,plagioclase (Ca),rock,CaAl2Si2O8,0.038138
+L,carbon,carbon,C,0.008
+L,pyrrhotite,sulfide,Fe7S8,0.009534
+L,pentlandite,sulfide,Fe4.5Ni4.5S8,0.009534
+L,perovskite,oxide,CaTiO3,0.00286
+L,spinel,oxide,MgAl2O4,0.047672
+L,hibonite,oxide,CaAl12O19,0.004767
+O,kamacite,metal,"(Fe,Ni)",0.0712
+O,taenite,metal,"(Fe,Ni)",0.0088
+O,olivine (Mg),rock,Mg2SiO4,0.053976
+O,olivine (Fe),rock,Fe2SiO4,0.019544
+O,pyroxene (Ca-Mg),rock,CaMgSi2O6,0.45721
+O,pyroxene (Ca-Fe),rock,CaFeSi2O6,0.13095
+O,plagioclase (Ca),rock,CaAl2Si2O8,0.143364
+O,plagioclase (Na),rock,NaAlSi3O8,0.090797
+O,plagioclase (K),rock,KAlSi3O8,0.004779
+O,carbon,carbon,C,0.001
+O,troilite,sulfide,FeS,0.01838
+Q,kamacite,metal,"(Fe,Ni)",0.033
+Q,taenite,metal,"(Fe,Ni)",0.0228
+Q,tetrataenite,metal,"(Fe,Ni)",0.0042
+Q,olivine (Mg),rock,Mg2SiO4,0.307579
+Q,olivine (Fe),rock,Fe2SiO4,0.164768
+Q,orthopyroxene (Mg),rock,MgSiO3,0.163706
+Q,orthopyroxene (Fe),rock,FeSiO3,0.060681
+Q,pyroxene (Ca-Mg),rock,CaMgSi2O6,0.06609
+Q,pyroxene (Ca-Fe),rock,CaFeSi2O6,0.013362
+Q,plagioclase (Ca),rock,CaAl2Si2O8,0.009691
+Q,plagioclase (Na),rock,NaAlSi3O8,0.081408
+Q,plagioclase (K),rock,KAlSi3O8,0.005815
+Q,carbon,carbon,C,0.002
+Q,troilite,sulfide,FeS,0.053745
+Q,chromite,oxide,FeCr2O4,0.00507
+Q,merrillite,phosphate,Ca9NaMgP7O28,0.004056
+Q,chlorapatite,phosphate,Ca5P3O12Cl,0.002028
+R,kamacite,metal,"(Fe,Ni)",0.0445
+R,taenite,metal,"(Fe,Ni)",0.0055
+R,olivine (Mg),rock,Mg2SiO4,0.410634
+R,olivine (Fe),rock,Fe2SiO4,0.148686
+R,orthopyroxene (Mg),rock,MgSiO3,0.217047
+R,orthopyroxene (Fe),rock,FeSiO3,0.062613
+R,pyroxene (Ca-Mg),rock,CaMgSi2O6,0.042048
+R,pyroxene (Ca-Fe),rock,CaFeSi2O6,0.005352
+R,plagioclase (Ca),rock,CaAl2Si2O8,0.00474
+R,plagioclase (Na),rock,NaAlSi3O8,0.039816
+R,plagioclase (K),rock,KAlSi3O8,0.002844
+R,carbon,carbon,C,0.002
+R,troilite,sulfide,FeS,0.00948
+R,chromite,oxide,FeCr2O4,0.00474
+T,kamacite,metal,"(Fe,Ni)",0.0445
+T,taenite,metal,"(Fe,Ni)",0.0055
+T,olivine (Mg),rock,Mg2SiO4,0.202338
+T,olivine (Fe),rock,Fe2SiO4,0.032562
+T,orthopyroxene (Mg),rock,MgSiO3,0.167194
+T,orthopyroxene (Fe),rock,FeSiO3,0.019106
+T,amorphous silicate (Mg),rock,MgSiO3,0.16524
+T,amorphous silicate (Fe),rock,FeSiO3,0.11016
+T,carbon,carbon,C,0.016
+T,organics,carbon,C100H155O20N3S3,0.024
+T,water,ice,H2O,0.0892
+T,carbon dioxide,ice,CO2,0.0102
+T,ammonia,ice,NH3,0.0006
+T,troilite,sulfide,FeS,0.081
+T,magnetite,oxide,Fe3O4,0.0324
+V,kamacite,metal,"(Fe,Ni)",0.01
+V,orthopyroxene (Mg),rock,MgSiO3,0.21674
+V,orthopyroxene (Fe),rock,FeSiO3,0.262925
+V,pyroxene (Ca-Mg),rock,CaMgSi2O6,0.058706
+V,pyroxene (Ca-Fe),rock,CaFeSi2O6,0.055029
+V,plagioclase (Ca),rock,CaAl2Si2O8,0.308964
+V,plagioclase (Na),rock,NaAlSi3O8,0.03862
+V,plagioclase (K),rock,KAlSi3O8,0.003511
+V,silica,rock,SiO2,0.01978
+V,carbon,carbon,C,0.001
+V,troilite,sulfide,FeS,0.004945
+V,chromite,oxide,FeCr2O4,0.00989
+V,ilmenite,oxide,FeTiO3,0.00989
+M,kamacite,metal,"(Fe,Ni)",0.4334
+M,taenite,metal,"(Fe,Ni)",0.054175
+M,cohenite,metal,Fe2.91Ni0.09C,0.004925
+M,schreibersite,metal,Fe2Ni1P,0.0075
+M,olivine (Mg),rock,Mg2SiO4,0.0396
+M,enstatite,rock,MgSiO3,0.34155
+M,plagioclase (Ca),rock,CaAl2Si2O8,0.05643
+M,plagioclase (Na),rock,NaAlSi3O8,0.035739
+M,plagioclase (K),rock,KAlSi3O8,0.001881
+M,carbon,carbon,C,0.005
+M,troilite,sulfide,FeS,0.0198
+E,kamacite,metal,"(Fe,Ni)",0.1
+E,olivine (Mg),rock,Mg2SiO4,0.02685
+E,enstatite,rock,MgSiO3,0.8055
+E,pyroxene (Ca-Mg),rock,CaMgSi2O6,0.02685
+E,plagioclase (Ca),rock,CaAl2Si2O8,0.000537
+E,plagioclase (Na),rock,NaAlSi3O8,0.025239
+E,plagioclase (K),rock,KAlSi3O8,0.001074
+E,carbon,carbon,C,0.005
+E,troilite,sulfide,FeS,0.00537
+E,oldhamite,sulfide,CaS,0.002685
+E,daubreelite,sulfide,FeCr2S4,0.000895
+P,kamacite,metal,"(Fe,Ni)",0.0178
+P,taenite,metal,"(Fe,Ni)",0.0022
+P,olivine (Mg),rock,Mg2SiO4,0.163318
+P,olivine (Fe),rock,Fe2SiO4,0.026282
+P,orthopyroxene (Mg),rock,MgSiO3,0.113437
+P,orthopyroxene (Fe),rock,FeSiO3,0.012963
+P,amorphous silicate (Mg),rock,MgSiO3,0.15642
+P,amorphous silicate (Fe),rock,FeSiO3,0.19118
+P,carbon,carbon,C,0.016
+P,organics,carbon,C100H155O20N3S3,0.024
+P,water,ice,H2O,0.1338
+P,carbon dioxide,ice,CO2,0.0153
+P,ammonia,ice,NH3,0.0009
+P,pyrrhotite,sulfide,Fe7S8,0.02765
+P,pentlandite,sulfide,Fe4.5Ni4.5S8,0.01185
+P,magnetite,oxide,Fe3O4,0.0553
+P,calcite,carbonate,CaCO3,0.00474
+P,dolomite,carbonate,CaMgC2O6,0.0079
+P,siderite,carbonate,FeCO3,0.01896
+F,kamacite,metal,"(Fe,Ni)",0.0089
+F,taenite,metal,"(Fe,Ni)",0.0011
+F,olivine (Mg),rock,Mg2SiO4,0.010631
+F,olivine (Fe),rock,Fe2SiO4,0.000156
+F,serpentine (Mg),clay,Mg3Si2O7,0.225965
+F,serpentine (Fe),clay,Fe4SiO7,0.049602
+F,saponite (Mg),clay,Na0.33Mg3Al0.33Si3.67O11,0.225965
+F,saponite (Fe),clay,Na0.33Fe3Al0.33Si3.67O11,0.049602
+F,carbon,carbon,C,0.028
+F,organics,carbon,C100H155O20N3S3,0.012
+F,water,ice,H2O,0.15
+F,pyrrhotite,sulfide,Fe7S8,0.059762
+F,pentlandite,sulfide,Fe4.5Ni4.5S8,0.025612
+F,magnetite,oxide,Fe3O4,0.112542
+F,chromite,oxide,FeCr2O4,0.00475
+F,calcite,carbonate,CaCO3,0.001533
+F,dolomite,carbonate,CaMgC2O6,0.022998
+F,magnesite,carbonate,MgCO3,0.0046
+F,siderite,carbonate,FeCO3,0.001533
+F,chlorapatite,phosphate,Ca5P3O12Cl,0.00475
+G,kamacite,metal,"(Fe,Ni)",0.0178
+G,taenite,metal,"(Fe,Ni)",0.0022
+G,olivine (Mg),rock,Mg2SiO4,0.141951
+G,olivine (Fe),rock,Fe2SiO4,0.022844
+G,orthopyroxene (Mg),rock,MgSiO3,0.076603
+G,orthopyroxene (Fe),rock,FeSiO3,0.005298
+G,serpentine (Mg),clay,Mg3Si2O7,0.290308
+G,serpentine (Fe),clay,Fe4SiO7,0.193538
+G,serpentine (Al),clay,Mg2Al2SiO7,0.042074
+G,carbon,carbon,C,0.0154
+G,organics,carbon,C100H155O20N3S3,0.0066
+G,water,ice,H2O,0.12
+G,pyrrhotite,sulfide,Fe7S8,0.017162
+G,pentlandite,sulfide,Fe4.5Ni4.5S8,0.009241
+G,magnetite,oxide,Fe3O4,0.018095
+G,chromite,oxide,FeCr2O4,0.005748
+G,calcite,carbonate,CaCO3,0.010347
+G,chlorapatite,phosphate,Ca5P3O12Cl,0.00479

@@ -22,6 +22,7 @@ from asteroid_catalog.release import (
     FLOORS as RELEASE_FLOORS,
     check_release, gzip_deterministic, package_release, source_counts,
 )
+from asteroid_catalog.mineralogy import phases_detailed_json
 from asteroid_catalog.working import (
     COMPOSITION_COLUMNS, COMPOSITION_CSV, WORKING_COLUMNS, WORKING_GZ,
 )
@@ -43,6 +44,7 @@ def _catalog(n=6, sources=None):
         "catalog_date": ["2026-09-23"] * n,
         "pipeline_version": [CONFIG.pipeline_version] * n,
         "comp_class": ["S"] * n,
+        "comp_phases_detailed": [phases_detailed_json("S")] * n,
     })
     # The rest of what a release's working catalog needs, blank.
     return df.reindex(columns=[*df, *(c for c in (*WORKING_COLUMNS, *COMPOSITION_COLUMNS)

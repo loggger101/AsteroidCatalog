@@ -13,7 +13,8 @@ into the assets for one release:
     asteroid_catalog.parquet    the same rows, typed, for readers who want them
     working_catalog.csv.gz      the columns economicspace and its siblings read,
     composition.csv             and the composition of each `comp_class`, once
-                                (0.21.0; working.py)
+                                (0.21.0; working.py), with every mineral in it
+                                (0.22.0; makeup.py)
     rejected_entries.csv        the rejection log, as written
     taxonomy.json               TAXONOMY_COMPOSITION and PGM_ENRICHMENT_BY_TYPE
                                 as this build used them, and (1.7.0) the
