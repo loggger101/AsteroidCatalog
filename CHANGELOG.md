@@ -14,6 +14,38 @@ moving it is not evidence that a number changed.
 
 ---
 
+## 0.22.0 - 2027-01-01 — data contract **1.18.0**, unchanged
+
+**Everything in the asteroid has a name.** `comp_phases` and
+`comp_phases_detailed` left 30% of a C-type, 40% of a Ch and 11% of an S in no
+mineral. `composition.csv` gains `comp_makeup`, one mass fraction for each
+mineral of the class, adding to 1; `mineral_makeup()` and `element_fractions()`
+give the minerals and the chemical elements they come to. See `makeup.py` for the
+rule, the sources, and what has none.
+
+- The rest is the class's ordinary rock, divided as its meteorite analogue's
+  measured minerals are. Metal and ice keep the class's fractions.
+- Carbon does too in the classes set from a measurement (4%). The others were a
+  placeholder: an S-type 0.2% for 1, a CM-like class 2.2 for 4, K 0.8 for 8, by
+  Marty, Alexander & Raymond (2013), Table 4. **Only in this column**: no
+  `comp_carbon_fraction` has moved.
+- The elements are worked out from the formulas and held to laboratory analyses
+  of the analogue. Most come within 15%; each that does not is named, with how
+  far off it is, in `tests/test_makeup.py`.
+
+**No catalog has to be built again.** The table is the same for every body of a
+class, so it is written once in `composition.csv` and not on 1.6 million rows, and
+`tools/recut_release.py` can give it to a published release, one that has an older
+`composition.csv` included: that file is made again and every other copied as it is
+(`cut_again` in the manifest). A catalog built from
+other composition tables than this package's is refused, because the makeup would
+be another composition's; `data-2026-12-03b`'s 32 classes were compared, and
+match.
+
+**`data-2026-12-03c` is `data-2026-12-03b` with that table**: its `composition.csv` is
+new, and every other file is the same byte for byte, the catalog and the working catalog
+among them.
+
 ## 0.21.0 - 2026-12-26 — data contract **1.18.0**, unchanged
 
 **A release carries a working copy a fifth of the size.** `working_catalog.csv.gz`

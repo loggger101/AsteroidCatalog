@@ -843,6 +843,28 @@ diameter unless a row says otherwise.
   class factors scenarios (General_Research rc-368, rc-369). Read by
   General_Research (R502, R503), not re-read here.
 
+**Everything in a class (`comp_makeup`, 0.22.0)**
+
+Cited as `asteroid_catalog/makeup.py` cites them, beyond the entries below.
+
+- Marty, B., Alexander, C. M. O'D., and Raymond, S. N. (2013), Rev. Mineral.
+  Geochem. 75, 149 ([arXiv 1211.2814](https://arxiv.org/abs/1211.2814)) — Table
+  4, bulk carbon by chondrite group, and the sentence on carbon lost by the type
+  3-4 transition. Read from the arXiv copy.
+- Dunn et al. (2010), Table 5, wt%, the L4-6 and LL4-6 rows; King et al. (2015),
+  Table 1, vol%, Orgueil; Howard et al. (2011) in Lee & Lindgren (2016), Table 4,
+  vol%, Murchison: full references below.
+- Howard, K. T., et al. (2009), GCA 73, 4576 — CM2 serpentine and cronstedtite,
+  vol%, from the abstract. Howard, K. T., et al. (2010), GCA 74, 5084 — reduced
+  CV3 modes, vol%, from the abstract as a search result gave it; the page itself
+  could not be opened.
+- Ito et al. (2022), Nat. Astron. 6, 1163, and Nakamura et al. (2022), Science
+  379, eabn8671 — Ryugu's minerals, vol%, as search results gave them; a
+  comparator, in no row.
+- Schmitt-Kopplin et al. (2010), PNAS 107, 2763 — the formula used for organics.
+- The chemistry the table is checked against: Lodders (2010), Table 2;
+  Jarosewich (1990), Table 4; Wasson & Kallemeyn (1988), a partly legible copy.
+
 **Mineral phases (`comp_phases`, 1.7.0; `comp_phases_detailed`, 1.8.0)**
 
 Cited here as `asteroid_catalog/mineralogy.py` cites them, which is where each

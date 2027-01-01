@@ -13,7 +13,8 @@ into the assets for one release:
     asteroid_catalog.parquet    the same rows, typed, for readers who want them
     working_catalog.csv.gz      the columns economicspace and its siblings read,
     composition.csv             and the composition of each `comp_class`, once
-                                (0.21.0; working.py)
+                                (0.21.0; working.py), with every mineral in it
+                                (0.22.0; makeup.py)
     rejected_entries.csv        the rejection log, as written
     taxonomy.json               TAXONOMY_COMPOSITION and PGM_ENRICHMENT_BY_TYPE
                                 as this build used them, and (1.7.0) the
@@ -363,12 +364,15 @@ def _notes(m: dict) -> str:
         "",
     ]
     if m.get("cut_from"):
-        lines += ["The same build as `{}`: every file it had is here byte for byte."
-                  .format(m["cut_from"]), ""]
+        again = " and ".join("`%s`" % name for name in m.get("cut_again", ()))
+        lines += ["The same build as `{}`{}: every {}file it had is here byte for byte.".format(
+            m["cut_from"], ", with %s made again" % again if again else "",
+            "other " if again else ""), ""]
     if m.get("working_csv"):
         lines += ["`working_catalog.csv` ({:,} bytes decompressed, sha256 `{}`) has {} of the "
                   "catalog's columns. `composition.csv`, joined to it on `comp_class`, gives "
-                  "the composition columns back as the catalog has them.".format(
+                  "the composition columns back as the catalog has them, and adds `comp_makeup`, "
+                  "every mineral of the class.".format(
                       m["working_csv"]["bytes"], m["working_csv"]["sha256"],
                       len(m["working_columns"])), ""]
     lines += [

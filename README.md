@@ -17,8 +17,9 @@ that names its build date, data contract and checksums. Pin a tag and you have
 the same rows every time. See [Published releases](#published-releases).
 
 The current release is
-[`data-2026-12-03b`](https://github.com/loggger101/AsteroidCatalog/releases/tag/data-2026-12-03b),
-the `data-2026-12-03` build with a smaller working copy beside it:
+[`data-2026-12-03c`](https://github.com/loggger101/AsteroidCatalog/releases/tag/data-2026-12-03c),
+the `data-2026-12-03` build with a smaller working copy beside it, and every mineral of
+each class:
 1,596,882 bodies, data contract 1.13.0, built by asteroid_catalog 0.15.0. It
 is the first with ESA Gaia DR4 as a sixth source (180,513 bodies): its newest
 columns are the `gaia_*` spins, placeholder classes, proper elements and
@@ -90,7 +91,7 @@ build, frozen. Releases are never overwritten or rebuilt under the same tag.
 | `asteroid_catalog.csv.gz` | the catalog exactly as the build wrote it (CRLF), gzipped deterministically |
 | `asteroid_catalog.parquet` | the same rows, typed: designations are strings, flag columns nullable booleans |
 | `working_catalog.csv.gz` | the 36 columns [economicspace](https://github.com/loggger101/economicspace) and its sibling programs read, for every body: 0.49 GB decompressed against 2.5 (from `data-2026-12-03b`) |
-| `composition.csv` | the composition of each `comp_class`, once: joined to the working catalog on that column, it gives the `comp_*` columns back as the catalog has them (from `data-2026-12-03b`) |
+| `composition.csv` | the composition of each `comp_class`, once: joined to the working catalog on that column, it gives the `comp_*` columns back as the catalog has them (from `data-2026-12-03b`), and `comp_makeup`, every mineral in the class (from `data-2026-12-03c`) |
 | `rejected_entries.csv` | why validation dropped rows: one row per reason, with a count and examples |
 | `ssodnet_property_refs.csv` | the paper behind each SsODNet value, for the bodies whose mass or density SsODNet supplies (see CITATIONS.md) |
 | `taxonomy.json` | the tables this build read, so its `comp_*` columns can be re-derived without installing the package: `TAXONOMY_COMPOSITION`, `PGM_ENRICHMENT_BY_TYPE`, `DENSITY_LIMITS_GCM3` (which measured masses and densities it accepted), `DENSITY_EVIDENCE` (from 1.5.0; each body names its reference from 1.14.0), `METEORITE_ANALOGUE_GCM3` (1.6.0), `PHASE_GROUP`, `PHASE_SHARES` and `ACCESSORY_PHASES` (1.7.0), and `PHASE_DETAIL` and `DETAIL_ACCESSORIES` (1.8.0) |
@@ -144,8 +145,8 @@ asteroid-catalog build --out ./data
 asteroid-catalog package ./data --out ./dist --tag data-2026-09-25 --previous manifest.json
 ```
 
-A release from before the working catalog can be given one, under a new tag and
-with every file it had unchanged: `tools/recut_release.py`. `data-2026-12-03b`
+A published release can be given this package's working catalog, under a new tag and
+with every other file it had unchanged: `tools/recut_release.py`. `data-2026-12-03b`
 is `data-2026-12-03` cut again that way, and its manifest says so (`cut_from`).
 
 ---
@@ -683,6 +684,38 @@ entry into shares, so every entry adds back from its detailed phases, and
 `mineralogy.DETAIL_ACCESSORIES` adds the new accessories inside the residual.
 The module names the source of each split and the ones that have none.
 
+### Everything in the body (since 0.22.0)
+
+The columns above leave part of every class unnamed: 30% of a C-type, 40% of a
+Ch, 11% of an S. **`comp_makeup`**, in `composition.csv`, names all of it: one
+mass fraction for each mineral, adding to 1.
+
+```python
+import asteroid_catalog as ac
+ac.mineral_makeup("C")      # {'kamacite': 0.0089, ..., 'serpentine (Mg)': 0.226, 'water': 0.15, ...}
+ac.element_fractions("C")   # {'O': 0.437, 'Fe': 0.185, 'Si': 0.133, 'Mg': 0.121, ...}
+```
+
+- **The unnamed part is ordinary rock**: clay in the C complex, more of the same
+  olivine, pyroxene and feldspar in the S complex. Each class divides as its
+  meteorite analogue's measured minerals do.
+- **Metal and ice are the class's own fractions, unchanged.** Carbon is too where
+  it was set from a measurement, and elsewhere is the analogue's: 0.2% in an
+  S-type, not the placeholder 1%.
+- **Olivine, pyroxene, feldspar and the clays are listed as their end members**,
+  "olivine (Mg)" and "olivine (Fe)". They are one crystal; add them back up
+  before pricing one. As end members they have exact formulas, so the elements
+  follow.
+- **The elements are the check, not an input.** For a C-type they come to 18.5%
+  iron and 43.7% oxygen where the CI meteorites hold 18.5 and 45.9 (Lodders
+  2010). What it misses is named in `tests/test_makeup.py`: a C-type's sulfur is
+  39% low, and its magnesium and silicon a quarter high.
+
+It is a table about classes, not a new column of the catalog, so no number a
+build wrote before 0.22.0 has moved. `makeup.py` names each source, and what has
+none. [`reference/mineral_makeup.csv`](reference/mineral_makeup.csv) and
+[`reference/element_makeup.csv`](reference/element_makeup.csv) show both.
+
 ### The precious-metal layer is optional and labelled
 
 `PGM_ENRICHMENT_BY_TYPE` scales the platinum-group fraction of a metal phase by
@@ -712,9 +745,11 @@ package that assumes you care about precious metals. If you do not, ignore the
 [`reference/taxonomy_composition.csv`](reference/taxonomy_composition.csv),
 [`reference/pgm_enrichment.csv`](reference/pgm_enrichment.csv) and
 [`reference/mineral_phases.csv`](reference/mineral_phases.csv) (since 1.7.0) and
-[`reference/mineral_phases_detailed.csv`](reference/mineral_phases_detailed.csv) (since 1.8.0)
-are renderings of the tables in `asteroid_catalog/taxonomy.py` and
-`asteroid_catalog/mineralogy.py`, browsable on GitHub.
+[`reference/mineral_phases_detailed.csv`](reference/mineral_phases_detailed.csv) (since 1.8.0), and
+[`reference/mineral_makeup.csv`](reference/mineral_makeup.csv) and
+[`reference/element_makeup.csv`](reference/element_makeup.csv) (since 0.22.0),
+are renderings of the tables in `asteroid_catalog/taxonomy.py`,
+`asteroid_catalog/mineralogy.py` and `asteroid_catalog/makeup.py`, browsable on GitHub.
 
 The rendering is checked rather than trusted: `tests/test_reference_export.py`
 regenerates them and holds them byte for byte against what is committed, so a

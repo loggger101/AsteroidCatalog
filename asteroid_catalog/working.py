@@ -9,7 +9,8 @@ again on every row.  So a release also carries
 
 and the second joined to the first on `comp_class` gives every one of those
 columns back, character for character.  Both are cut from the catalog's text, so
-no number is read or written on the way.
+no number is read or written on the way.  `composition.csv` has one column the
+catalog has not, `comp_makeup` (makeup.py).
 
 WORKING_COLUMNS is a contract with the programs that read it (economicspace,
 spacemission, spacesheet).  A column is added when one of them comes to need it,
@@ -22,6 +23,9 @@ import hashlib
 import os
 
 from pandas import read_csv
+
+from .makeup import makeup_json
+from .mineralogy import phases_detailed_json
 
 WORKING_CSV = "working_catalog.csv"
 WORKING_GZ = WORKING_CSV + ".gz"
@@ -47,6 +51,10 @@ COMPOSITION_COLUMNS = (
     "comp_metal_fraction", "comp_silicate_fraction", "comp_carbon_fraction",
     "comp_ice_fraction", "comp_phases", "comp_phases_detailed", "comp_pgm_enrichment")
 
+# 0.22.0: every mineral in the class, adding to 1 (makeup.py).  In this table and
+# not in the catalog, where it would be written out again on every row.
+MAKEUP_COLUMN = "comp_makeup"
+
 # How many bodies carry each value: a consumer checks it knows every one of them.
 LABEL_COLUMNS = ("diameter_source", "spectral_type_source")
 _STAMPS = ("catalog_date", "pipeline_version")
@@ -71,11 +79,18 @@ def _write_composition(path, columns, found, stamps):
         return problems
     with open(path, "w", encoding="utf-8", newline="") as fh:
         out = csv.writer(fh, lineterminator="\r\n")
-        out.writerow(["comp_class", *columns, *_STAMPS])
+        out.writerow(["comp_class", *columns, MAKEUP_COLUMN, *_STAMPS])
         for kind, (cells,) in sorted(found.items()):
-            out.writerow([kind, *cells, *(value for name in _STAMPS for value in stamps[name])])
+            out.writerow([kind, *cells, makeup_json(kind) or "",
+                          *(value for name in _STAMPS for value in stamps[name])])
     if read_csv(path)["comp_class"].isna().any():
         problems.append("comp_class is blank, or a word pandas reads as blank, on some rows")
+    # The makeup comes from this package's tables, so they must be the tables the
+    # catalog was built from.
+    detailed = columns.index("comp_phases_detailed")
+    problems += ["comp_class %s was built from other composition tables than this package's"
+                 % kind for kind, (cells,) in sorted(found.items())
+                 if cells[detailed] != (phases_detailed_json(kind) or "")]
     return problems
 
 
