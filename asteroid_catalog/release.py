@@ -364,12 +364,15 @@ def _notes(m: dict) -> str:
         "",
     ]
     if m.get("cut_from"):
-        lines += ["The same build as `{}`: every file it had is here byte for byte."
-                  .format(m["cut_from"]), ""]
+        again = " and ".join("`%s`" % name for name in m.get("cut_again", ()))
+        lines += ["The same build as `{}`{}: every {}file it had is here byte for byte.".format(
+            m["cut_from"], ", with %s made again" % again if again else "",
+            "other " if again else ""), ""]
     if m.get("working_csv"):
         lines += ["`working_catalog.csv` ({:,} bytes decompressed, sha256 `{}`) has {} of the "
                   "catalog's columns. `composition.csv`, joined to it on `comp_class`, gives "
-                  "the composition columns back as the catalog has them.".format(
+                  "the composition columns back as the catalog has them, and adds `comp_makeup`, "
+                  "every mineral of the class.".format(
                       m["working_csv"]["bytes"], m["working_csv"]["sha256"],
                       len(m["working_columns"])), ""]
     lines += [

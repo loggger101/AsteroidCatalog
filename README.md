@@ -17,8 +17,9 @@ that names its build date, data contract and checksums. Pin a tag and you have
 the same rows every time. See [Published releases](#published-releases).
 
 The current release is
-[`data-2026-12-03b`](https://github.com/loggger101/AsteroidCatalog/releases/tag/data-2026-12-03b),
-the `data-2026-12-03` build with a smaller working copy beside it:
+[`data-2026-12-03c`](https://github.com/loggger101/AsteroidCatalog/releases/tag/data-2026-12-03c),
+the `data-2026-12-03` build with a smaller working copy beside it, and every mineral of
+each class:
 1,596,882 bodies, data contract 1.13.0, built by asteroid_catalog 0.15.0. It
 is the first with ESA Gaia DR4 as a sixth source (180,513 bodies): its newest
 columns are the `gaia_*` spins, placeholder classes, proper elements and
@@ -90,7 +91,7 @@ build, frozen. Releases are never overwritten or rebuilt under the same tag.
 | `asteroid_catalog.csv.gz` | the catalog exactly as the build wrote it (CRLF), gzipped deterministically |
 | `asteroid_catalog.parquet` | the same rows, typed: designations are strings, flag columns nullable booleans |
 | `working_catalog.csv.gz` | the 36 columns [economicspace](https://github.com/loggger101/economicspace) and its sibling programs read, for every body: 0.49 GB decompressed against 2.5 (from `data-2026-12-03b`) |
-| `composition.csv` | the composition of each `comp_class`, once: joined to the working catalog on that column, it gives the `comp_*` columns back as the catalog has them (from `data-2026-12-03b`), and `comp_makeup`, every mineral in the class (since 0.22.0) |
+| `composition.csv` | the composition of each `comp_class`, once: joined to the working catalog on that column, it gives the `comp_*` columns back as the catalog has them (from `data-2026-12-03b`), and `comp_makeup`, every mineral in the class (from `data-2026-12-03c`) |
 | `rejected_entries.csv` | why validation dropped rows: one row per reason, with a count and examples |
 | `ssodnet_property_refs.csv` | the paper behind each SsODNet value, for the bodies whose mass or density SsODNet supplies (see CITATIONS.md) |
 | `taxonomy.json` | the tables this build read, so its `comp_*` columns can be re-derived without installing the package: `TAXONOMY_COMPOSITION`, `PGM_ENRICHMENT_BY_TYPE`, `DENSITY_LIMITS_GCM3` (which measured masses and densities it accepted), `DENSITY_EVIDENCE` (from 1.5.0; each body names its reference from 1.14.0), `METEORITE_ANALOGUE_GCM3` (1.6.0), `PHASE_GROUP`, `PHASE_SHARES` and `ACCESSORY_PHASES` (1.7.0), and `PHASE_DETAIL` and `DETAIL_ACCESSORIES` (1.8.0) |
@@ -144,8 +145,8 @@ asteroid-catalog build --out ./data
 asteroid-catalog package ./data --out ./dist --tag data-2026-09-25 --previous manifest.json
 ```
 
-A release from before the working catalog can be given one, under a new tag and
-with every file it had unchanged: `tools/recut_release.py`. `data-2026-12-03b`
+A published release can be given this package's working catalog, under a new tag and
+with every other file it had unchanged: `tools/recut_release.py`. `data-2026-12-03b`
 is `data-2026-12-03` cut again that way, and its manifest says so (`cut_from`).
 
 ---

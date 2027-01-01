@@ -14,7 +14,7 @@ moving it is not evidence that a number changed.
 
 ---
 
-## 0.22.0 - unreleased — data contract **1.18.0**, unchanged
+## 0.22.0 - 2027-01-01 — data contract **1.18.0**, unchanged
 
 **Everything in the asteroid has a name.** `comp_phases` and
 `comp_phases_detailed` left 30% of a C-type, 40% of a Ch and 11% of an S in no
@@ -35,10 +35,16 @@ rule, the sources, and what has none.
 
 **No catalog has to be built again.** The table is the same for every body of a
 class, so it is written once in `composition.csv` and not on 1.6 million rows, and
-`tools/recut_release.py` can give it to a published release. A catalog built from
+`tools/recut_release.py` can give it to a published release, one that has an older
+`composition.csv` included: that file is made again and every other copied as it is
+(`cut_again` in the manifest). A catalog built from
 other composition tables than this package's is refused, because the makeup would
 be another composition's; `data-2026-12-03b`'s 32 classes were compared, and
 match.
+
+**`data-2026-12-03c` is `data-2026-12-03b` with that table**: its `composition.csv` is
+new, and every other file is the same byte for byte, the catalog and the working catalog
+among them.
 
 ## 0.21.0 - 2026-12-26 — data contract **1.18.0**, unchanged
 

@@ -181,11 +181,32 @@ def test_a_release_cut_again(published, tmp_path):
         assert said["files"][name] == before["files"][name]
     assert said["release_tag"] == "data-oldb" and said["cut_from"] == "data-old"
     changed = {k for k in said if said[k] != before.get(k)}
-    assert changed == {"release_tag", "cut_from", "files", "working_csv", "working_columns",
-                       "labels"}
+    assert changed == {"release_tag", "cut_from", "cut_again", "files", "working_csv",
+                       "working_columns", "labels"}
+    assert said["cut_again"] == []
     assert sorted(p.name for p in out.iterdir()) == sorted([*said["files"], MANIFEST, NOTES])
     notes = (out / NOTES).read_text(encoding="utf-8")
     assert "`data-old`" in notes and WORKING_GZ in notes
+
+
+def test_a_release_with_an_older_table_gets_this_packages(published, tmp_path):
+    """`data-2026-12-03b` had a composition.csv with no makeup, which used to be put
+    back over the one just made."""
+    first, out = tmp_path / "b", tmp_path / "c"
+    assert recut.main([str(published), "--tag", "data-oldb", "--out", str(first)]) == 0
+    said = json.loads((first / MANIFEST).read_text(encoding="utf-8"))
+    (first / COMPOSITION_CSV).write_bytes(b"comp_class\r\nS\r\n")
+    said["files"][COMPOSITION_CSV] = working.file_entry(str(first / COMPOSITION_CSV))
+    (first / MANIFEST).write_text(json.dumps(said), encoding="utf-8")
+    assert recut.main([str(first), "--tag", "data-oldc", "--out", str(out)]) == 0
+    again = json.loads((out / MANIFEST).read_text(encoding="utf-8"))
+    for name, entry in again["files"].items():
+        assert working.file_entry(str(out / name)) == entry
+        assert (entry == said["files"][name]) is (name != COMPOSITION_CSV)
+    assert working.MAKEUP_COLUMN in (out / COMPOSITION_CSV).read_text(encoding="utf-8")
+    assert again["cut_again"] == [COMPOSITION_CSV] and again["cut_from"] == "data-oldb"
+    notes = (out / NOTES).read_text(encoding="utf-8")
+    assert "`data-oldb`, with `%s` made again: every other file" % COMPOSITION_CSV in notes
 
 
 @pytest.mark.parametrize("name", [CATALOG_GZ, "taxonomy.json"])
